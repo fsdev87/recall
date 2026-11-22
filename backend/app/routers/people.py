@@ -6,9 +6,8 @@ from sqlalchemy.orm import selectinload
 
 from app.deps import DB, UserId
 from app.models import Commitment, ImportantDate, Person, Place, Wish
-from app.routers.stub import NOT_BUILT, not_built
-from app.schemas import PersonDetail, PersonOut
-from app.services import dates, history as person_history
+from app.schemas import MergeIn, PersonDetail, PersonEditIn, PersonOut, SplitIn
+from app.services import dates, history as person_history, people as people_service
 from app.services.facts import current
 
 router = APIRouter(prefix="/people", tags=["people"])
@@ -70,19 +69,26 @@ def get_person(db: DB, user_id: UserId, person_id: int):
         ),
         "recommended_places": current_rows(Place, Place.recommended_by_person_id),
         "recent_interactions": [event for event, _, _ in history[:10]],
+        "mentions": person_history.mentions(db, user_id, person_id),
     }
 
 
-@router.patch("/{person_id}", responses=NOT_BUILT)
-def edit_person(person_id: int):
-    raise not_built("P3")
+@router.patch("/{person_id}", response_model=PersonOut)
+def edit_person(db: DB, user_id: UserId, person_id: int, body: PersonEditIn):
+    person = people_service.edit(db, user_id, person_id, body)
+    db.commit()
+    return _summary(person)
 
 
-@router.post("/{person_id}/merge", responses=NOT_BUILT)
-def merge_people(person_id: int):
-    raise not_built("P2")
+@router.post("/{person_id}/merge", response_model=PersonOut)
+def merge_people(db: DB, user_id: UserId, person_id: int, body: MergeIn):
+    person = people_service.merge(db, user_id, person_id, body.other_id)
+    db.commit()
+    return _summary(person)
 
 
-@router.post("/{person_id}/split", responses=NOT_BUILT)
-def split_person(person_id: int):
-    raise not_built("P2")
+@router.post("/{person_id}/split", response_model=PersonOut)
+def split_person(db: DB, user_id: UserId, person_id: int, body: SplitIn):
+    person = people_service.split(db, user_id, person_id, body)
+    db.commit()
+    return _summary(person)

@@ -26,12 +26,11 @@ steps are in [DEPLOYMENT.md](DEPLOYMENT.md). There is no login yet: use syntheti
 
 ## Status
 
-| works now | returns 501 until built |
+| works now | not built yet |
 |---|---|
-| voice and text capture, review and commit | merge and split (P3) |
-| list, edit and delete entries, anchors | fact edits, corrections, commitments, dashboard (P3) |
-| `/ask` agent | conflicts, suggestions, inbox, export (P3) |
-| people list and profiles | screenshots (P5) |
+| capture, review, commit, entry edits, anchors | screenshots (P5, returns 501) |
+| commitments, conflicts, corrections, calendar approvals | evaluation (E1) |
+| `/ask`, profiles, merge and split, inbox, export, delete | full P4 agent verification |
 
 Only confirmed facts are used for answers and profiles.
 
@@ -122,7 +121,7 @@ built throw an `ApiError` with `notBuilt === true`.
 4. Set `GOOGLE_CALENDAR_ID` to that calendar's id.
 
 Recall never writes to the calendar by itself. `services/calendar.py` may only be called from the
-suggestion approve endpoint, which is not built yet.
+suggestion approve endpoint.
 
 ## Migrations
 

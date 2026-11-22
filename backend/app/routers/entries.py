@@ -15,7 +15,7 @@ from app.deps import DB, UserId
 from app.models import Entry
 from app.routers.stub import NOT_BUILT, not_built
 from app.schemas import CommitIn, EntryOut, EntryPatchIn, ReviewOut, TextEntryIn
-from app.services import deletion, ingest, review, revision
+from app.services import changes, deletion, ingest, review, revision
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 log = logging.getLogger("recall.entries")
@@ -164,7 +164,7 @@ def get_review(db: DB, user_id: UserId, entry_id: int):
 
 @router.post("/{entry_id}/commit", response_model=EntryOut)
 def commit_entry(db: DB, user_id: UserId, entry_id: int, body: CommitIn | None = None):
-    review.commit_entry(db, user_id, entry_id, body or CommitIn())
+    changes.after_commit(db, review.commit_entry(db, user_id, entry_id, body or CommitIn()))
     db.commit()
     db.expire_all()
     return _load(db, user_id, entry_id)

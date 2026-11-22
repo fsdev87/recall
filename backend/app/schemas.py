@@ -273,6 +273,15 @@ class PersonDetail(PersonOut):
     open_commitments: list[CommitmentOut]
     recommended_places: list[PlaceOut]
     recent_interactions: list[EventOut]
+    mentions: list["PersonMention"]
+
+
+class PersonMention(BaseModel):
+    id: int
+    entry_id: int
+    surface_text: str
+    source_span: str
+    recorded_at: dt.datetime
 
 
 class Citation(BaseModel):
@@ -294,6 +303,8 @@ class CorrectionOut(ORMModel):
 
 
 class AskOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     intent: Literal["question", "correction", "status_update"]
     answer: str
     answer_type: Literal["full", "partial", "unknown", "conflict", "clarify", "correction_proposed"]
@@ -518,3 +529,106 @@ class AnchorIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     date: dt.date | None
+
+
+# ---------- People, conflicts, suggestions, dashboard ----------
+
+
+class PersonEditIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: Name | None = None
+    disambiguator: Name | None = None
+    relation: Name | None = None
+    notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)] | None = None
+    add_aliases: list[Name] | None = None
+
+
+class MergeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    other_id: int
+
+
+class SplitIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mention_ids: Annotated[list[int], Field(min_length=1)]
+    display_name: Name
+    disambiguator: Name | None = None
+
+
+FACT_OUT: dict[str, type[FactOut]] = {
+    "event": EventOut,
+    "place": PlaceOut,
+    "commitment": CommitmentOut,
+    "wish": WishOut,
+    "important_date": ImportantDateOut,
+    "screenshot_item": ScreenshotItemOut,
+}
+_TABLE_TYPE = {
+    "events": "event",
+    "places": "place",
+    "commitments": "commitment",
+    "wishes": "wish",
+    "important_dates": "important_date",
+    "screenshot_items": "screenshot_item",
+}
+
+
+def fact_out(fact) -> dict:
+    return FACT_OUT[_TABLE_TYPE[fact.__tablename__]].model_validate(fact).model_dump(mode="json")
+
+
+class ConflictOut(BaseModel):
+    id: int
+    fact_type: FactType
+    fact_a: dict
+    fact_b: dict
+    field: str
+    status: Literal["open", "resolved"]
+    resolution: Literal["a", "b", "both_valid", "edited"] | None
+    created_at: dt.datetime
+    resolved_at: dt.datetime | None
+
+
+class ResolveIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    resolution: Literal["a", "b", "both_valid", "edited"]
+    edit: FactEditIn | None = None
+
+
+class SuggestionOut(ORMModel):
+    id: int
+    entry_id: int | None
+    source_fact_type: FactType
+    source_fact_id: int
+    action: Literal["create", "update", "delete"]
+    title: str
+    start_date: dt.date
+    start_time: dt.time | None
+    all_day: bool
+    recurrence: str | None
+    status: Literal["suggested", "approved", "dismissed", "created", "failed", "stale"]
+    calendar_event_id: str | None
+    created_at: dt.datetime
+    decided_at: dt.datetime | None
+
+
+class DashboardOut(BaseModel):
+    i_owe: list[CommitmentOut]
+    owed_to_me: list[CommitmentOut]
+    upcoming_events: list[EventOut]
+    overdue: list[CommitmentOut]
+    completed: list[CommitmentOut]
+
+
+class InboxOut(BaseModel):
+    entries: list[EntryOut]
+    conflicts: list[ConflictOut]
+    corrections: list[CorrectionOut]
+    suggestions: list[SuggestionOut]
+
+
+PersonDetail.model_rebuild()

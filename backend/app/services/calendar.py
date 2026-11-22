@@ -1,7 +1,7 @@
 """Google Calendar through a service account.
 
-R3: the ONLY permitted caller is the suggestion approve endpoint (routers/suggestions.py), which is
-not built yet. Do not import this module anywhere else; tests/test_rules.py enforces it.
+R3: the ONLY permitted caller is the suggestion approve endpoint (routers/suggestions.py).
+Do not import this module anywhere else; tests/test_rules.py enforces it.
 """
 
 import datetime as dt
@@ -50,8 +50,11 @@ def build_event(suggestion: CalendarSuggestion) -> dict:
     return event
 
 
-def apply_suggestion(suggestion: CalendarSuggestion) -> str:
-    """Carry out one approved suggestion and return the calendar event id."""
+def apply_suggestion(suggestion: CalendarSuggestion, key: str | None = None) -> str:
+    """Carry out one approved suggestion and return the calendar event id.
+
+    `key` identifies the fact across its versions, so one fact can never get two events.
+    """
     if suggestion.status != "approved":
         raise PermissionError("only an approved suggestion may write to the calendar (R3)")
     if not is_configured():
@@ -59,24 +62,36 @@ def apply_suggestion(suggestion: CalendarSuggestion) -> str:
     event_id = suggestion.calendar_event_id
     if suggestion.action == "create" and event_id:
         return event_id  # already created
-    if suggestion.action != "create" and not event_id:
-        raise ValueError(f"cannot {suggestion.action} without a calendar_event_id")
+    if suggestion.action == "delete" and not event_id:
+        raise ValueError("cannot delete without a calendar_event_id")
 
     calendar_id = get_settings().google_calendar_id
     with record_call(f"calendar.{suggestion.action}", entry_id=suggestion.entry_id):
         events = _service().events()
-        try:
-            if suggestion.action == "create":
-                # An id derived from the row makes a retry collide (409) instead of duplicating.
-                key = f"{suggestion.user_id}:{suggestion.id}:{suggestion.created_at}"
-                event_id = hashlib.sha256(key.encode()).hexdigest()[:40]
-                events.insert(calendarId=calendar_id, body={**build_event(suggestion), "id": event_id}).execute()
-            elif suggestion.action == "update":
-                events.update(calendarId=calendar_id, eventId=event_id, body=build_event(suggestion)).execute()
-            else:
+        if suggestion.action == "delete":
+            try:
                 events.delete(calendarId=calendar_id, eventId=event_id).execute()
+            except HttpError as error:
+                if error.resp.status not in (404, 410):  # already gone
+                    raise
+            return event_id
+
+        body = {**build_event(suggestion), "status": "confirmed"}
+        if event_id:
+            try:
+                events.update(calendarId=calendar_id, eventId=event_id, body=body).execute()
+                return event_id
+            except HttpError as error:
+                if error.resp.status not in (404, 410):
+                    raise
+        else:
+            key = key or f"{suggestion.user_id}:{suggestion.id}:{suggestion.created_at}"
+            event_id = hashlib.sha256(key.encode()).hexdigest()[:40]
+        try:
+            # An id derived from the fact makes a second write collide (409) instead of duplicating.
+            events.insert(calendarId=calendar_id, body={**body, "id": event_id}).execute()
         except HttpError as error:
-            already_done = {"create": (409,), "update": (), "delete": (404, 410)}[suggestion.action]
-            if error.resp.status not in already_done:
+            if error.resp.status != 409:
                 raise
+            events.update(calendarId=calendar_id, eventId=event_id, body=body).execute()
     return event_id
