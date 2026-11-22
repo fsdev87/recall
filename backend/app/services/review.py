@@ -9,7 +9,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.errors import Refused
-from app.models import Entry, Event, ImportantDate, Mention, Person, PersonAlias, Place, Wish
+from app.models import Entry, Event, ImportantDate, Mention, Person, PersonAlias, Place, ScreenshotItem, Wish
 from app.schemas import CommitIn, MentionCandidates
 from app.services import audit, facts, identity, ingest, suggestions
 from app.services.dates import today
@@ -75,6 +75,8 @@ def build_review(db: Session, entry: Entry) -> dict:
             day = fact.event_date
         elif hasattr(fact, "due_date"):
             day = fact.due_date
+        elif isinstance(fact, ScreenshotItem) and fact.category in suggestions.EVENT_CATEGORIES:
+            day, phrase = fact.event_date, (fact.fields or {}).get("date_text")
         else:
             continue
         resolutions.append({**facts.key_out(fact), "phrase": phrase, "date": day, "resolved": day is not None})

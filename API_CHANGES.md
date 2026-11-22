@@ -2,6 +2,17 @@
 
 For whoever builds the frontend. Newest first. The exact types are always in `frontend/lib/api.ts`.
 
+## 22 Nov 2026: screenshots work (P5), nothing returns 501 any more
+
+- `createScreenshotEntry(image, recordedAt?)` takes PNG, JPEG or WebP up to 10 MB (415 and 413 otherwise).
+  It returns an entry in `review` with one `screenshot_items` fact.
+- On Review show `fileUrl(review.image_url)` beside the fields. The user edits or rejects that one fact
+  with `edits` or `rejected`, exactly like the others.
+- After commit a poster, invitation or ticket also has an event (and a place), plus a suggestion if the
+  date is known. A recipe, note or "other" has neither. Changing the category at review changes this.
+- `fields.date_text` is the date as printed. Show "date unclear" when `event_date` is null.
+- Editing a screenshot's text (`editEntry`) gives 409: edit its fields.
+
 ## 22 Nov 2026: better answers (P4)
 
 - `ask` can return 503 when the free daily AI quota is used up. The message can be shown as it is.

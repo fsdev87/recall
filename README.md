@@ -26,11 +26,8 @@ steps are in [DEPLOYMENT.md](DEPLOYMENT.md). There is no login yet: use syntheti
 
 ## Status
 
-| works now | not built yet |
-|---|---|
-| capture, review, commit, entry edits, anchors | screenshots (P5, returns 501) |
-| commitments, conflicts, corrections, calendar approvals | evaluation (E1) |
-| `/ask` agent, profiles, merge and split, inbox, export, delete | |
+Every endpoint in SPEC section 9 is built: capture (voice, text, screenshot), review and commit,
+questions and corrections, commitments, conflicts, calendar approvals, people, export and delete.
 
 Only confirmed facts are used for answers and profiles.
 
