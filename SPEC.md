@@ -338,3 +338,12 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 - **D63 Clock.** The eval "now" is Monday 23 November 2026, 12:00 in Karachi. Entries fall between 20 October and 22 November 2026.
 - **D64 Screenshots** carry an owner persona (for splitting verification) and an upload time (to resolve dates without a year). "Vague date phrases" counts relative and vague phrases, and the ones that must stay unresolved are reported separately.
 - **D65 Agreement.** The 20% overlap is labelled blind on fixed categorical fields, and `eval/scripts/kappa.py` reports kappa per field and pooled.
+
+### Evaluation (E1)
+
+- **D66 Isolation.** Identity, Q&A and corrections run on gold memory, loaded through the app's own store, review and commit code by a simulated user. Extraction and dates run alone. Commitments and reminders run end to end with a fake calendar.
+- **D67 Judge.** Fuzzy, partial and injection answers are graded by `gemini-3.1-flash-lite` with `eval/judge_prompt.md`, a different model from the system's. Everything else is checked in code.
+- **D68 Daily quota (§4).** The free tier allows 500 requests a day per model. When `GEMINI_MODEL` has used its quota the app answers with `GEMINI_FALLBACK_MODEL` (`gemini-3.1-flash-lite`) and `calls` records which model answered. Evaluation switches the fallback off, so one set of numbers is one model.
+- **D69 Partial runs.** A quota stop saves `incomplete` results: extraction compares both prompts on the same leading entries, and a partial Q&A baseline is not reported. Reruns resume from the cache. Numbers on the fallback model are saved as `interim_*`, reported apart and never as the shipped system's.
+- **D70 No tuning on test.** Prompts and rules were not changed after seeing test results. Failures become planned fixes.
+- **D71 Latency** in evaluation is provider plus tool time per request, without backoff waits, so a cached rerun reports the same numbers.
