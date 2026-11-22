@@ -235,7 +235,7 @@ The LLM never computes dates. It passes the question's time phrase to `resolve_t
 
 ## Decisions
 
-Choices made while aligning the scaffold with v2 (22 Nov 2026), where the sections above left something open or could not be followed as written. Where one differs from the text above, the decision applies.
+Choices made from 22 Nov 2026 onwards, where the sections above left something open or could not be followed as written. Where one differs from the text above, the decision applies.
 
 ### Differs from the text above
 
@@ -284,3 +284,11 @@ Choices made while aligning the scaffold with v2 (22 Nov 2026), where the sectio
 - **D28 Contracts.** Upload fields are `audio` and `image`. For endpoints returning 501, the types in `frontend/lib/api.ts` are the provisional contract.
 - **D29 Phases.** §12 gives no phase for anchors, inbox, export, delete-all or entry editing. The 501 messages put anchors in P2 (dates need them) and the others in P3.
 - **D30 Dependencies.** `rapidfuzz` is in the backend. `jiwer` and Tesseract arrive with the evaluation work (E1).
+
+### Deployment (P6)
+
+- **D31 Hosting.** Render free web service (Docker, Singapore, root `backend/`, health check `/health`, deploys on push to main) and a Vercel project with root `frontend/`.
+- **D32 Service account.** `GOOGLE_SERVICE_ACCOUNT_JSON` is always a file path. On Render it is the Secret File `/etc/secrets/service-account.json`, and the container runs as uid and gid 1000 so it can read it.
+- **D33 Migrations.** The container runs `alembic upgrade head` only if `RUN_MIGRATIONS` is `true`. It is `false` by default, so a push cannot change the shared database by accident.
+- **D34 Logs.** The database URL and its parts, the API keys and the calendar id are masked in every log line and traceback. SQL errors omit their parameters.
+- **D35 Connections.** Each process uses at most 7 database connections, because the Supabase session pooler allows 15 in total.
