@@ -47,7 +47,7 @@ A3 target: F1 to F6 complete and integrated, F8 basic, F9 mostly, which is rough
 - File storage: local `uploads/` folder in A3 (gitignored); Supabase Storage private bucket in A4.
 - Speech-to-text: Groq Whisper (`whisper-large-v3`, compare `whisper-large-v3-turbo`).
 - LLM: Gemini Flash via `google-genai` (structured output + function calling + vision).
-- Embeddings: Gemini `text-embedding-004` (768 dims) behind an interface so BGE-M3 can be compared.
+- Embeddings: Gemini `gemini-embedding-2` at 768 dims (`output_dimensionality=768`, matching `vector(768)`) behind an interface so BGE-M3 can be compared.
 - Keyword search: Postgres full-text (tsvector); fused with vectors by reciprocal rank fusion.
 - Fuzzy matching: `rapidfuzz`. Dates: `dateparser` + custom rules.
 - Calendar: Google Calendar API with a service account writing to a shared test calendar.
@@ -239,7 +239,7 @@ Choices made while aligning the scaffold with v2 (22 Nov 2026), where the sectio
 
 ### Differs from the text above
 
-- **D1 Embeddings (§4).** `text-embedding-004` was shut down on 14 Jan 2026. The default is `gemini-embedding-2` at 768 dims (`EMBEDDING_MODEL`).
+- **D1 Embeddings (§4).** v2 first named `text-embedding-004`, which was shut down on 14 Jan 2026. §4 now names the model in use, `gemini-embedding-2` (`EMBEDDING_MODEL`). It returns 3072 dims by default, so `services/embed.py` requests 768 explicitly, rejects any other size and re-normalises the shortened vector (checked against the live API on 22 Nov 2026).
 - **D2 RLS (§4, §10).** Row-level security is already on for every table, with no policies. Supabase otherwise serves `public` tables to anyone with the anon key. Per-user policies are still A4.
 - **D3 Nullable columns (§5).**
   - `calendar_suggestions.entry_id`: a delete suggestion must outlive its deleted entry (R9).
