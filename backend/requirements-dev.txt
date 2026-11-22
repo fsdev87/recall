@@ -1,0 +1,3 @@
+-r requirements.txt
+# Scripts only, never in the deployed image.
+pyttsx3==2.99

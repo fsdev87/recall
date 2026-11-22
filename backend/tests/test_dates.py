@@ -307,3 +307,46 @@ def test_resolve_time_range(phrase, prefer, start, end):
 def test_resolve_time_range_never_guesses():
     assert dates.resolve_time_range("after semester start", WED, "future", ANCHORS) is None
     assert dates.resolve_time_range("soonish", WED) is None
+
+
+# ---------- Roman Urdu ----------
+
+
+@pytest.mark.parametrize(
+    "phrase, prefer, expected",
+    [
+        ("kal", "past", "2026-11-17"),
+        ("kal raat", "past", "2026-11-17"),
+        ("kal subah", "future", "2026-11-19"),
+        ("parso", "future", "2026-11-20"),
+        ("aaj shaam", "future", "2026-11-18"),
+        ("agle Jumay ko", "future", "2026-11-20"),
+        ("pichle Mangal", "past", "2026-11-17"),
+        ("agle se agle jumay", "future", "2026-11-27"),
+        ("Peer ko", "future", "2026-11-23"),
+        ("Jumeraat tak", "future", "2026-11-19"),
+        ("itwaar", "past", "2026-11-15"),
+        ("agle hafte", "future", "2026-11-23"),
+        ("do hafte baad", "future", "2026-12-02"),
+        ("teen din pehle", "past", "2026-11-15"),
+        ("mahine ke end tak", "future", "2026-11-30"),
+        ("25 tareekh ko", "future", "2026-11-25"),
+        ("Eid ke baad", "future", "2026-11-26"),
+        ("Eid se pehle", "future", "2026-11-24"),
+        ("exams ke baad", "future", "2026-12-11"),
+    ],
+)
+def test_roman_urdu(phrase, prefer, expected):
+    assert dates.resolve(phrase, WED, prefer, ANCHORS).date == dt.date.fromisoformat(expected)
+
+
+@pytest.mark.parametrize("phrase", ["pichle hafte", "kuch din baad", "agle mahine", "semester start ke baad", "kabhi"])
+def test_vague_roman_urdu_is_not_guessed(phrase):
+    assert not dates.resolve(phrase, WED, "future", ANCHORS).resolved
+
+
+@pytest.mark.parametrize(
+    "phrase, expected", [("shaam 5 baje", "17:00"), ("7:30 in the evening", "19:30"), ("5 baje", None)]
+)
+def test_evening_times(phrase, expected):
+    assert dates.resolve_time(phrase) == (dt.time.fromisoformat(expected) if expected else None)

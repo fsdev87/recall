@@ -1,5 +1,5 @@
 import datetime as dt
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationInfo, model_validator
 
@@ -208,6 +208,8 @@ class FactLink(BaseModel):
     type: Literal["event", "place", "commitment", "wish", "important_date"]
     id: int
     role: Literal["person", "recommended_by", "counterpart"]
+    # Two same-name people in one entry and code cannot tell whose fact this is: the user says (R5).
+    shared: bool = False
 
 
 class MentionCandidates(BaseModel):
@@ -216,6 +218,7 @@ class MentionCandidates(BaseModel):
     people: list[Candidate] = []
     # The facts that use this name, so commit can link them once the person is decided.
     facts: list[FactLink] = []
+    relation_hint: str | None = None
 
 
 class MentionOut(ORMModel):
@@ -313,3 +316,205 @@ class TextEntryIn(BaseModel):
 class AskIn(BaseModel):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
     mode: Literal["agent", "sql_only", "rag_only"] = "agent"
+
+
+# ---------- Review (SPEC 6.5) and edits ----------
+
+FactType = Literal["event", "place", "commitment", "wish", "important_date", "screenshot_item"]
+Category = Literal["event_poster", "invitation", "ticket", "recipe", "note", "other"]
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+
+
+class EditModel(BaseModel):
+    """What may be changed on one fact type. An omitted field is left alone, null clears it."""
+
+    model_config = ConfigDict(extra="forbid")
+    required: ClassVar[tuple[str, ...]] = ()
+
+    @model_validator(mode="after")
+    def keep_required(self):
+        for field in self.required:
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be empty")
+        return self
+
+
+class EventEdit(EditModel):
+    required = ("description", "event_type", "modality", "person_ids")
+    description: Text | None = None
+    event_type: EventType | None = None
+    event_date: dt.date | None = None
+    event_time: dt.time | None = None
+    modality: Modality | None = None
+    place_id: int | None = None
+    person_ids: list[int] | None = None
+
+    @model_validator(mode="after")
+    def wall_clock(self):
+        if self.event_time and self.event_time.tzinfo:
+            raise ValueError("event_time is the user's wall-clock time, without an offset")
+        return self
+
+
+class PlaceEdit(EditModel):
+    required = ("name",)
+    name: Text | None = None
+    place_type: str | None = None
+    note: str | None = None
+    recommended_by_person_id: int | None = None
+
+
+class CommitmentEdit(EditModel):
+    required = ("description", "direction", "state")
+    description: Text | None = None
+    direction: Direction | None = None
+    due_date: dt.date | None = None
+    state: CommitmentState | None = None
+    counterpart_person_id: int | None = None
+
+
+class WishEdit(EditModel):
+    required = ("item", "person_id")
+    item: Text | None = None
+    note: str | None = None
+    person_id: int | None = None
+
+
+class ImportantDateEdit(EditModel):
+    required = ("kind", "month", "day", "person_id")
+    kind: DateKind | None = None
+    month: Annotated[int, Field(ge=1, le=12)] | None = None
+    day: Annotated[int, Field(ge=1, le=31)] | None = None
+    year: Annotated[int, Field(ge=1900, le=2100)] | None = None
+    person_id: int | None = None
+
+
+class ScreenshotItemEdit(EditModel):
+    required = ("category",)
+    category: Category | None = None
+    title: str | None = None
+    event_date: dt.date | None = None
+    event_time: dt.time | None = None
+    venue: str | None = None
+
+    @model_validator(mode="after")
+    def wall_clock(self):
+        if self.event_time and self.event_time.tzinfo:
+            raise ValueError("event_time is the user's wall-clock time, without an offset")
+        return self
+
+
+EDIT_MODELS: dict[str, type[EditModel]] = {
+    "event": EventEdit,
+    "place": PlaceEdit,
+    "commitment": CommitmentEdit,
+    "wish": WishEdit,
+    "important_date": ImportantDateEdit,
+    "screenshot_item": ScreenshotItemEdit,
+}
+
+
+class FactKey(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: FactType
+    id: int
+
+
+class FactEditIn(FactKey):
+    changes: dict
+
+
+class LinkDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mention_id: int
+    action: Literal["link"]
+    person_id: int
+    facts: list[FactKey] = []  # which shared facts are about this person
+
+
+class NewDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mention_id: int
+    action: Literal["new"]
+    display_name: Name | None = None  # defaults to the name as spoken
+    disambiguator: Name | None = None
+    relation: Name | None = None
+    facts: list[FactKey] = []
+
+
+class IgnoreDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mention_id: int
+    action: Literal["ignore"]  # not a person to remember
+
+
+MentionDecision = Annotated[LinkDecision | NewDecision | IgnoreDecision, Field(discriminator="action")]
+
+
+class CommitIn(BaseModel):
+    """An empty body is "confirm all"."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    edits: list[FactEditIn] = []
+    rejected: list[FactKey] = []
+    mention_decisions: list[MentionDecision] = []
+    keep: list[FactKey] = []  # after an entry edit: removed facts to keep anyway
+
+
+class EntryPatchIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    raw_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000)]
+
+
+class ReviewCandidate(Candidate):
+    last_seen: dt.date | None = None
+    snippet: str | None = None
+
+
+class ReviewCandidates(MentionCandidates):
+    people: list[ReviewCandidate] = []
+
+
+class ReviewMention(MentionOut):
+    candidates: ReviewCandidates
+
+
+class DateResolution(FactKey):
+    phrase: str | None
+    date: dt.date | None
+    resolved: bool
+
+
+class ReviewDiff(BaseModel):
+    added: list[FactKey]
+    changed: list[FactKey]  # the pending new version, its supersedes_id is the old one
+    removed: list[FactKey]  # confirmed facts that commit will retire unless kept
+
+
+class ReviewOut(BaseModel):
+    entry: EntryOut
+    audio_url: str | None
+    image_url: str | None
+    mentions: list[ReviewMention]
+    date_resolutions: list[DateResolution]
+    will_suggest: list[FactKey]
+    diff: ReviewDiff | None
+
+
+class AnchorOut(ORMModel):
+    id: int
+    name: str
+    aliases: list[str]
+    date: dt.date | None
+
+
+class AnchorIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    date: dt.date | None
