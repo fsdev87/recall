@@ -1,0 +1,65 @@
+import uuid
+from functools import lru_cache
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+ROOT_DIR = BACKEND_DIR.parent
+
+
+class Settings(BaseSettings):
+    # The repo-root .env is the documented location; backend/.env overrides it if present.
+    model_config = SettingsConfigDict(
+        env_file=(ROOT_DIR / ".env", BACKEND_DIR / ".env"),
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+    )
+
+    database_url: str = ""
+    groq_api_key: str = ""
+    gemini_api_key: str = ""
+    google_service_account_json: str = ""
+    google_calendar_id: str = ""
+    frontend_origin: str = ""
+    demo_user_id: uuid.UUID = uuid.UUID("00000000-0000-4000-8000-000000000001")
+
+    whisper_model: str = "whisper-large-v3"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # text-embedding-004 was shut down on 2026-01-14; this is Google's replacement, used at 768 dims.
+    embedding_model: str = "gemini-embedding-2"
+    # "today" and "last Tuesday" depend on the user's wall clock, not on UTC.
+    app_timezone: str = "Asia/Karachi"
+    upload_dir: Path = BACKEND_DIR / "uploads"
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg3(cls, url: str) -> str:
+        """Supabase shows postgresql:// URLs, which SQLAlchemy would send to psycopg2."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url.removeprefix(prefix)
+        return url
+
+    @property
+    def tz(self) -> ZoneInfo:
+        return ZoneInfo(self.app_timezone)
+
+    @property
+    def cors_origins(self) -> list[str]:
+        configured = [o.strip().rstrip("/") for o in self.frontend_origin.split(",") if o.strip()]
+        return list(dict.fromkeys(["http://localhost:3000", *configured]))
+
+    @property
+    def service_account_path(self) -> Path | None:
+        if not self.google_service_account_json:
+            return None
+        return ROOT_DIR / self.google_service_account_json  # absolute paths pass through unchanged
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,39 @@
+# Secrets. Service-account keys download as "<project>-<hash>.json", so no filename pattern is safe:
+# ignore all JSON and allow back the few files that belong in the repo.
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.json
+!package.json
+!package-lock.json
+!frontend/tsconfig.json
+!eval/results/*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# Audio and uploads
+uploads/
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.ogg
+*.flac
+
+.DS_Store
