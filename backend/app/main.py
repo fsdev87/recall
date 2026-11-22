@@ -2,9 +2,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app import logs
 from app.config import get_settings
+from app.errors import Refused
 from app.routers import (
     anchors,
     ask,
@@ -37,6 +39,11 @@ app.add_middleware(
 )
 for module in (entries, facts, ask, corrections, people, commitments, conflicts, suggestions, anchors, inbox, privacy):
     app.include_router(module.router)
+
+
+@app.exception_handler(Refused)
+async def refused(_, error: Refused) -> JSONResponse:
+    return JSONResponse({"detail": error.message}, status_code=error.status)
 
 
 @app.get("/health")

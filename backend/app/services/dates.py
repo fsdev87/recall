@@ -93,8 +93,54 @@ def infer_direction(*texts: str) -> Prefer:
     return "past"
 
 
+_URDU = [
+    (r"\bparson\b|\bparso\b", "parson"),
+    (r"\b(?:peer|somwar|somvar)\b", "monday"),
+    (r"\bmangal\b", "tuesday"),
+    (r"\bbudh\b", "wednesday"),
+    (r"\b(?:jumerat|jumeraat|jumairaat)\b", "thursday"),
+    (r"\b(?:juma|jumma|jumah|jummah|jumay|jumme|jume)\b", "friday"),
+    (r"\b(?:itwaar|itwar|itvaar)\b", "sunday"),
+    (r"\bagl[eiay]+ se agl[eiay]+\b", "next to next"),
+    (r"\b(?:agle|agli|agla|agley|aane wale|aanay walay|anay walay)\b", "next"),
+    (r"\b(?:pichle|pichli|pichla|pichlay|guzre|guzray)\b", "last"),
+    (r"\b(next|last|is|iss) (?:hafte|haftay|hafta)\b", r"\1 week"),
+    (r"\b(next|last|is|iss) (?:mahine|mahinay|maheene|mahina)\b", r"\1 month"),
+    (r"\b(?:is|iss) (week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", r"this \1"),
+    (r"\b(next|last|this) month ki (\d{1,2})(?:st|nd|rd|th)?(?: tareekh| tarikh)?\b", r"\2th of \1 month"),
+    (r"\b(\d{1,2}) (?:tareekh|tarikh)\b", r"\1th"),
+    (r"^(?:mahine|mahinay|maheene|month) (?:ke|k|kay) (?:end|akhir|aakhir)\b", "end of month"),
+    (r"^(?:hafte|haftay|week) (?:ke|k|kay) (?:end|akhir|aakhir)\b", "end of week"),
+    (r"\baik\b", "1"),
+    (r"\bek\b", "1"),
+    (r"\bdo (?=(?:din|hafte|haftay|mahine|mahinay|days?|weeks?|months?)\b)", "2 "),
+    (r"\bteen (?=(?:din|hafte|haftay|mahine|mahinay|days?|weeks?|months?)\b)", "3 "),
+    (r"\bchaar? (?=(?:din|hafte|haftay|mahine|mahinay)\b)", "4 "),
+    (r"\b(\d+) din\b", r"\1 days"),
+    (r"\b(\d+) (?:hafte|haftay|hafta)\b", r"\1 weeks"),
+    (r"\b(\d+) (?:mahine|mahinay|mahina)\b", r"\1 months"),
+    (r"^(\d+ (?:day|week|month)s?) (?:baad|bad|mein|main|me)\b", r"in \1"),
+    (r"^(\d+ (?:day|week|month)s?) (?:pehle|pehlay|pahle)\b", r"\1 ago"),
+    (r"^(\d+ (?:day|week|month)s?) later$", r"in \1"),
+    (r"^(.+?) (?:ke|k|kay|kai) (?:baad|bad)\b", r"after \1"),
+    (r"^(.+?) (?:se|say) (?:pehle|pehlay|pahle)\b", r"before \1"),
+    (r"^(.+?) tak\b", r"by \1"),
+    (r"^(.+?) (?:ko|wale din|walay din)\b", r"\1"),
+    (r"^(.+?) (?:par|pe|per)$", r"on \1"),
+    (r"\b(?:subah|subha|dopahar|dopeher|shaam|sham|raat)(?: ko| mein)?\b", " "),
+]
+
+
+def _translate(phrase: str) -> str:
+    """Roman Urdu date words in English. Phrases without any are returned as they were."""
+    p = " ".join(phrase.casefold().split())
+    for pattern, english in _URDU:
+        p = " ".join(re.sub(pattern, english, p).split())
+    return p
+
+
 def _normalise(phrase: str) -> str:
-    p = phrase.casefold().replace("’", "'")
+    p = _translate(phrase).replace("’", "'")
     p = re.sub(r"[,!?;\"]", " ", p).strip(" .")
     p = re.sub(r"'s\b", "", p)
     p = re.sub(r"\btonight\b|\bthis (?:morning|afternoon|evening)\b", "today", p)
@@ -259,9 +305,10 @@ def _anchor_day(phrase: str, anchors: Iterable[Anchor]) -> tuple[bool, dt.date |
     pattern = (
         r"(?:(?:just|right) )?(?:(after|before|by|until|till|on|at|during|since) )?(?:(?:the|my|our) )?(.+)"
     )
-    if not (match := re.fullmatch(pattern, _squash(phrase))):
+    if not (match := re.fullmatch(pattern, _squash(_translate(phrase)))):
         return False, None
     relation, name = match.groups()
+    name = re.sub(r" (?:holidays|break|chutti|chuttiyan)$", "", name)
     named = [a for a in anchors if name in {_squash(a.name), *map(_squash, a.aliases or [])}]
     if not named:
         return False, None
@@ -313,6 +360,12 @@ def _resolve_day(
 def resolve_time(phrase: str | None) -> dt.time | None:
     """Only unambiguous times: "5pm", "17:30", "noon". A bare "at 5" could be morning or evening."""
     text = (phrase or "").casefold()
+    # An hour with an evening word can only mean one thing. A bare "5 baje" stays empty.
+    if match := re.search(r"\b(?:shaam|sham) (?:ko |ke )?([4-9])(?:[:.](\d\d))?\b", text) or re.search(
+        r"\b([4-9])(?:[:.]([0-5]\d))? (?:in the evening|shaam)\b", text
+    ):
+        if int(match[2] or 0) < 60:
+            return dt.time(int(match[1]) + 12, int(match[2] or 0))
     if match := re.search(r"\b(\d{1,2})(?:[:.](\d\d))? ?(am\b|pm\b|a\.m\.?|p\.m\.?)", text):
         hour, minute = int(match[1]), int(match[2] or 0)
         if 1 <= hour <= 12 and minute < 60:

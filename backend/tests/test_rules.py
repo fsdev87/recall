@@ -20,6 +20,13 @@ BUILT = {
     ("POST", "/ask"),
     ("GET", "/people"),
     ("GET", "/people/{}"),
+    ("PATCH", "/entries/{}"),
+    ("GET", "/entries/{}/review"),
+    ("POST", "/entries/{}/commit"),
+    ("GET", "/entries/{}/audio"),
+    ("GET", "/entries/{}/image"),
+    ("GET", "/anchors"),
+    ("PUT", "/anchors/{}"),
 }
 
 

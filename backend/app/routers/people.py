@@ -1,20 +1,17 @@
 import datetime as dt
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import selectinload
 
-from app.config import get_settings
-from app.db import get_db
+from app.deps import DB, UserId
 from app.models import Commitment, ImportantDate, Person, Place, Wish
 from app.routers.stub import NOT_BUILT, not_built
 from app.schemas import PersonDetail, PersonOut
-from app.services import agent, dates
+from app.services import dates, history as person_history
 from app.services.facts import current
 
 router = APIRouter(prefix="/people", tags=["people"])
-DB = Annotated[Session, Depends(get_db)]
 
 
 def _summary(person: Person) -> dict:
@@ -29,10 +26,10 @@ def _summary(person: Person) -> dict:
 
 
 @router.get("", response_model=list[PersonOut])
-def list_people(db: DB):
+def list_people(db: DB, user_id: UserId):
     rows = db.scalars(
         select(Person)
-        .where(Person.user_id == get_settings().demo_user_id, Person.merged_into_id.is_(None))
+        .where(Person.user_id == user_id, Person.merged_into_id.is_(None))
         .options(selectinload(Person.aliases))
         .order_by(Person.display_name, Person.id)
     )
@@ -40,8 +37,8 @@ def list_people(db: DB):
 
 
 @router.get("/{person_id}", response_model=PersonDetail)
-def get_person(db: DB, person_id: int):
-    user_id, today = get_settings().demo_user_id, dates.today()
+def get_person(db: DB, user_id: UserId, person_id: int):
+    today = dates.today()
     person = db.scalar(
         select(Person).where(Person.id == person_id, Person.user_id == user_id, Person.merged_into_id.is_(None))
     )
@@ -51,7 +48,7 @@ def get_person(db: DB, person_id: int):
     def current_rows(model, column, *extra):
         return db.scalars(select(model).where(column == person_id, current(model), *extra)).all()
 
-    history = agent.happened(db, user_id, person_id, today)
+    history = person_history.happened(db, user_id, person_id, today)
     month_ago = today - dt.timedelta(days=30)
     return {
         **_summary(person),

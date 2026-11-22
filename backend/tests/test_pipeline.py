@@ -81,7 +81,7 @@ def scripted(monkeypatch):
             return SimpleNamespace(text=next(remaining))
 
         monkeypatch.setattr(extract.llm, "generate", generate)
-        monkeypatch.setattr(ingest, "_embed", lambda *args: None)
+        monkeypatch.setattr(ingest, "embed_entry", lambda *args: None)
         return prompts
 
     return script

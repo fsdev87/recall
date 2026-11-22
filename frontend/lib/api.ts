@@ -154,6 +154,8 @@ export interface FactLink {
   type: Exclude<FactType, "screenshot_item">;
   id: number;
   role: "person" | "recommended_by" | "counterpart";
+  /** true: two same-name people in one entry. Ask which one this fact is about. */
+  shared: boolean;
 }
 
 export interface Mention {
@@ -163,7 +165,7 @@ export interface Mention {
   source_span: string;
   person_id: number | null;
   resolution: Resolution;
-  candidates: { people: Candidate[]; facts: FactLink[] };
+  candidates: { people: Candidate[]; facts: FactLink[]; relation_hint: string | null };
   score: number | null;
 }
 
@@ -200,9 +202,12 @@ export interface ReviewCandidate extends Candidate {
 
 export interface Review {
   entry: Entry;
+  /** Paths on the API: wrap them with fileUrl(). */
   audio_url: string | null;
   image_url: string | null;
-  mentions: (Omit<Mention, "candidates"> & { candidates: { people: ReviewCandidate[]; facts: FactLink[] } })[];
+  mentions: (Omit<Mention, "candidates"> & {
+    candidates: { people: ReviewCandidate[]; facts: FactLink[]; relation_hint: string | null };
+  })[];
   date_resolutions: (FactKey & { phrase: string | null; date: IsoDate | null; resolved: boolean })[];
   will_suggest: FactKey[];
   /** Only after an entry edit. */
@@ -212,13 +217,26 @@ export interface Review {
 export type FactEdit = { [T in FactType]: { type: T; id: number; changes: FactEditByType[T] } }[FactType];
 
 export type MentionDecision =
-  | { mention_id: number; action: "link"; person_id: number }
-  | { mention_id: number; action: "new"; display_name: string; disambiguator?: string | null };
+  | { mention_id: number; action: "link"; person_id: number; facts?: FactKey[] }
+  | {
+      mention_id: number;
+      action: "new";
+      /** Defaults to the name as spoken. */
+      display_name?: string;
+      /** Needed when the name is already taken. */
+      disambiguator?: string | null;
+      relation?: string | null;
+      facts?: FactKey[];
+    }
+  /** Not a person to remember. */
+  | { mention_id: number; action: "ignore" };
 
 export interface CommitRequest {
   edits: FactEdit[];
   rejected: FactKey[];
   mention_decisions: MentionDecision[];
+  /** After an entry edit: facts listed as removed that should stay. */
+  keep: FactKey[];
 }
 
 // ---------- Ask, corrections ----------
@@ -423,7 +441,7 @@ export function getEntry(id: number): Promise<Entry> {
   return request(`/entries/${id}`);
 }
 
-/** 501 */
+/** Re-extracts and puts the entry back in review, with a diff. */
 export function editEntry(id: number, rawText: string): Promise<Entry> {
   return send("PATCH", `/entries/${id}`, { raw_text: rawText });
 }
@@ -432,16 +450,20 @@ export function deleteEntry(id: number): Promise<void> {
   return request(`/entries/${id}`, { method: "DELETE" });
 }
 
+/** Full URL for audio_url or image_url. */
+export function fileUrl(path: string): string {
+  return `${API_URL}${path}`;
+}
+
 // Review
 
-/** 501 */
 export function getReview(entryId: number): Promise<Review> {
   return request(`/entries/${entryId}/review`);
 }
 
-/** 501. With no arguments this is "confirm all". */
+/** With no arguments this is "confirm all". A 422 message can be shown as it is. */
 export function commitEntry(entryId: number, body: Partial<CommitRequest> = {}): Promise<Entry> {
-  const full: CommitRequest = { edits: [], rejected: [], mention_decisions: [], ...body };
+  const full: CommitRequest = { edits: [], rejected: [], mention_decisions: [], keep: [], ...body };
   return send("POST", `/entries/${entryId}/commit`, full);
 }
 
@@ -548,12 +570,10 @@ export function dismissSuggestion(id: number): Promise<Suggestion> {
 
 // Settings
 
-/** 501 */
 export function listAnchors(): Promise<Anchor[]> {
   return request("/anchors");
 }
 
-/** 501 */
 export function setAnchorDate(id: number, date: IsoDate | null): Promise<Anchor> {
   return send("PUT", `/anchors/${id}`, { date });
 }

@@ -1,23 +1,24 @@
 import datetime as dt
 import logging
+import mimetypes
 import uuid
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
-from app.db import get_db
+from app.deps import DB, UserId
 from app.models import Entry
 from app.routers.stub import NOT_BUILT, not_built
-from app.schemas import EntryOut, TextEntryIn
-from app.services import deletion, ingest
+from app.schemas import CommitIn, EntryOut, EntryPatchIn, ReviewOut, TextEntryIn
+from app.services import deletion, ingest, review, revision
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 log = logging.getLogger("recall.entries")
-DB = Annotated[Session, Depends(get_db)]
 
 MAX_AUDIO_BYTES = 25 * 1024 * 1024  # Groq free-tier limit
 AUDIO_SUFFIXES = {".flac", ".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".ogg", ".wav", ".webm"}
@@ -47,27 +48,28 @@ def _recorded_at(value: dt.datetime | None) -> dt.datetime:
     return value.astimezone(dt.timezone.utc)
 
 
-def _load(db: Session, entry_id: int) -> Entry:
-    query = select(Entry).where(Entry.id == entry_id, Entry.user_id == get_settings().demo_user_id)
+def _load(db: Session, user_id: uuid.UUID, entry_id: int) -> Entry:
+    query = select(Entry).where(Entry.id == entry_id, Entry.user_id == user_id)
     entry = db.scalar(query.options(*LOADED))
     if not entry:
         raise HTTPException(404, "Entry not found")
     return entry
 
 
-def _create(db: Session, **fields) -> Entry:
-    entry = Entry(user_id=get_settings().demo_user_id, status="processing", **fields)
+def _create(db: Session, user_id: uuid.UUID, **fields) -> Entry:
+    entry = Entry(user_id=user_id, status="processing", **fields)
     db.add(entry)
     db.commit()
     entry_id = entry.id
     ingest.process_entry(db, entry)
     db.expire_all()
-    return _load(db, entry_id)
+    return _load(db, user_id, entry_id)
 
 
 @router.post("/voice", response_model=EntryOut, status_code=201)
 def create_from_voice(
     db: DB,
+    user_id: UserId,
     audio: Annotated[UploadFile, File()],
     recorded_at: Annotated[dt.datetime | None, Form()] = None,
 ):
@@ -86,13 +88,13 @@ def create_from_voice(
     folder.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}{suffix}"  # never trust the client's filename
     (folder / filename).write_bytes(data)
-    return _create(db, kind="voice", audio_path=filename, recorded_at=_recorded_at(recorded_at))
+    return _create(db, user_id, kind="voice", audio_path=filename, recorded_at=_recorded_at(recorded_at))
 
 
 @router.post("/text", response_model=EntryOut, status_code=201)
-def create_from_text(db: DB, body: TextEntryIn):
+def create_from_text(db: DB, user_id: UserId, body: TextEntryIn):
     return _create(
-        db, kind="text", raw_text=body.text.replace("\x00", ""), recorded_at=_recorded_at(body.recorded_at)
+        db, user_id, kind="text", raw_text=body.text.replace("\x00", ""), recorded_at=_recorded_at(body.recorded_at)
     )
 
 
@@ -104,12 +106,13 @@ def create_from_screenshot():
 @router.get("", response_model=list[EntryOut])
 def list_entries(
     db: DB,
+    user_id: UserId,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
     return db.scalars(
         select(Entry)
-        .where(Entry.user_id == get_settings().demo_user_id)
+        .where(Entry.user_id == user_id)
         .order_by(Entry.recorded_at.desc(), Entry.id.desc())
         .options(*LOADED)
         .limit(limit)
@@ -118,18 +121,20 @@ def list_entries(
 
 
 @router.get("/{entry_id}", response_model=EntryOut)
-def get_entry(db: DB, entry_id: int):
-    return _load(db, entry_id)
+def get_entry(db: DB, user_id: UserId, entry_id: int):
+    return _load(db, user_id, entry_id)
 
 
-@router.patch("/{entry_id}", responses=NOT_BUILT)
-def edit_entry(entry_id: int):
-    raise not_built("P3")
+@router.patch("/{entry_id}", response_model=EntryOut)
+def edit_entry(db: DB, user_id: UserId, entry_id: int, body: EntryPatchIn):
+    revision.edit_entry(db, user_id, entry_id, body.raw_text)
+    db.expire_all()
+    return _load(db, user_id, entry_id)
 
 
 @router.delete("/{entry_id}", status_code=204)
-def delete_entry(db: DB, entry_id: int):
-    entry = _load(db, entry_id)
+def delete_entry(db: DB, user_id: UserId, entry_id: int):
+    entry = _load(db, user_id, entry_id)
     files = [name for name in (entry.audio_path, entry.image_path) if name]
     deletion.delete_entry(db, entry)
     db.commit()
@@ -142,11 +147,36 @@ def delete_entry(db: DB, entry_id: int):
     return Response(status_code=204)
 
 
-@router.get("/{entry_id}/review", responses=NOT_BUILT)
-def get_review(entry_id: int):
-    raise not_built("P2")
+@router.get("/{entry_id}/audio", response_class=FileResponse)
+def get_audio(db: DB, user_id: UserId, entry_id: int):
+    return _file(_load(db, user_id, entry_id).audio_path)
 
 
-@router.post("/{entry_id}/commit", responses=NOT_BUILT)
-def commit_entry(entry_id: int):
-    raise not_built("P2")
+@router.get("/{entry_id}/image", response_class=FileResponse)
+def get_image(db: DB, user_id: UserId, entry_id: int):
+    return _file(_load(db, user_id, entry_id).image_path)
+
+
+@router.get("/{entry_id}/review", response_model=ReviewOut)
+def get_review(db: DB, user_id: UserId, entry_id: int):
+    return review.build_review(db, _load(db, user_id, entry_id))
+
+
+@router.post("/{entry_id}/commit", response_model=EntryOut)
+def commit_entry(db: DB, user_id: UserId, entry_id: int, body: CommitIn | None = None):
+    review.commit_entry(db, user_id, entry_id, body or CommitIn())
+    db.commit()
+    db.expire_all()
+    return _load(db, user_id, entry_id)
+
+
+def _file(name: str | None) -> FileResponse:
+    if not name:
+        raise HTTPException(404, "This entry has no file")
+    path = get_settings().upload_dir / Path(name).name
+    if not path.is_file():
+        raise HTTPException(404, "The file is no longer on the server")  # Render wipes uploads on deploy
+    media_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    if path.suffix == ".webm":
+        media_type = "audio/webm"
+    return FileResponse(path, media_type=media_type)

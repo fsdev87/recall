@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     # "today" and "last Tuesday" depend on the user's wall clock, not on UTC.
     app_timezone: str = "Asia/Karachi"
     upload_dir: Path = BACKEND_DIR / "uploads"
+    # An API request cannot wait long. Evaluation runs raise both and switch the cache on.
+    llm_max_attempts: int = 4
+    llm_max_wait_s: float = 15
+    llm_cache_dir: Path | None = None
 
     @field_validator("database_url")
     @classmethod
