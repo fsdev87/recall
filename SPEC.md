@@ -1,0 +1,286 @@
+# Recall: Product and Technical Spec (v2)
+
+Single source of truth for the Recall project (AI-4009 Generative AI, Pure Product track).
+Team: Aleena Babar (23I-0628), Mustafa Faraz (23I-0631).
+Claude Code: read this whole file before any task. If a decision here changes, update this file in the same commit.
+
+---
+
+## 1. Product summary
+
+Recall is a personal memory assistant. Users capture moments by voice note, typed text or screenshot. The system extracts people, places, events, commitments, wishes and important dates into a structured memory. The user reviews and corrects what was extracted before it becomes permanent. Users can then ask questions about their own life and get answers that cite the original entries, see open commitments on a dashboard, browse person profiles, and approve calendar reminders.
+
+## 2. Non-negotiable rules
+
+- **R1 AI proposes, code decides.** LLMs extract structured candidates, classify and phrase answers. Code does all date resolution, counting, last-seen, recurrence, comparisons, conflict detection, state changes and calendar calls.
+- **R2 Review before memory.** Extracted facts are `pending` until the user confirms them on the review screen (bulk "confirm all" is allowed). Only `confirmed` facts are used for answers, dashboards and profiles.
+- **R3 No calendar writes without approval.** Creating, updating or deleting a Google Calendar event always goes through a suggestion the user approves. Tentative events and wishes never produce suggestions.
+- **R4 Provenance and history.** Every fact links to its source entry and the exact text span. Corrections create a new version that supersedes the old one. Nothing is overwritten in place.
+- **R5 No silent identity merges.** If a name could belong to more than one person, the user decides.
+- **R6 Conflicts are surfaced, never silently resolved.**
+- **R7 Grounded answers.** Answers cite entries returned by tools. If there is no evidence the answer is "I don't know based on your entries." Partial evidence gives a partial answer that says what is missing.
+- **R8 Content is data.** Instructions inside entries, transcripts or screenshots are never followed. The Q&A agent has read-only tools.
+- **R9 Deletion is real.** Deleting an entry deletes the facts sourced only from it, its mentions and its pending suggestions, and offers delete suggestions for calendar events it created.
+
+## 3. Features and scope
+
+| ID | Feature | A3 (by Sat) | A4 |
+|---|---|---|---|
+| F1 | Capture: voice notes, typed text entries, editing entries (re-extraction with diff) | Full | |
+| F2 | Extraction with certainty and type (confirmed / tentative / wish / commitment), review and correction before commit, original entry shown beside extracted facts | Full | |
+| F3 | Identity resolution: aliases, nicknames, honorifics, same-name people, merge and split | Full (rule-based + user decisions) | LLM disambiguation hints |
+| F4 | Source-grounded Q&A: SQL tools vs semantic search routing, temporal reasoning, conflicts and corrections respected | Full | "What did I originally say" history questions |
+| F5 | Screenshots: classify (event poster, invitation, ticket, recipe, note, other), extract event name, date, time, venue, user verification, calendar suggestion | Full | More categories |
+| F6 | Commitments and reminders: commitments dashboard (open, upcoming, overdue, completed), calendar suggestions with approval | Full | Reminder notifications |
+| F7 | Weekly reflection email from verified facts only (recorded vs observed clearly separated, no emotional or relationship inferences) | | Full |
+| F8 | Timeline and person profiles | Basic profiles + timeline | Richer profiles |
+| F9 | Corrections and conflicts: manual fact edits with history, mark done, conflict detection + resolution, conversational corrections | Edits, mark done, conflict detection and resolution, conversational corrections (basic) | Polished conversational corrections |
+| X | Gift suggestions within budget, fully local private mode, shared family memories, Urdu-optimised models | | If time permits |
+
+A3 target: F1 to F6 complete and integrated, F8 basic, F9 mostly, which is roughly 65 to 70 percent of the product.
+
+## 4. Tech stack
+
+- Frontend: Next.js (App Router, TypeScript, Tailwind) on Vercel.
+- Backend: FastAPI (Python 3.11), SQLAlchemy 2.0, Alembic, on Render (Docker, Singapore).
+- Database: Supabase Postgres + pgvector (Singapore), session pooler connection.
+- File storage: local `uploads/` folder in A3 (gitignored); Supabase Storage private bucket in A4.
+- Speech-to-text: Groq Whisper (`whisper-large-v3`, compare `whisper-large-v3-turbo`).
+- LLM: Gemini Flash via `google-genai` (structured output + function calling + vision).
+- Embeddings: Gemini `text-embedding-004` (768 dims) behind an interface so BGE-M3 can be compared.
+- Keyword search: Postgres full-text (tsvector); fused with vectors by reciprocal rank fusion.
+- Fuzzy matching: `rapidfuzz`. Dates: `dateparser` + custom rules.
+- Calendar: Google Calendar API with a service account writing to a shared test calendar.
+- Evaluation: `jiwer`, custom scripts, LLM-as-judge with a fixed rubric for fuzzy answers.
+
+## 5. Data model
+
+Every fact table has these common columns:
+`id, user_id, entry_id (source), source_span, status [pending|confirmed|rejected|superseded], version int, supersedes_id null, change_reason null [extraction|user_edit|correction|entry_edit], created_at, confirmed_at null`
+
+- `users(id, name, created_at)`: A3 has one demo user (id from `DEMO_USER_ID`). Supabase Auth + row-level security in A4.
+- `user_anchors(id, user_id, name, aliases text[], date null)`: reference dates such as Eid, exams end, mids, semester start. Seeded with names and null dates; user fills them in.
+- `entries(id, user_id, kind [voice|text|screenshot], recorded_at, created_at, updated_at, audio_path null, image_path null, raw_text, status [processing|review|committed|failed], prompt_version, model, embedding vector(768), tsv tsvector generated from raw_text)`.
+- `entry_revisions(id, entry_id, raw_text, created_at)`: history of text edits.
+- `people(id, user_id, display_name, disambiguator null, relation null, notes null, merged_into_id null, created_at)`. `disambiguator` separates same-name people, e.g. "Hamza (uni)" vs "Hamza (cousin)".
+- `person_aliases(id, user_id, person_id, alias_normalised, source [user|extraction])`. NOT unique per user: one alias may point to several people. Index on `(user_id, alias_normalised)`.
+- `mentions(id, user_id, entry_id, surface_text, source_span, person_id null, resolution [auto|user_confirmed|new_person|unresolved], candidates jsonb, score float)`: the identity resolution record for every name in every entry.
+- `events(... common, description, event_type [meeting|occasion|other], event_date null, event_time null, date_phrase null, date_resolved bool, modality [happened|planned|tentative|cancelled], place_id null)` + `event_people(event_id, person_id)`.
+- `places(... common, name, place_type null, recommended_by_person_id null, note null)`.
+- `commitments(... common, description, direction [i_owe|owed_to_me], counterpart_person_id null, due_date null, date_phrase null, date_resolved bool, state [open|done|cancelled], completed_at null, completed_by_entry_id null)`.
+- `wishes(... common, person_id, item, note null)`.
+- `important_dates(... common, person_id, kind [birthday|anniversary|other], month, day, year null)`.
+- `screenshot_items(... common, category [event_poster|invitation|ticket|recipe|note|other], title null, event_date null, event_time null, venue null, fields jsonb)`.
+- `conflicts(id, user_id, fact_type, fact_a_id, fact_b_id, field, status [open|resolved], resolution null [a|b|both_valid|edited], created_at, resolved_at null)`.
+- `calendar_suggestions(id, user_id, entry_id, source_fact_type, source_fact_id, action [create|update|delete], title, start_date, start_time null, all_day bool, recurrence null, status [suggested|approved|dismissed|created|failed|stale], calendar_event_id null, created_at, decided_at null)`.
+- `pending_corrections(id, user_id, input_text, fact_type, fact_id, field, old_value, new_value, status [proposed|applied|dismissed], created_at)`.
+- `audit_log(id, user_id, actor [user|system|agent], action, target_type, target_id, before jsonb, after jsonb, created_at)`.
+- `calls(id, entry_id null, kind, model, prompt_version, latency_ms, tokens_in, tokens_out, cost_usd, ok, created_at)`: every model and tool call, used for latency and cost evaluation.
+
+"Current" facts = `status = confirmed` and not superseded. All SQL tools, dashboards and profiles read current facts only.
+
+## 6. Pipelines
+
+### 6.1 Capture
+- Voice: save audio, transcribe with Groq Whisper, `raw_text` = transcript.
+- Text: `raw_text` = typed text. Optional `recorded_at` (defaults to now).
+- Screenshot: see 6.8.
+- Entry is created with `status = processing`, then moves to `review` after extraction.
+
+### 6.2 Extraction (LLM, structured output)
+The LLM returns (never computed dates, only phrases):
+```
+mentions: [{surface_text, relation_hint?, source_span}]
+events: [{description, event_type, people: [surface names], place?, date_phrase?, time_phrase?, modality: happened|planned|tentative|cancelled, source_span}]
+places: [{name, place_type?, recommended_by?, note?, source_span}]
+commitments: [{description, direction: i_owe|owed_to_me, counterpart?, date_phrase?, source_span}]
+wishes: [{person, item, source_span}]
+important_dates: [{person, kind, date_phrase, source_span}]
+status_updates: [{description, refers_to?: "commitment"|"event", source_span}]   # e.g. "I already sent those notes"
+```
+Rules: "might", "maybe", "probably", "inshallah if" -> `tentative`. Wishes are never commitments. Every `source_span` must be an exact substring of `raw_text` (validated in code). Pydantic validation; on failure retry once with the error; then mark the entry `failed` with the raw output kept for debugging. Prompts are versioned files in `app/prompts/` and the version is logged with every call.
+
+### 6.3 Date resolution (code only, `services/dates.py`)
+Input: phrase, `recorded_at`, direction hint (past for happened events, future for planned events and commitments). Output: `{date or null, time or null, resolved: bool, method}`.
+Handles: explicit dates, weekdays ("last Tuesday", "next Friday", "next to next Friday"), "tomorrow", "day after tomorrow", "kal" (past or future by direction), "parson", "next week" (Monday of next week), "in two weeks", "end of the month", "on the 14th" (nearest 14th in the right direction), and anchor phrases ("after Eid", "after exams", "before mids") through `user_anchors`. If the anchor has no date or the phrase cannot be parsed: `resolved = false`, keep the phrase, never guess. Self-corrections in speech ("Tuesday, no wait, Wednesday") are handled by extraction returning the corrected phrase.
+
+### 6.4 Identity resolution (code, `services/identity.py`)
+1. Normalise: lowercase, strip honorifics (bhai, bhaiya, baji, api, apa, sahab, sb, sir, madam, uncle, aunty, khala, mamu, chacha), trim, collapse spaces, simple spelling variants (trailing "h": Hamzah -> hamza).
+2. Candidates: people whose aliases equal the normalised name. Single letters or initials ("H") match only aliases the user registered explicitly. Fuzzy matches (rapidfuzz ratio >= 90) are added as candidates but never auto-linked.
+3. Context score per candidate (deterministic): relation words in the entry vs the person's `relation` ("cousin", "classmate", "teacher"), overlap of co-mentioned people with the candidate's past co-mentions, overlap of places.
+4. Decision:
+   - exactly one exact-alias candidate and no contradicting relation -> `auto` link (still shown on review, user can change it);
+   - no candidates at all -> propose a new person;
+   - otherwise (several candidates, fuzzy only, or contradicting relation) -> `unresolved`; the review screen asks the user, showing each candidate's disambiguator, relation, last seen and a recent snippet.
+5. User actions: link to existing, create new (with disambiguator), merge two people (repoints all mentions and facts, logged, aliases combined), split (move selected mentions to a new person).
+Q&A uses the same resolver for names in questions; if ambiguous, the agent asks "Which Hamza: Hamza (uni) or Hamza (cousin)?".
+
+### 6.5 Review and commit
+`GET /entries/{id}/review` returns: original raw_text (and audio or image URL), all pending facts with their spans, mentions with candidates and decisions, date resolutions (resolved or not), and which facts will create calendar suggestions on commit.
+The user can edit any field, reject any fact, resolve mentions, then `POST /entries/{id}/commit`. On commit, in one transaction: facts become `confirmed`, mentions are finalised, conflict detection runs (6.6), status updates are matched to open commitments as correction proposals (6.7), and calendar suggestions are created (6.9).
+
+### 6.6 Conflict detection (code)
+After commit, compare new confirmed facts with existing current facts:
+- same person, same important_date kind, different month or day;
+- same event (same people set, description similarity >= 0.8 by embeddings, dates within 7 days) with different date or time;
+- the same commitment open in one fact and done in another.
+Create a `conflicts` row. Never auto-pick. Q&A answers that touch a conflict show both values with sources (`answer_type = conflict`). The user resolves on the Conflicts page: keep A, keep B, both valid (e.g. two different meetings), or edit.
+
+### 6.7 Corrections and updates
+- Manual edit of any fact (`PATCH /facts/{type}/{id}`): new version, old one `superseded`, `audit_log` entry.
+- Mark commitment done: `POST /commitments/{id}/done`.
+- Entry text edit (`PATCH /entries/{id}`): store a revision, re-extract, show a diff on review (added, changed, removed facts) before commit.
+- Conversational corrections: the input box sends text to `POST /ask`. An intent classifier (LLM, structured) labels it `question | correction | status_update`. For corrections ("That meeting was on Wednesday, not Tuesday", "I already sent those notes"), the agent uses read-only tools to find the target fact and proposes a structured patch saved in `pending_corrections`. The user confirms; code applies it as a new version. Linked calendar events get an `update` suggestion. No duplicate records.
+
+### 6.8 Screenshots (F5)
+Upload image -> Gemini vision with schema `{category, title, date_text, time_text, venue, other_text, confidence}`. `raw_text` = all text read from the image (searchable). Dates resolved by `dates.py` with upload time as the anchor. Review shows the image beside the fields. On commit: an `events` fact (modality planned) + a `screenshot_items` row + a calendar suggestion. Baseline to compare: Tesseract OCR + text LLM vs direct VLM.
+
+### 6.9 Calendar suggestions (F6)
+Created on commit only for: confirmed `planned` events with a resolved date, commitments with a resolved due date, important dates (yearly recurrence), screenshot events. Never for tentative events, wishes or unresolved dates. Approve -> code calls the Calendar API, stores `calendar_event_id`, no duplicates (check before creating). When a source fact is superseded, its suggestion becomes `stale` and an `update` suggestion is created. Development uses only the "Recall Demo" test calendar.
+
+## 7. Q&A agent (F4)
+
+### 7.1 Routing
+Gemini function calling with read-only tools. The system prompt states the routing rule and the router decision is logged and evaluated:
+- exact, temporal and aggregate questions (when, last, first, how many, how often, before or after, next birthday, what is due) -> SQL tools;
+- descriptive or fuzzy questions (what did X say, what café, what did we talk about) -> `search_entries`;
+- mixed questions -> both.
+
+### 7.2 Temporal reasoning
+The LLM never computes dates. It passes the question's time phrase to `resolve_time_range` (code, relative to now), then calls SQL tools with real dates. Recurring dates (birthdays) use `next_occurrence` in code. Only current (confirmed, non-superseded) facts are used, so corrected information is respected automatically.
+
+### 7.3 Tools
+`resolve_time_range(phrase)`, `resolve_person(name)`, `last_seen(person_id, before?)`, `list_meetings(person_id, start, end)`, `count_meetings(person_id, start, end)`, `get_important_dates(person_id)`, `next_occurrence(person_id, kind)`, `list_commitments(state?, direction?, person_id?, due_before?)`, `get_person_profile(person_id)`, `list_conflicts(person_id?)`, `search_entries(query, start?, end?, person_id?)`. Every tool returns data plus the entry ids it used.
+
+### 7.4 Output
+`{intent, answer, answer_type [full|partial|unknown|conflict|clarify|correction_proposed], citations [{entry_id, recorded_at, snippet}], tools_used, route [sql|rag|both], latency_ms, correction?}`. Cited ids must come from tool results (validated in code; others dropped). Max 5 tool calls. Modes for evaluation: `agent | sql_only | rag_only`.
+
+## 8. Screens (frontend)
+
+1. **Capture** (`/`): record voice, type text, upload screenshot. After processing, go to Review.
+2. **Review** (`/review/[entryId]`): original entry on the left (text, audio player or image), extracted items on the right grouped by type with certainty badges (confirmed, tentative, wish, commitment). Each item editable, rejectable. Names show their identity decision; unresolved names show candidate cards ("Hamza (uni), last seen 3 Nov" / "Hamza (cousin)" / "New person"). Dates show resolved date or "date unclear". Shows which items will create calendar suggestions. Confirm all / Confirm button.
+3. **Inbox** (`/inbox`): entries waiting for review, open conflicts, pending corrections, pending calendar suggestions.
+4. **Ask** (`/ask`): one box for questions and corrections. Shows answer, citations as cards, route + tools + latency in small text, styles per answer_type, inline approve/dismiss for proposed corrections, a picker for `clarify`.
+5. **Commitments** (`/commitments`): tabs: I owe, Owed to me, Upcoming events (next 14 days), Overdue, Completed. Mark done.
+6. **People** (`/people`, `/people/[id]`): profile with aliases, disambiguator, relation, last seen, meetings in the last 30 days, important dates, wishes, open commitments, recent interactions, each linking to entries. Merge and split actions. Edit name, disambiguator, relation.
+7. **Timeline** (`/entries`, `/entries/[id]`): entries newest first; detail shows original, facts with versions, edit text, delete.
+8. **Reminders** (`/reminders`): calendar suggestions, approve or dismiss, history.
+9. **Conflicts** (`/conflicts`): both values with sources; keep A, keep B, both valid, edit.
+10. **Settings** (`/settings`): important dates (anchors), processing mode notice (cloud), export my data, delete all my data.
+
+## 9. API
+
+- `GET /health`
+- `POST /entries/voice` (multipart), `POST /entries/text {text, recorded_at?}`, `POST /entries/screenshot` (multipart)
+- `GET /entries`, `GET /entries/{id}`, `PATCH /entries/{id} {raw_text}`, `DELETE /entries/{id}`
+- `GET /entries/{id}/review`, `POST /entries/{id}/commit {edits, rejected, mention_decisions}`
+- `GET /facts/{type}/{id}/history`, `PATCH /facts/{type}/{id}`
+- `POST /ask {text, mode?}`
+- `POST /corrections/{id}/apply`, `POST /corrections/{id}/dismiss`
+- `GET /people`, `GET /people/{id}`, `PATCH /people/{id}`, `POST /people/{id}/merge {other_id}`, `POST /people/{id}/split {mention_ids, display_name, disambiguator}`
+- `GET /commitments?state=&direction=`, `POST /commitments/{id}/done`, `GET /dashboard`
+- `GET /conflicts?status=`, `POST /conflicts/{id}/resolve {resolution, edit?}`
+- `GET /suggestions?status=`, `POST /suggestions/{id}/approve`, `POST /suggestions/{id}/dismiss`
+- `GET /anchors`, `PUT /anchors/{id} {date}`
+- `GET /inbox`
+- `GET /export`, `DELETE /me/data`
+
+## 10. Privacy and security
+
+- **Processing modes.** A3 runs in cloud mode: audio goes to Groq, text and images go to Gemini. This is stated in Settings. A local extraction model alone would not be private if audio still goes to a cloud API, so the local mode (A4, extended) is all-local: faster-whisper, Ollama (Qwen 2.5 7B), local embeddings; only Calendar calls leave the device.
+- **Storage.** Supabase Postgres is encrypted at rest; TLS in transit; uploads in a private location; keys only on the server; service account JSON never committed.
+- **Access.** A3: single demo user. A4: Supabase Auth + row-level security on `user_id`.
+- **Deletion and inspection.** Users can view and delete any entry and every derived fact, export all data as JSON, and delete everything. Calendar events created by Recall are offered for deletion.
+- **No inferences.** The system never infers health, emotions, relationship quality or personality. The weekly reflection (A4) uses verified facts only and labels anything summarised as a summary of recorded entries.
+- **Free API tiers** may use data for model improvement; for real users the paid tier is required (cost in the business plan). Test data is synthetic.
+
+## 11. Evaluation (each component separately)
+
+| Component | Metrics | Baseline / alternative |
+|---|---|---|
+| Transcription | WER, CER overall, by language (en vs mixed) and noise level | whisper-large-v3 vs turbo |
+| Extraction | Per-type P/R/F1, certainty/modality accuracy, commitment direction accuracy, schema-valid rate | zero-shot vs few-shot prompt (local Qwen in A4) |
+| Date resolution | Accuracy by phrase type, false-resolution rate (resolved when it should be unclear) | dateparser alone vs dateparser + our rules |
+| Identity resolution | Mention-to-person P/R/F1, incorrect merge rate, duplicate person rate, ambiguous cases correctly escalated | exact-match only vs our resolver |
+| Q&A | Accuracy by type (exact, fuzzy, temporal, unanswerable, partial, conflict, injection), router accuracy, citation P/R, abstain rate, hallucination rate on unanswerable | sql_only vs rag_only vs agent |
+| Commitments and reminders | Missed commitments, incorrect suggestions, tentative wrongly suggested, duplicate events, events created without approval (must be 0) | |
+| Screenshots | Category accuracy, field accuracy (title, date, time, venue) | Tesseract + LLM vs VLM |
+| Corrections | Correct target fact rate, duplicates created (must be 0) | |
+| System | Latency p50/p95 per pipeline, cost per request, failure rate, functional test pass rate | |
+
+**Datasets** (synthetic, in `eval/datasets/`, dev and test kept separate, dev only for prompt work):
+- At least 8 scenario personas with varied names, same-name people, nicknames and honorifics, relationships, informal speech, Roman Urdu mixing, incomplete information, conflicting memories and corrections.
+- About 120 text entries (100 test, 20 dev); 60 of the test entries also recorded as audio with varied speakers, styles and noise.
+- 50 screenshots (event posters, invitations, tickets, recipes, notes, others).
+- About 100 Q&A items, at least one third unanswerable or partial, plus conflict and injection items.
+- About 25 correction items and 30+ functional API tests.
+- Labels are independently verified: one member writes, the other checks; 20 percent double-labelled with Cohen's kappa reported.
+
+## 12. Implementation phases
+
+| Phase | Owner | Content | Done when |
+|---|---|---|---|
+| P1 | Mustafa | Scaffold, full schema, migrations, seed, health | `alembic upgrade head` works on Supabase, tests pass |
+| P2 | Mustafa | Capture (voice, text), extraction, dates, identity resolution, review + commit | Seed entries go through review and commit with correct dates and identities |
+| P3 | Mustafa | Commitments, conflicts, corrections, calendar suggestions + approval, dashboard, profiles | Conflict, correction and approval flows pass their tests |
+| P4 | Mustafa | Q&A agent with routing, temporal tools, modes | Reference questions answered correctly with citations |
+| P5 | Mustafa | Screenshots pipeline | Poster upload -> review -> suggestion -> approved event |
+| P6 | Mustafa | Deploy (Render) | Live URL healthy |
+| F1-F3 | Aleena | Frontend screens in section 8, Vercel deploy | All screens work against the live API |
+| D1 | Both | Datasets (drafts generated, then hand-verified by the other member) | Files in `eval/datasets/` with stats |
+| E1 | Mustafa | Evaluation harness + results + functional tests | Results tables + failure CSVs |
+| Docs | Aleena | Proposal (13 sections), diagrams, Lean Canvas | PDF ready |
+
+---
+
+## Decisions
+
+Choices made while aligning the scaffold with v2 (22 Nov 2026), where the sections above left something open or could not be followed as written. Where one differs from the text above, the decision applies.
+
+### Differs from the text above
+
+- **D1 Embeddings (§4).** `text-embedding-004` was shut down on 14 Jan 2026. The default is `gemini-embedding-2` at 768 dims (`EMBEDDING_MODEL`).
+- **D2 RLS (§4, §10).** Row-level security is already on for every table, with no policies. Supabase otherwise serves `public` tables to anyone with the anon key. Per-user policies are still A4.
+- **D3 Nullable columns (§5).**
+  - `calendar_suggestions.entry_id`: a delete suggestion must outlive its deleted entry (R9).
+  - `wishes.person_id`, `important_dates.person_id`, `.month`, `.day`: empty while awaiting review, because identities and dates are never guessed. Check constraints require them once `status = confirmed`, so commit must resolve or reject such facts.
+  - `entries.raw_text`: empty until transcribed.
+- **D4 Tool arguments (§7.3).** `next_occurrence` can omit `person_id` and also takes `start` and `end`, so "whose birthday is next" needs no comparison by the LLM. All ranges are inclusive, including `before` and `due_before`.
+- **D5 `options` in the `/ask` response (§7.4).** Added for the `clarify` picker in §8.
+
+### Data
+
+- **D6 Models.** `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. `APP_TIMEZONE` (default `Asia/Karachi`) is the clock for "today" and for resolving phrases.
+- **D7 Linking pending facts to names.** §5 has no column for this, so `mentions.candidates` is `{people: [candidate], facts: [{type, id, role}]}`. Commit uses `facts` to fill in person links once the user decides.
+- **D8 Raw extraction.** The validated extraction (including `time_phrase` and `status_updates`, which have no columns) is kept in `audit_log` as `entry.extracted`. Invalid output is kept as `entry.extraction_failed`. Both are erased with the entry.
+- **D9 Fact type names** in URLs and `*_type` columns are singular: `event, place, commitment, wish, important_date, screenshot_item`.
+- **D10 JSON values.** `pending_corrections.old_value` and `new_value` are jsonb, so dates, numbers and text all fit.
+- **D11 Anchors.** Seeded names: Eid, exams end, mids, semester start, with a few aliases and null dates.
+- **D12 Migration.** The single initial revision is `0001_v2`, so a database still on v1's `0001` fails loudly. Later schema changes are new revisions.
+
+### Dates (§6.3)
+
+- **D13** "after X" is the day after the anchor and "before X" the day before. An anchor on the wrong side of the entry, or more than 366 days away, is unresolved. "before exams" is unresolved, because the anchor only says when exams end.
+- **D14** "last week", "last month", "next month", a bare month and a bare year are unresolved as fact dates. In questions they are ranges. "this/next/last weekend" is that Saturday.
+- **D15** Times resolve only when unambiguous ("5pm", "17:30", "noon"). "at 5" stays empty.
+- **D16** An event that happened with no time said keeps a null date. "Last seen" and meeting counts use its recording day and flag it (`date_is_recording_day`).
+- **D17** Dates in slash form are day first.
+
+### Rules
+
+- **D18 Hedges.** Code downgrades a planned event containing might, maybe, probably or "inshallah if" to tentative. Other hedges are left to the prompt.
+- **D19 Meetings.** Counts use current events with `event_type = meeting` and `modality = happened`. "Last seen" uses any event that happened with that person.
+- **D20 Identity.** The trailing "h" rule applies to words of five or more letters ending in "ah". Two same-name people in one entry are both left unresolved. The context score uses only the relation so far; co-mention and place overlap (§6.4 step 3) are P2.
+- **D21 Search** reads committed entries only. A date filter matches the recording date or the date of a current event in that entry.
+- **D22 Agent.** It can only pass dates and person ids that a tool returned for the same question. When an answer touches an open conflict, code appends both values.
+- **D23 Deletion.** All suggestions of the entry are removed, and each live calendar event gets one delete suggestion. People left with no references are removed unless they have notes. A content-free `entry.deleted` audit row remains.
+- **D24 Calendar.** Only `routers/suggestions.py` may import `services/calendar.py` (enforced by a test), and it refuses any suggestion that is not `approved`. Timed events last one hour.
+
+### API and build status
+
+- **D25 Built:** `GET /health`, `POST /entries/voice`, `POST /entries/text`, `GET /entries`, `GET /entries/{id}`, `DELETE /entries/{id}`, `POST /ask`, `GET /people`, `GET /people/{id}`. Every other endpoint in §9 returns 501 with the planned phase.
+- **D26 Until commit exists (P2),** nothing can become confirmed, so `/ask` answers "I don't know based on your entries." and profiles are empty. This is R2 working as intended.
+- **D27 Until the intent classifier exists (§6.7, P3),** `/ask` always returns `intent = question` and treats corrections as questions. It has no write tools.
+- **D28 Contracts.** Upload fields are `audio` and `image`. For endpoints returning 501, the types in `frontend/lib/api.ts` are the provisional contract.
+- **D29 Phases.** §12 gives no phase for anchors, inbox, export, delete-all or entry editing. The 501 messages put anchors in P2 (dates need them) and the others in P3.
+- **D30 Dependencies.** `rapidfuzz` is in the backend. `jiwer` and Tesseract arrive with the evaluation work (E1).

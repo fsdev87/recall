@@ -1,107 +1,364 @@
-// Typed client for the Recall API. Mirrors backend/app/schemas.py.
+// Typed client for every endpoint in SPEC section 9.
+//
+// Helpers marked "501" are not built on the backend yet and throw ApiError with status 501.
+// Their request and response types are the provisional contract until they are built.
+// Everything else mirrors backend/app/schemas.py.
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
-export type EntryStatus = "pending" | "done" | "needs_review" | "failed";
+// ---------- Enums ----------
+
+export type EntryKind = "voice" | "text" | "screenshot";
+export type EntryStatus = "processing" | "review" | "committed" | "failed";
+export type FactType = "event" | "place" | "commitment" | "wish" | "important_date" | "screenshot_item";
+export type FactStatus = "pending" | "confirmed" | "rejected" | "superseded";
+export type ChangeReason = "extraction" | "user_edit" | "correction" | "entry_edit";
+export type EventType = "meeting" | "occasion" | "other";
+export type Modality = "happened" | "planned" | "tentative" | "cancelled";
+export type Direction = "i_owe" | "owed_to_me";
+export type CommitmentState = "open" | "done" | "cancelled";
+export type DateKind = "birthday" | "anniversary" | "other";
+export type ScreenshotCategory = "event_poster" | "invitation" | "ticket" | "recipe" | "note" | "other";
+export type Resolution = "auto" | "user_confirmed" | "new_person" | "unresolved";
+export type ConflictStatus = "open" | "resolved";
+export type ConflictResolution = "a" | "b" | "both_valid" | "edited";
+export type SuggestionAction = "create" | "update" | "delete";
+export type SuggestionStatus = "suggested" | "approved" | "dismissed" | "created" | "failed" | "stale";
+export type CorrectionStatus = "proposed" | "applied" | "dismissed";
+export type AskMode = "agent" | "sql_only" | "rag_only";
+export type Intent = "question" | "correction" | "status_update";
+export type AnswerType = "full" | "partial" | "unknown" | "conflict" | "clarify" | "correction_proposed";
+export type Route = "sql" | "rag" | "both";
+
+/** YYYY-MM-DD. Don't pass it to new Date(): that shifts the day by timezone. */
+export type IsoDate = string;
+/** HH:MM:SS, local to the user. */
+export type IsoTime = string;
+/** An instant, with an offset. */
+export type IsoDateTime = string;
+
+// ---------- People and facts ----------
 
 export interface PersonRef {
   id: number;
-  canonical_name: string;
+  display_name: string;
+  disambiguator: string | null;
 }
 
-interface Fact {
+export interface FactBase {
   id: number;
   entry_id: number;
   source_span: string;
-  created_at: string;
+  status: FactStatus;
+  version: number;
+  supersedes_id: number | null;
+  change_reason: ChangeReason | null;
+  created_at: IsoDateTime;
+  confirmed_at: IsoDateTime | null;
 }
 
-export interface Place extends Fact {
+export interface Place extends FactBase {
   name: string;
+  place_type: string | null;
   note: string | null;
   recommended_by: PersonRef | null;
 }
 
-export interface MemoryEvent extends Fact {
+export interface MemoryEvent extends FactBase {
   description: string;
-  /** YYYY-MM-DD. Don't pass it to new Date(): that shifts the day by timezone. */
-  event_date: string | null;
+  event_type: EventType;
+  event_date: IsoDate | null;
+  event_time: IsoTime | null;
   date_phrase: string | null;
+  /** false: show "date unclear". */
+  date_resolved: boolean;
+  modality: Modality;
   place: Place | null;
   people: PersonRef[];
 }
 
-/** A promise the user made (named to avoid clashing with the built-in Promise). */
-export interface PromiseFact extends Fact {
+export interface Commitment extends FactBase {
   description: string;
-  to_person: PersonRef | null;
-  due_date: string | null;
+  direction: Direction;
+  counterpart: PersonRef | null;
+  due_date: IsoDate | null;
   date_phrase: string | null;
-  status: "open" | "done";
-  calendar_event_id: string | null;
+  date_resolved: boolean;
+  state: CommitmentState;
+  completed_at: IsoDateTime | null;
+  completed_by_entry_id: number | null;
 }
 
-export interface Wish extends Fact {
-  person: PersonRef;
+export interface Wish extends FactBase {
+  /** null until the name is resolved at review. */
+  person: PersonRef | null;
   item: string;
+  note: string | null;
 }
 
-export interface Birthday extends Fact {
-  person: PersonRef;
-  month: number;
-  day: number;
-  calendar_event_id: string | null;
+export interface ImportantDate extends FactBase {
+  person: PersonRef | null;
+  kind: DateKind;
+  month: number | null;
+  day: number | null;
+  year: number | null;
+}
+
+export interface ScreenshotItem extends FactBase {
+  category: ScreenshotCategory;
+  title: string | null;
+  event_date: IsoDate | null;
+  event_time: IsoTime | null;
+  venue: string | null;
+  fields: Record<string, unknown>;
+}
+
+export interface FactByType {
+  event: MemoryEvent;
+  place: Place;
+  commitment: Commitment;
+  wish: Wish;
+  important_date: ImportantDate;
+  screenshot_item: ScreenshotItem;
+}
+
+/** What may be changed on each fact type. */
+export interface FactEditByType {
+  event: Partial<
+    Pick<MemoryEvent, "description" | "event_type" | "event_date" | "event_time" | "modality"> & {
+      place_id: number | null;
+      person_ids: number[];
+    }
+  >;
+  place: Partial<Pick<Place, "name" | "place_type" | "note"> & { recommended_by_person_id: number | null }>;
+  commitment: Partial<
+    Pick<Commitment, "description" | "direction" | "due_date" | "state"> & { counterpart_person_id: number | null }
+  >;
+  wish: Partial<Pick<Wish, "item" | "note"> & { person_id: number }>;
+  important_date: Partial<Pick<ImportantDate, "kind" | "month" | "day" | "year"> & { person_id: number }>;
+  screenshot_item: Partial<Pick<ScreenshotItem, "category" | "title" | "event_date" | "event_time" | "venue">>;
+}
+
+// ---------- Entries and review ----------
+
+export interface Candidate {
+  person_id: number;
+  display_name: string;
+  disambiguator: string | null;
+  relation: string | null;
+  match: "exact" | "fuzzy";
+  score: number;
+}
+
+export interface FactLink {
+  type: Exclude<FactType, "screenshot_item">;
+  id: number;
+  role: "person" | "recommended_by" | "counterpart";
+}
+
+export interface Mention {
+  id: number;
+  entry_id: number;
+  surface_text: string;
+  source_span: string;
+  person_id: number | null;
+  resolution: Resolution;
+  candidates: { people: Candidate[]; facts: FactLink[] };
+  score: number | null;
 }
 
 export interface Entry {
   id: number;
-  recorded_at: string;
-  created_at: string;
+  kind: EntryKind;
+  recorded_at: IsoDateTime;
+  created_at: IsoDateTime;
+  updated_at: IsoDateTime;
   audio_path: string | null;
-  transcript: string | null;
+  image_path: string | null;
+  raw_text: string | null;
   status: EntryStatus;
   prompt_version: string | null;
   model: string | null;
+  mentions: Mention[];
   events: MemoryEvent[];
   places: Place[];
-  promises: PromiseFact[];
+  commitments: Commitment[];
   wishes: Wish[];
-  birthdays: Birthday[];
+  important_dates: ImportantDate[];
+  screenshot_items: ScreenshotItem[];
 }
+
+export interface FactKey {
+  type: FactType;
+  id: number;
+}
+
+export interface ReviewCandidate extends Candidate {
+  last_seen: IsoDate | null;
+  snippet: string | null;
+}
+
+export interface Review {
+  entry: Entry;
+  audio_url: string | null;
+  image_url: string | null;
+  mentions: (Omit<Mention, "candidates"> & { candidates: { people: ReviewCandidate[]; facts: FactLink[] } })[];
+  date_resolutions: (FactKey & { phrase: string | null; date: IsoDate | null; resolved: boolean })[];
+  will_suggest: FactKey[];
+  /** Only after an entry edit. */
+  diff: { added: FactKey[]; changed: FactKey[]; removed: FactKey[] } | null;
+}
+
+export type FactEdit = { [T in FactType]: { type: T; id: number; changes: FactEditByType[T] } }[FactType];
+
+export type MentionDecision =
+  | { mention_id: number; action: "link"; person_id: number }
+  | { mention_id: number; action: "new"; display_name: string; disambiguator?: string | null };
+
+export interface CommitRequest {
+  edits: FactEdit[];
+  rejected: FactKey[];
+  mention_decisions: MentionDecision[];
+}
+
+// ---------- Ask, corrections ----------
 
 export interface Citation {
   entry_id: number;
-  recorded_at: string;
-  excerpt: string;
+  recorded_at: IsoDateTime;
+  snippet: string;
+}
+
+export interface Correction {
+  id: number;
+  input_text: string;
+  fact_type: FactType;
+  fact_id: number;
+  field: string;
+  old_value: unknown;
+  new_value: unknown;
+  status: CorrectionStatus;
+  created_at: IsoDateTime;
 }
 
 export interface Answer {
+  intent: Intent;
   /** Contains inline markers such as [entry:12]. */
   answer: string;
+  answer_type: AnswerType;
   citations: Citation[];
   tools_used: string[];
+  route: Route;
+  latency_ms: number;
+  correction: Correction | null;
+  /** The picker's choices when answer_type is "clarify". Ask again with "Name (disambiguator)". */
+  options: PersonRef[];
 }
 
+// ---------- People ----------
+
 export interface Person extends PersonRef {
+  relation: string | null;
+  notes: string | null;
   aliases: string[];
 }
 
-export interface PersonDetail extends Person {
-  last_seen: string | null;
-  birthday: Birthday | null;
-  events: MemoryEvent[];
-  promises: PromiseFact[];
-  wishes: Wish[];
-  recommended_places: Place[];
+export interface LastSeen {
+  date: IsoDate;
+  entry_id: number;
+  date_is_recording_day: boolean;
 }
 
+export interface PersonDetail extends Person {
+  last_seen: LastSeen | null;
+  meetings_last_30_days: MemoryEvent[];
+  important_dates: ImportantDate[];
+  wishes: Wish[];
+  open_commitments: Commitment[];
+  recommended_places: Place[];
+  recent_interactions: MemoryEvent[];
+}
+
+export type PersonEdit = Partial<Pick<Person, "display_name" | "disambiguator" | "relation" | "notes">>;
+
+export interface SplitRequest {
+  mention_ids: number[];
+  display_name: string;
+  disambiguator: string | null;
+}
+
+// ---------- Dashboard, conflicts, suggestions, settings ----------
+
+export interface Dashboard {
+  i_owe: Commitment[];
+  owed_to_me: Commitment[];
+  upcoming_events: MemoryEvent[];
+  overdue: Commitment[];
+  completed: Commitment[];
+}
+
+export type Conflict = {
+  [T in FactType]: {
+    id: number;
+    fact_type: T;
+    fact_a: FactByType[T];
+    fact_b: FactByType[T];
+    field: string;
+    status: ConflictStatus;
+    resolution: ConflictResolution | null;
+    created_at: IsoDateTime;
+    resolved_at: IsoDateTime | null;
+  };
+}[FactType];
+
+export type ResolveRequest =
+  | { resolution: Exclude<ConflictResolution, "edited"> }
+  | { resolution: "edited"; edit: FactEdit };
+
+export interface Suggestion {
+  id: number;
+  entry_id: number | null;
+  source_fact_type: FactType;
+  source_fact_id: number;
+  action: SuggestionAction;
+  title: string;
+  start_date: IsoDate;
+  start_time: IsoTime | null;
+  all_day: boolean;
+  recurrence: string | null;
+  status: SuggestionStatus;
+  calendar_event_id: string | null;
+  created_at: IsoDateTime;
+  decided_at: IsoDateTime | null;
+}
+
+export interface Anchor {
+  id: number;
+  name: string;
+  aliases: string[];
+  date: IsoDate | null;
+}
+
+export interface Inbox {
+  entries: Entry[];
+  conflicts: Conflict[];
+  corrections: Correction[];
+  suggestions: Suggestion[];
+}
+
+// ---------- Requests ----------
+
 export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-  ) {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
     super(message);
     this.name = "ApiError";
+    this.status = status;
+  }
+
+  get notBuilt(): boolean {
+    return this.status === 501;
   }
 }
 
@@ -115,48 +372,108 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
-function postJson<T>(path: string, body: unknown): Promise<T> {
-  return request<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+function send<T>(method: "POST" | "PATCH" | "PUT", path: string, body?: unknown): Promise<T> {
+  if (body === undefined) return request<T>(path, { method });
+  return request<T>(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 }
+
+function query(params: Record<string, string | number | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+// Health
 
 export function health(): Promise<{ status: string }> {
   return request("/health");
 }
 
-/**
- * Upload a recording. This takes several seconds, and a 201 can still carry
- * status "failed" or "needs_review", so check `status` on the result.
- */
-export function createEntry(audio: Blob, recordedAt?: Date): Promise<Entry> {
+// Capture
+
+/** Takes several seconds. A 201 can carry status "failed", so check it before opening review. */
+export function createVoiceEntry(audio: Blob, recordedAt?: Date): Promise<Entry> {
   const form = new FormData();
   form.append("audio", audio);
   if (recordedAt) form.append("recorded_at", recordedAt.toISOString());
-  return request("/entries", { method: "POST", body: form });
+  return request("/entries/voice", { method: "POST", body: form });
 }
 
 export function createTextEntry(text: string, recordedAt?: Date): Promise<Entry> {
-  return postJson("/entries/text", { text, recorded_at: recordedAt?.toISOString() });
+  return send("POST", "/entries/text", { text, recorded_at: recordedAt?.toISOString() });
 }
 
-export function listEntries(limit = 50, offset = 0): Promise<Entry[]> {
-  return request(`/entries?limit=${limit}&offset=${offset}`);
+/** 501 */
+export function createScreenshotEntry(image: Blob): Promise<Entry> {
+  const form = new FormData();
+  form.append("image", image);
+  return request("/entries/screenshot", { method: "POST", body: form });
+}
+
+// Entries
+
+export function listEntries(options: { limit?: number; offset?: number } = {}): Promise<Entry[]> {
+  return request(`/entries${query(options)}`);
 }
 
 export function getEntry(id: number): Promise<Entry> {
   return request(`/entries/${id}`);
 }
 
+/** 501 */
+export function editEntry(id: number, rawText: string): Promise<Entry> {
+  return send("PATCH", `/entries/${id}`, { raw_text: rawText });
+}
+
 export function deleteEntry(id: number): Promise<void> {
   return request(`/entries/${id}`, { method: "DELETE" });
 }
 
-export function ask(question: string): Promise<Answer> {
-  return postJson("/ask", { question });
+// Review
+
+/** 501 */
+export function getReview(entryId: number): Promise<Review> {
+  return request(`/entries/${entryId}/review`);
 }
+
+/** 501. With no arguments this is "confirm all". */
+export function commitEntry(entryId: number, body: Partial<CommitRequest> = {}): Promise<Entry> {
+  const full: CommitRequest = { edits: [], rejected: [], mention_decisions: [], ...body };
+  return send("POST", `/entries/${entryId}/commit`, full);
+}
+
+// Facts
+
+/** 501 */
+export function getFactHistory<T extends FactType>(type: T, id: number): Promise<FactByType[T][]> {
+  return request(`/facts/${type}/${id}/history`);
+}
+
+/** 501. Returns the new version. */
+export function editFact<T extends FactType>(type: T, id: number, changes: FactEditByType[T]): Promise<FactByType[T]> {
+  return send("PATCH", `/facts/${type}/${id}`, changes);
+}
+
+// Ask and corrections
+
+export function ask(text: string, mode?: AskMode): Promise<Answer> {
+  return send("POST", "/ask", { text, mode });
+}
+
+/** 501 */
+export function applyCorrection(id: number): Promise<Correction> {
+  return send("POST", `/corrections/${id}/apply`);
+}
+
+/** 501 */
+export function dismissCorrection(id: number): Promise<Correction> {
+  return send("POST", `/corrections/${id}/dismiss`);
+}
+
+// People
 
 export function listPeople(): Promise<Person[]> {
   return request("/people");
@@ -164,4 +481,94 @@ export function listPeople(): Promise<Person[]> {
 
 export function getPerson(id: number): Promise<PersonDetail> {
   return request(`/people/${id}`);
+}
+
+/** 501 */
+export function editPerson(id: number, changes: PersonEdit): Promise<Person> {
+  return send("PATCH", `/people/${id}`, changes);
+}
+
+/** 501. Merges otherId into id. */
+export function mergePeople(id: number, otherId: number): Promise<Person> {
+  return send("POST", `/people/${id}/merge`, { other_id: otherId });
+}
+
+/** 501. Returns the new person. */
+export function splitPerson(id: number, body: SplitRequest): Promise<Person> {
+  return send("POST", `/people/${id}/split`, body);
+}
+
+// Commitments
+
+/** 501 */
+export function listCommitments(
+  filters: { state?: CommitmentState; direction?: Direction } = {},
+): Promise<Commitment[]> {
+  return request(`/commitments${query(filters)}`);
+}
+
+/** 501 */
+export function markCommitmentDone(id: number): Promise<Commitment> {
+  return send("POST", `/commitments/${id}/done`);
+}
+
+/** 501 */
+export function getDashboard(): Promise<Dashboard> {
+  return request("/dashboard");
+}
+
+// Conflicts
+
+/** 501 */
+export function listConflicts(status?: ConflictStatus): Promise<Conflict[]> {
+  return request(`/conflicts${query({ status })}`);
+}
+
+/** 501 */
+export function resolveConflict(id: number, body: ResolveRequest): Promise<Conflict> {
+  return send("POST", `/conflicts/${id}/resolve`, body);
+}
+
+// Calendar suggestions
+
+/** 501 */
+export function listSuggestions(status?: SuggestionStatus): Promise<Suggestion[]> {
+  return request(`/suggestions${query({ status })}`);
+}
+
+/** 501. The only action that writes to Google Calendar. */
+export function approveSuggestion(id: number): Promise<Suggestion> {
+  return send("POST", `/suggestions/${id}/approve`);
+}
+
+/** 501 */
+export function dismissSuggestion(id: number): Promise<Suggestion> {
+  return send("POST", `/suggestions/${id}/dismiss`);
+}
+
+// Settings
+
+/** 501 */
+export function listAnchors(): Promise<Anchor[]> {
+  return request("/anchors");
+}
+
+/** 501 */
+export function setAnchorDate(id: number, date: IsoDate | null): Promise<Anchor> {
+  return send("PUT", `/anchors/${id}`, { date });
+}
+
+/** 501 */
+export function getInbox(): Promise<Inbox> {
+  return request("/inbox");
+}
+
+/** 501 */
+export function exportData(): Promise<Record<string, unknown>> {
+  return request("/export");
+}
+
+/** 501. Permanent. */
+export function deleteMyData(): Promise<void> {
+  return request("/me/data", { method: "DELETE" });
 }

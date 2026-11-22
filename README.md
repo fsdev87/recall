@@ -1,17 +1,30 @@
 # Recall
 
-A personal memory assistant. Record a voice note, and Recall remembers the people, places, events,
-promises, wishes and birthdays in it, then answers questions with citations to the original entries.
+A personal memory assistant. Capture a moment by voice or text, review what Recall extracted, then
+ask questions and get answers that cite your original entries.
+
+**[SPEC.md](SPEC.md) is the source of truth**, including its Decisions section.
 
 ```
-voice note -> Groq Whisper -> Gemini extraction (validated) -> code resolves dates and people
-           -> Postgres + pgvector -> question agent (SQL tools or hybrid search)
-                                  -> Google Calendar (birthdays, dated promises)
+voice / text / screenshot -> extraction (LLM proposes) -> code resolves dates and identities
+    -> pending facts -> user reviews and commits -> confirmed memory
+        -> question agent (read-only SQL tools or hybrid search)
+        -> calendar suggestions -> user approves -> Google Calendar
 ```
 
-**The AI only proposes structured facts.** The model returns date *phrases* ("last Tuesday"). Code
-resolves them against the entry's `recorded_at`, and does all counting, last-seen, birthday arithmetic
-and calendar calls.
+**AI proposes, code decides, the user confirms.**
+
+## Status
+
+| works now | returns 501 until built |
+|---|---|
+| voice and text capture up to `review` | review and commit (P2) |
+| list, get and delete entries | anchors, merge and split (P2) |
+| `/ask` agent | corrections, commitments, dashboard, conflicts, suggestions, inbox, export (P3) |
+| people list and profiles | screenshots (P5) |
+
+Only confirmed facts are used for answers and profiles, so until commit is built `/ask` answers
+"I don't know based on your entries."
 
 ## Layout
 
@@ -64,7 +77,7 @@ curl -X POST localhost:8000/entries/text -H "content-type: application/json" \
   -d '{"text":"I met Ali bhai last Tuesday. I will send him the notes by Friday."}'
 
 curl -X POST localhost:8000/ask -H "content-type: application/json" \
-  -d '{"question":"When did I last see Ali?"}'
+  -d '{"text":"When did I last see Ali?"}'
 ```
 
 ### Docker
@@ -88,16 +101,19 @@ npm run dev
 It runs at http://localhost:3000. To point it at another API, put `NEXT_PUBLIC_API_URL=...` in
 `frontend/.env.local`. For a deployed frontend, also set `FRONTEND_ORIGIN` on the backend.
 
-## Google Calendar (optional)
+`lib/api.ts` has a helper for every endpoint in SPEC section 9. Helpers for endpoints that are not
+built throw an `ApiError` with `notBuilt === true`.
+
+## Google Calendar
 
 1. In Google Cloud, enable the Calendar API, create a service account and download a JSON key.
-2. Save it as `secrets/service-account.json` (git-ignored) and set
-   `GOOGLE_SERVICE_ACCOUNT_JSON=secrets/service-account.json`.
-3. Share your calendar with the service account's email, with "Make changes to events".
+2. Save it somewhere git-ignored, such as `secrets/service-account.json` (all stray JSON is ignored).
+   Set `GOOGLE_SERVICE_ACCOUNT_JSON` to its path, relative to the repo root.
+3. Share the test calendar with the service account's email, with "Make changes to events".
 4. Set `GOOGLE_CALENDAR_ID` to that calendar's id.
 
-Birthdays repeat yearly and promises with a due date become all-day events. Deleting an entry deletes
-its events. Without this configuration calendar sync is skipped.
+Recall never writes to the calendar by itself. `services/calendar.py` may only be called from the
+suggestion approve endpoint, which is not built yet.
 
 ## Migrations
 
@@ -109,8 +125,9 @@ alembic revision --autogenerate -m "describe it"  # create after editing app/mod
 alembic downgrade -1                              # undo the last one
 ```
 
-A new table also needs `ALTER TABLE <name> ENABLE ROW LEVEL SECURITY` in its migration, otherwise
-Supabase exposes it through its public REST API.
+There is one initial revision, `0001_v2`. Add new revisions rather than editing it. A database still
+on v1's `0001` has to be emptied first. A new table also needs
+`ALTER TABLE <name> ENABLE ROW LEVEL SECURITY`, otherwise Supabase exposes it through its REST API.
 
 ## Tests and eval
 
@@ -119,6 +136,8 @@ cd backend && pytest
 ```
 
 Tests need no keys or database. They use in-memory SQLite and never read the credentials in `.env`.
+One of them fails if the routes drift from SPEC section 9, and another if anything other than the
+suggestions router imports the calendar.
 
 ```bash
 python eval/scripts/run_eval.py all --validate
@@ -126,37 +145,21 @@ python eval/scripts/run_eval.py all --validate
 
 The eval metrics are not implemented yet. See `eval/datasets/README.md` for the formats.
 
-## API
-
-| method | path | body |
-|---|---|---|
-| GET | `/health` | |
-| POST | `/entries` | multipart: `audio` (25 MB max), optional `recorded_at` |
-| POST | `/entries/text` | `{text, recorded_at?}` |
-| GET | `/entries`, `/entries/{id}` | |
-| DELETE | `/entries/{id}` | |
-| POST | `/ask` | `{question}` |
-| GET | `/people`, `/people/{id}` | |
-
-`POST /entries` is synchronous and returns the entry with its facts. Check its `status`:
+## Entry status
 
 | status | meaning |
 |---|---|
-| `pending` | still processing |
-| `done` | facts saved |
-| `needs_review` | invalid extraction after one retry, an unresolvable birthday, or silence |
-| `failed` | a provider or database error. The audio and any transcript are kept; see the server log |
+| `processing` | transcribing or extracting |
+| `review` | candidates saved as `pending`, waiting for the user |
+| `committed` | reviewed, part of memory |
+| `failed` | silence, a provider error, or invalid extraction after one retry (raw output is in `audit_log`) |
 
-Every model, tool and calendar call is a row in the `calls` table (model, prompt version, latency,
-tokens, cost). To change a prompt, add a new file such as `app/prompts/extract_v2.md` and update
-`PROMPT_VERSION` in the matching service.
+Every model and tool call is a row in `calls` (model, prompt version, latency, tokens, cost). To change
+a prompt, add a new file in `app/prompts/` and update `PROMPT_VERSION` in the matching service.
 
 ## Limitations
 
-- **No auth.** There is one demo user, so anyone who can reach the API can read and delete everything.
-  Don't expose it publicly with real notes.
-- People match by exact alias only: "Ali" and "Ali Raza" are different people.
-- There is no endpoint to mark a promise done.
-- A person's relation ("my sister") is extracted but not stored, as the schema has no column for it.
-- Date phrases are understood in English, plus `aaj`, `kal` and `parson`. Anything vague ("before Eid",
-  "in March") is stored as a phrase with no date.
+- **No auth in A3.** There is one demo user, so anyone who can reach the API can read and delete
+  everything. Don't expose it publicly with real notes.
+- Uploads live on local disk, which Render wipes on each deploy (Supabase Storage is A4).
+- Date phrases are understood in English, plus `aaj`, `kal` and `parson`.
