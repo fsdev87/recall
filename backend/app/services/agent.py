@@ -23,12 +23,22 @@ from app.services.people import find_person
 
 log = logging.getLogger("recall.agent")
 
-PROMPT_VERSION = "agent_v1"
+PROMPT_VERSION = "agent_v2"
 NO_EVIDENCE = "I don't know based on your entries."
 MAX_STEPS = 6
 MAX_ROWS = 50
 
 # ---------- Tools ----------
+
+
+def _undated_note(resolved: dt.date | None, phrase: str | None, recorded_at: dt.datetime) -> str | None:
+    """What the model sees of a date phrase: nothing if it resolved, otherwise who said it when.
+
+    Passing "last Tuesday" through as it is gets repeated back weeks later, when it is false.
+    """
+    if resolved or not phrase:
+        return None
+    return f'no exact date; on {dates.local_date(recorded_at).isoformat()} you said "{phrase}"'
 
 
 def _meetings(db: Session, user_id: uuid.UUID, person_id: int, today: dt.date) -> list[dict]:
@@ -56,7 +66,7 @@ def _meetings(db: Session, user_id: uuid.UUID, person_id: int, today: dt.date) -
                 "entry_id": event.entry_id,
                 "description": event.description,
                 "date": when.isoformat() if when else None,
-                "date_phrase": event.date_phrase,
+                "undated_note": _undated_note(when, event.date_phrase, recorded_at),
                 "date_is_recording_day": estimated,
             }
         )
@@ -105,13 +115,17 @@ def list_open_promises(
     db: Session, user_id: uuid.UUID, person_name: str | None = None, *, today: dt.date | None = None
 ) -> dict:
     today = today or dates.today()
-    query = select(Promise).where(Promise.user_id == user_id, Promise.status == "open")
+    query = (
+        select(Promise, Entry.recorded_at)
+        .join(Entry, Entry.id == Promise.entry_id)
+        .where(Promise.user_id == user_id, Promise.status == "open")
+    )
     if person_name:
         person = find_person(db, user_id, person_name)
         if not person:
             return {"found": False, "count": 0}
         query = query.where(Promise.to_person_id == person.id)
-    rows = db.scalars(query.order_by(Promise.due_date.asc().nulls_last(), Promise.id)).all()
+    rows = db.execute(query.order_by(Promise.due_date.asc().nulls_last(), Promise.id)).all()
     return {
         "found": bool(rows),
         "count": len(rows),
@@ -121,11 +135,11 @@ def list_open_promises(
                 "description": p.description,
                 "to_person": p.to_person.canonical_name if p.to_person else None,
                 "due_date": p.due_date.isoformat() if p.due_date else None,
-                "date_phrase": p.date_phrase,
+                "undated_note": _undated_note(p.due_date, p.date_phrase, recorded_at),
                 "days_until_due": (p.due_date - today).days if p.due_date else None,
                 "overdue": bool(p.due_date and p.due_date < today),
             }
-            for p in rows[:MAX_ROWS]
+            for p, recorded_at in rows[:MAX_ROWS]
         ],
     }
 
