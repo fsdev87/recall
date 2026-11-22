@@ -2,13 +2,15 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import TypeVar
 
 from google import genai
 from google.genai import types
+from pydantic import BaseModel, ValidationError
 
 from app.config import get_settings
 from app.services import cache, retry
-from app.services.calls import CallStats
+from app.services.calls import CallStats, record_call
 
 PROMPTS_DIR = Path(__file__).resolve().parents[1] / "prompts"
 
@@ -47,3 +49,31 @@ def generate(stats: CallStats, contents, config: types.GenerateContentConfig) ->
         # Thinking tokens are billed as output.
         stats.tokens_out = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
     return response
+
+
+Output = TypeVar("Output", bound=BaseModel)
+
+
+def structured(kind: str, version: str, contents, schema: type[Output]) -> Output:
+    """One structured answer, retried once if it does not validate."""
+    model = get_settings().gemini_model
+    config = types.GenerateContentConfig(
+        system_instruction=load_prompt(version),
+        temperature=0,
+        response_mime_type="application/json",
+        response_json_schema=schema.model_json_schema(),
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+    )
+    request = contents
+    for attempt in (1, 2):
+        with record_call(kind, model=model, prompt_version=version) as stats:
+            raw = generate(stats, request, config).text or ""
+            try:
+                return schema.model_validate_json(raw)
+            except ValidationError:
+                stats.ok = False
+                if attempt == 2:
+                    raise
+        reminder = "Your last output did not match the schema. Return only valid JSON for the schema."
+        request = [*contents, reminder] if isinstance(contents, list) else f"{contents}\n\n{reminder}"
+    raise AssertionError("unreachable")

@@ -396,6 +396,24 @@ def resolve_date(
     return _resolve_day(phrase, recorded_at, prefer, anchors)[0]
 
 
+def resolve_correction(
+    phrase: str, old: dt.date | None, now: dt.datetime, prefer: Prefer = "past", anchors: Iterable[Anchor] = ()
+) -> dt.date | None:
+    """ "Wednesday, not Tuesday" means the Wednesday beside the Tuesday on record, not beside today."""
+    p = _normalise(phrase)
+    if old:
+        if p in WEEKDAYS:
+            shift = (WEEKDAYS[p] - old.weekday()) % 7
+            return old + dt.timedelta(days=shift if shift <= 3 else shift - 7)
+        day_only = re.fullmatch(r"\d{1,2}(?:st|nd|rd|th)", p)
+        if day_only or (re.search(rf"\b(?:{_MONTH})\b", p) and not re.search(r"\b\d{4}\b", p)):
+            base = dt.datetime.combine(old, dt.time(12))  # naive, so already the user's wall clock
+            found = {resolve_date(phrase, base, side) for side in ("past", "future")} - {None}
+            if found:
+                return min(found, key=lambda day: (abs((day - old).days), day))
+    return resolve_date(phrase, now, prefer, anchors)
+
+
 def resolve_month_day(
     phrase: str, recorded_at: dt.datetime, prefer: Prefer = "future"
 ) -> tuple[int, int, int | None] | None:

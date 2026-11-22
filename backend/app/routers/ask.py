@@ -5,7 +5,8 @@ from fastapi import APIRouter, HTTPException
 from app.config import get_settings
 from app.deps import DB, UserId
 from app.schemas import AskIn, AskOut
-from app.services import agent
+from app.errors import Refused
+from app.services import conversation
 
 router = APIRouter(tags=["ask"])
 log = logging.getLogger("recall.ask")
@@ -17,7 +18,9 @@ def ask(body: AskIn, db: DB, user_id: UserId):
     if not settings.gemini_api_key:
         raise HTTPException(503, "GEMINI_API_KEY is not configured")
     try:
-        return agent.answer_question(db, user_id, body.text, body.mode)
+        return conversation.respond(db, user_id, body.text, body.mode)
+    except Refused:
+        raise
     except Exception as error:
         log.exception("ask failed")
         raise HTTPException(502, "Could not answer right now. Please try again.") from error

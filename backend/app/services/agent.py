@@ -594,7 +594,9 @@ def _summary(fact: dict) -> str:
     return ", ".join(parts)
 
 
-def answer_question(db: Session, user_id: uuid.UUID, question: str, mode: str = "agent") -> dict:
+def answer_question(
+    db: Session, user_id: uuid.UUID, question: str, mode: str = "agent", *, now: dt.datetime | None = None
+) -> dict:
     started = time.perf_counter()
     model = get_settings().gemini_model
     anchors = [
@@ -602,20 +604,20 @@ def answer_question(db: Session, user_id: uuid.UUID, question: str, mode: str = 
         for a in db.scalars(select(UserAnchor).where(UserAnchor.user_id == user_id))
     ]
     db.rollback()  # read-only: release the connection before the model call
-    turn = Turn(question, dt.datetime.now(dt.timezone.utc), mode, anchors)
+    turn = Turn(question, now or dt.datetime.now(dt.timezone.utc), mode, anchors)
     history = [types.Content(role="user", parts=[types.Part(text=question)])]
     used: list[str] = []
     nudged = False
 
-    def respond(answer_type: str, answer: str, citations=(), options=()) -> dict:
+    def respond(answer_type: str, answer: str, cited=(), options=()) -> dict:
         route = route_of(used, mode)
         with record_call(f"route:{route}", prompt_version=PROMPT_VERSION):  # logged for the router eval
             pass
         return {
-            "intent": "question",  # the intent classifier (SPEC 6.7) is not built yet
+            "intent": "question",  # corrections never reach the agent, see services/conversation.py
             "answer": answer,
             "answer_type": answer_type,
-            "citations": list(citations),
+            "citations": list(cited),
             "tools_used": used,
             "route": route,
             "latency_ms": round((time.perf_counter() - started) * 1000),
@@ -697,9 +699,9 @@ def answer_question(db: Session, user_id: uuid.UUID, question: str, mode: str = 
                 )
                 cited = list(dict.fromkeys([*cited, a["entry_id"], b["entry_id"]]))
                 answer_type = "conflict"
-            citations = _citations(db, user_id, cited)
+            shown = citations(db, user_id, cited)
             db.rollback()
-            return respond(answer_type, answer, citations)
+            return respond(answer_type, answer, shown)
         if nudged:
             break
         nudged = True
@@ -711,7 +713,7 @@ def answer_question(db: Session, user_id: uuid.UUID, question: str, mode: str = 
     return respond("unknown", NO_EVIDENCE)
 
 
-def _citations(db: Session, user_id: uuid.UUID, ids: list[int]) -> list[dict]:
+def citations(db: Session, user_id: uuid.UUID, ids: list[int]) -> list[dict]:
     by_id = {e.id: e for e in db.scalars(select(Entry).where(Entry.user_id == user_id, Entry.id.in_(ids)))}
     return [
         {"entry_id": i, "recorded_at": by_id[i].recorded_at, "snippet": (by_id[i].raw_text or "")[:240]}

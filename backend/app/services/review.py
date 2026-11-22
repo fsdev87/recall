@@ -156,6 +156,8 @@ def commit_entry(db: Session, user_id: uuid.UUID, entry_id: int, body: CommitIn)
     _decide_people(db, entry, resolved, kept, edits, body.mention_decisions)
     _link_people(db, resolved, kept, edits, body.mention_decisions)
     db.flush()
+    for fact in kept.values():
+        db.expire(fact)  # fact.person follows the person_id that was just set
 
     kept = {key: facts.new_version(db, fact, edits.get(key, {}), "user_edit") for key, fact in kept.items()}
     for fact in kept.values():

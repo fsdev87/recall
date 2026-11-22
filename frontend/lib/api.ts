@@ -295,14 +295,18 @@ export interface PersonDetail extends Person {
   open_commitments: Commitment[];
   recommended_places: Place[];
   recent_interactions: MemoryEvent[];
+  /** Where the person is named. The split screen picks from these. */
+  mentions: { id: number; entry_id: number; surface_text: string; source_span: string; recorded_at: IsoDateTime }[];
 }
 
-export type PersonEdit = Partial<Pick<Person, "display_name" | "disambiguator" | "relation" | "notes">>;
+export type PersonEdit = Partial<Pick<Person, "display_name" | "disambiguator" | "relation" | "notes">> & {
+  add_aliases?: string[];
+};
 
 export interface SplitRequest {
   mention_ids: number[];
   display_name: string;
-  disambiguator: string | null;
+  disambiguator?: string | null;
 }
 
 // ---------- Dashboard, conflicts, suggestions, settings ----------
@@ -469,12 +473,11 @@ export function commitEntry(entryId: number, body: Partial<CommitRequest> = {}):
 
 // Facts
 
-/** 501 */
 export function getFactHistory<T extends FactType>(type: T, id: number): Promise<FactByType[T][]> {
   return request(`/facts/${type}/${id}/history`);
 }
 
-/** 501. Returns the new version. */
+/** Returns the new version. */
 export function editFact<T extends FactType>(type: T, id: number, changes: FactEditByType[T]): Promise<FactByType[T]> {
   return send("PATCH", `/facts/${type}/${id}`, changes);
 }
@@ -485,12 +488,10 @@ export function ask(text: string, mode?: AskMode): Promise<Answer> {
   return send("POST", "/ask", { text, mode });
 }
 
-/** 501 */
 export function applyCorrection(id: number): Promise<Correction> {
   return send("POST", `/corrections/${id}/apply`);
 }
 
-/** 501 */
 export function dismissCorrection(id: number): Promise<Correction> {
   return send("POST", `/corrections/${id}/dismiss`);
 }
@@ -505,65 +506,57 @@ export function getPerson(id: number): Promise<PersonDetail> {
   return request(`/people/${id}`);
 }
 
-/** 501 */
 export function editPerson(id: number, changes: PersonEdit): Promise<Person> {
   return send("PATCH", `/people/${id}`, changes);
 }
 
-/** 501. Merges otherId into id. */
+/** Merges otherId into id. */
 export function mergePeople(id: number, otherId: number): Promise<Person> {
   return send("POST", `/people/${id}/merge`, { other_id: otherId });
 }
 
-/** 501. Returns the new person. */
+/** Returns the new person. */
 export function splitPerson(id: number, body: SplitRequest): Promise<Person> {
   return send("POST", `/people/${id}/split`, body);
 }
 
 // Commitments
 
-/** 501 */
 export function listCommitments(
   filters: { state?: CommitmentState; direction?: Direction } = {},
 ): Promise<Commitment[]> {
   return request(`/commitments${query(filters)}`);
 }
 
-/** 501 */
 export function markCommitmentDone(id: number): Promise<Commitment> {
   return send("POST", `/commitments/${id}/done`);
 }
 
-/** 501 */
 export function getDashboard(): Promise<Dashboard> {
   return request("/dashboard");
 }
 
 // Conflicts
 
-/** 501 */
 export function listConflicts(status?: ConflictStatus): Promise<Conflict[]> {
   return request(`/conflicts${query({ status })}`);
 }
 
-/** 501 */
 export function resolveConflict(id: number, body: ResolveRequest): Promise<Conflict> {
   return send("POST", `/conflicts/${id}/resolve`, body);
 }
 
 // Calendar suggestions
 
-/** 501 */
 export function listSuggestions(status?: SuggestionStatus): Promise<Suggestion[]> {
   return request(`/suggestions${query({ status })}`);
 }
 
-/** 501. The only action that writes to Google Calendar. */
+/** The only action that writes to Google Calendar. */
 export function approveSuggestion(id: number): Promise<Suggestion> {
   return send("POST", `/suggestions/${id}/approve`);
 }
 
-/** 501 */
 export function dismissSuggestion(id: number): Promise<Suggestion> {
   return send("POST", `/suggestions/${id}/dismiss`);
 }
@@ -578,17 +571,15 @@ export function setAnchorDate(id: number, date: IsoDate | null): Promise<Anchor>
   return send("PUT", `/anchors/${id}`, { date });
 }
 
-/** 501 */
 export function getInbox(): Promise<Inbox> {
   return request("/inbox");
 }
 
-/** 501 */
 export function exportData(): Promise<Record<string, unknown>> {
   return request("/export");
 }
 
-/** 501. Permanent. */
+/** Permanent. */
 export function deleteMyData(): Promise<void> {
   return request("/me/data", { method: "DELETE" });
 }

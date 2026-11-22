@@ -10,24 +10,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 BACKEND = Path(__file__).resolve().parents[1]
-BUILT = {
-    ("GET", "/health"),
-    ("POST", "/entries/voice"),
-    ("POST", "/entries/text"),
-    ("GET", "/entries"),
-    ("GET", "/entries/{}"),
-    ("DELETE", "/entries/{}"),
-    ("POST", "/ask"),
-    ("GET", "/people"),
-    ("GET", "/people/{}"),
-    ("PATCH", "/entries/{}"),
-    ("GET", "/entries/{}/review"),
-    ("POST", "/entries/{}/commit"),
-    ("GET", "/entries/{}/audio"),
-    ("GET", "/entries/{}/image"),
-    ("GET", "/anchors"),
-    ("PUT", "/anchors/{}"),
-}
+NOT_BUILT_YET = {("POST", "/entries/screenshot")}  # P5
 
 
 def spec_endpoints() -> set[tuple[str, str]]:
@@ -46,7 +29,7 @@ def test_routes_are_exactly_spec_section_9():
     assert actual == spec_endpoints()
 
 
-@pytest.mark.parametrize("method, path", sorted(spec_endpoints() - BUILT))
+@pytest.mark.parametrize("method, path", sorted(NOT_BUILT_YET))
 def test_endpoints_not_built_yet_return_501(method, path):
     url = path.replace("/facts/{}/{}", "/facts/event/1").replace("{}", "1")
     response = TestClient(app).request(method, url)
