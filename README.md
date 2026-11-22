@@ -30,7 +30,7 @@ steps are in [DEPLOYMENT.md](DEPLOYMENT.md). There is no login yet: use syntheti
 |---|---|
 | capture, review, commit, entry edits, anchors | screenshots (P5, returns 501) |
 | commitments, conflicts, corrections, calendar approvals | evaluation (E1) |
-| `/ask`, profiles, merge and split, inbox, export, delete | full P4 agent verification |
+| `/ask` agent, profiles, merge and split, inbox, export, delete | |
 
 Only confirmed facts are used for answers and profiles.
 

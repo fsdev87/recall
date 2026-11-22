@@ -2,6 +2,11 @@
 
 For whoever builds the frontend. Newest first. The exact types are always in `frontend/lib/api.ts`.
 
+## 22 Nov 2026: better answers (P4)
+
+- `ask` can return 503 when the free daily AI quota is used up. The message can be shown as it is.
+- Nothing else changed shape. Expect 5 to 20 seconds per question, so show a loading state.
+
 ## 22 Nov 2026: everything except screenshots works (P3)
 
 - Only `createScreenshotEntry` still returns 501.

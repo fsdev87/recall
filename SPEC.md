@@ -176,7 +176,7 @@ The LLM never computes dates. It passes the question's time phrase to `resolve_t
 - `GET /entries/{id}/review`, `POST /entries/{id}/commit {edits?, rejected?, mention_decisions?, keep?}`
 - `GET /entries/{id}/audio`, `GET /entries/{id}/image`
 - `GET /facts/{type}/{id}/history`, `PATCH /facts/{type}/{id} {changed fields}`
-- `POST /ask {text, mode?}`
+- `POST /ask {text, mode?}` (503 when the free daily AI quota is used up)
 - `POST /corrections/{id}/apply`, `POST /corrections/{id}/dismiss`
 - `GET /people`, `GET /people/{id}` (includes `mentions`), `PATCH /people/{id} {display_name?, disambiguator?, relation?, notes?, add_aliases?}`, `POST /people/{id}/merge {other_id}`, `POST /people/{id}/split {mention_ids, display_name, disambiguator?}`
 - `GET /commitments?state=&direction=`, `POST /commitments/{id}/done`, `GET /dashboard`
@@ -317,3 +317,10 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 - **D51 Suggestions.** A changed fact makes its suggestion stale and adds an `update`, which creates the event if none was written yet. The event id derives from the fact's first version, so a fact can only have one event. Identical suggestions from two entries are offered once. A fact that stops qualifying offers a delete, except an event that has happened.
 - **D52 Merge and split** repoint mentions and facts, then run conflict detection again.
 - **D53 Delete everything** keeps the user row, clears anchor dates, and leaves content-free delete suggestions for live calendar events.
+
+### Q&A agent (P4)
+
+- **D54 Prompts.** `agent_v4` and `correct_v2`, at temperature 0. "That meeting" with several matches means the most recent one. Several equally likely commitments are asked about.
+- **D55 `list_meetings`** can omit `person_id` and lists every event (meetings, visits, trips, occasions) with type and modality, so "is Sara coming" and "what is planned Friday" are SQL questions. `count_meetings` still counts only meetings that happened (D19). The profile tool also lists upcoming events.
+- **D56 Code checks the answer.** A weekday beside a full date is rewritten from the calendar (R1). An answer that admits a missing part is `partial`, whether or not the model added the marker (R7).
+- **D57 Logging.** One `calls` row per answer, `ask:<mode>:<route>:<tools in order>`, with total latency. Call rows are written by a background thread, so logging adds no round trip to a request.

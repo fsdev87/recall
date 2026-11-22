@@ -5,6 +5,7 @@ current facts only (R1, R2). The model can only use dates and person ids that a 
 same question, so it cannot compute a date or guess which Hamza is meant.
 """
 
+import calendar
 import datetime as dt
 import logging
 import re
@@ -39,7 +40,7 @@ from app.services.history import happened
 
 log = logging.getLogger("recall.agent")
 
-PROMPT_VERSION = "agent_v3"
+PROMPT_VERSION = "agent_v4"
 NO_EVIDENCE = "I don't know based on your entries."
 PARTIAL = "[partial]"
 MAX_TOOL_CALLS = 5
@@ -53,6 +54,14 @@ def _person(person: Person | None) -> dict | None:
     if person is None:
         return None
     return {"person_id": person.id, "name": person.display_name, "disambiguator": person.disambiguator}
+
+
+def _when(day: dt.date | None, today: dt.date) -> dict:
+    """So the model never works out a weekday or whether a day has passed."""
+    if not day:
+        return {}
+    relation = "today" if day == today else "past" if day < today else "upcoming"
+    return {"weekday": day.strftime("%A"), "when": relation}
 
 
 def describe(db: Session, facts: list, today: dt.date) -> list[dict]:
@@ -77,6 +86,7 @@ def describe(db: Session, facts: list, today: dt.date) -> list[dict]:
                 "event_type": fact.event_type,
                 "modality": fact.modality,
                 "date": fact.event_date.isoformat() if fact.event_date else None,
+                **_when(fact.event_date, today),
                 "time": fact.event_time.isoformat("minutes") if fact.event_time else None,
                 "undated_note": undated_note(fact.event_date, fact.date_phrase, fact.entry_id),
                 "place": fact.place.name if fact.place and fact.place.status == "confirmed" else None,
@@ -89,6 +99,7 @@ def describe(db: Session, facts: list, today: dt.date) -> list[dict]:
                 "state": fact.state,
                 "counterpart": _person(fact.counterpart),
                 "due_date": fact.due_date.isoformat() if fact.due_date else None,
+                **_when(fact.due_date, today),
                 "days_until_due": (fact.due_date - today).days if fact.due_date else None,
                 "overdue": bool(fact.state == "open" and fact.due_date and fact.due_date < today),
                 "undated_note": undated_note(fact.due_date, fact.date_phrase, fact.entry_id),
@@ -99,6 +110,7 @@ def describe(db: Session, facts: list, today: dt.date) -> list[dict]:
             if fact.month and fact.day:
                 following = dates.next_occurrence(fact.month, fact.day, today)
                 item |= {
+                    "date_text": f"{fact.day} {calendar.month_name[fact.month]}",
                     "next_date": following.isoformat(),
                     "weekday": following.strftime("%A"),
                     "days_until": (following - today).days,
@@ -108,8 +120,10 @@ def describe(db: Session, facts: list, today: dt.date) -> list[dict]:
         elif isinstance(fact, Place):
             item |= {"name": fact.name, "note": fact.note, "recommended_by": _person(fact.recommended_by)}
         else:
-            item |= {"title": fact.title, "venue": fact.venue}
+            item |= {"title": fact.title, "venue": fact.venue, "category": fact.category}
             item |= {"date": fact.event_date.isoformat() if fact.event_date else None}
+            item |= _when(fact.event_date, today)
+            item |= {"time": fact.event_time.isoformat("minutes") if fact.event_time else None}
         described.append(item)
     return described
 
@@ -142,7 +156,8 @@ def last_seen(
     for event, day, estimated in happened(db, user_id, person_id, today):
         if day and (not before or day <= before):
             seen = describe(db, [event], today)[0]
-            seen |= {"date": day.isoformat(), "date_is_recording_day": estimated, "days_ago": (today - day).days}
+            seen |= {"date": day.isoformat(), **_when(day, today)}
+            seen |= {"date_is_recording_day": estimated, "days_ago": (today - day).days}
             return {"found": True, **seen}
     return {"found": False}
 
@@ -150,34 +165,32 @@ def last_seen(
 def list_meetings(
     db: Session,
     user_id: uuid.UUID,
-    person_id: int,
+    person_id: int | None = None,
     start: dt.date | None = None,
     end: dt.date | None = None,
     *,
     today: dt.date | None = None,
 ) -> dict:
-    """Past and planned, each labelled with its modality."""
+    """Every event, past and planned, with one person or with anyone. Each is labelled with type and modality."""
     today = today or dates.today()
-    recording_day = {
-        event.id: day for event, day, estimated in happened(db, user_id, person_id, today) if estimated
-    }
-    events = db.scalars(
-        select(Event)
-        .join(event_people)
-        .where(
-            Event.user_id == user_id,
-            event_people.c.person_id == person_id,
-            Event.event_type == "meeting",
-            Event.modality != "cancelled",
-            current(Event),
+    query = select(Event).where(Event.user_id == user_id, Event.modality != "cancelled", current(Event))
+    if person_id:
+        query = query.join(event_people).where(event_people.c.person_id == person_id)
+    events = db.scalars(query.order_by(Event.event_date.desc().nulls_last(), Event.id.desc())).all()
+
+    recording_day: dict[int, dt.date] = {}
+    unsaid = [e for e in events if e.modality == "happened" and not e.event_date and not e.date_phrase]
+    if unsaid:
+        recorded = dict(
+            db.execute(select(Entry.id, Entry.recorded_at).where(Entry.id.in_({e.entry_id for e in unsaid}))).all()
         )
-        .order_by(Event.event_date.desc().nulls_last(), Event.id.desc())
-    ).all()
+        recording_day = {e.id: dates.local_date(recorded[e.entry_id]) for e in unsaid}
     events = [e for e in events if _within(e.event_date or recording_day.get(e.id), start, end)]
     meetings = describe(db, events[:MAX_ROWS], today)
     for event, item in zip(events, meetings, strict=False):
         if event.id in recording_day:
-            item |= {"date": recording_day[event.id].isoformat(), "date_is_recording_day": True}
+            day = recording_day[event.id]
+            item |= {"date": day.isoformat(), **_when(day, today), "date_is_recording_day": True}
     return {"found": bool(events), "meetings": meetings}
 
 
@@ -198,7 +211,7 @@ def count_meetings(
     ]
     meetings = describe(db, [event for event, _, _ in rows[:MAX_ROWS]], today)
     for item, (_, day, estimated) in zip(meetings, rows, strict=False):
-        item |= {"date": day.isoformat() if day else None, "date_is_recording_day": estimated}
+        item |= {"date": day.isoformat() if day else None, **_when(day, today), "date_is_recording_day": estimated}
     return {"found": bool(rows), "count": len(rows), "meetings": meetings}
 
 
@@ -283,6 +296,7 @@ def get_person_profile(db: Session, user_id: uuid.UUID, person_id: int, *, today
         "important_dates": current_rows(ImportantDate, ImportantDate.person_id),
         "wishes": current_rows(Wish, Wish.person_id),
         "open_commitments": list_commitments(db, user_id, state="open", person_id=person_id, today=today),
+        "upcoming_events": list_meetings(db, user_id, person_id, start=today, today=today)["meetings"],
         "recommended_places": current_rows(Place, Place.recommended_by_person_id),
     }
 
@@ -338,6 +352,7 @@ def search_entries(
         {
             "entry_id": entry.id,
             "recorded_on": dates.local_date(entry.recorded_at).isoformat(),
+            "recorded_weekday": dates.local_date(entry.recorded_at).strftime("%A"),
             "original_text": entry.raw_text,
             "current_facts": facts[entry.id],  # reflect corrections, which the original text does not
         }
@@ -380,8 +395,8 @@ DECLARATIONS = [
     ),
     _declare(
         "list_meetings",
-        "Past and planned meetings with a person.",
-        "person_id",
+        "Events, past, planned and tentative (meetings, visits, trips, occasions), with their type and modality. "
+        "Omit person_id for events with anyone.",
         person_id=_PERSON,
         start=_START,
         end=_END,
@@ -458,7 +473,10 @@ def _time_range(turn: Turn, phrase: str) -> dict:
     if match := re.search(rf"\b(since|after|before) (?:the )?{said}(?!\w)", question, re.IGNORECASE):
         phrase = f"{match[1]} {phrase}"
     forward = re.search(
-        r"\b(?:due|upcoming|coming|owe|will|when is|when's|do i have)\b|\bnext\b(?! to\b)", question, re.IGNORECASE
+        r"\b(?:due|upcoming|coming|owe|will|when is|when's|do i have|planned|aa rah[aie]|kab hai|karna hai|agl[aie]y?)\b"
+        r"|\bnext\b(?! to\b)",
+        question,
+        re.IGNORECASE
     )
     prefer = "future" if forward else dates.infer_direction(question)
     found = dates.resolve_time_range(phrase, turn.now, prefer, turn.anchors)
@@ -510,7 +528,7 @@ def run_tool(db: Session, user_id: uuid.UUID, turn: Turn, name: str, args: dict)
     if name == "last_seen":
         return last_seen(db, user_id, person(True), day("before"), **now)
     if name == "list_meetings":
-        return list_meetings(db, user_id, person(True), day("start"), day("end"), **now)
+        return list_meetings(db, user_id, person(), day("start"), day("end"), **now)
     if name == "count_meetings":
         return count_meetings(db, user_id, person(True), day("start"), day("end"), **now)
     if name == "get_important_dates":
@@ -546,6 +564,36 @@ def _values(value, key: str) -> Iterator:
 _CITATION = re.compile(r"\[\s*entr(?:y|ies)\b[^\]]*\]", re.IGNORECASE)
 
 
+_MONTHS = "|".join(calendar.month_name[1:])
+_DAYS = "|".join(calendar.day_name)
+_DATED = re.compile(rf"\b({_DAYS})(,? (?:the )?)(\d{{1,2}})((?:st|nd|rd|th)? (?:of )?)({_MONTHS})(,? )(\d{{4}})\b")
+_MISSING = re.compile(
+    r"\b(?:(?:is|are|was|were|isn't|aren't|wasn't) ?(?:not|n't)? ?(?:recorded|mentioned|specified|saved)"
+    r"|not (?:in your entries|recorded|mentioned|specified)|no record of|(?:do not|don't) (?:have|know|mention|say)"
+    r"|entries (?:do not|don't) |(?:recorded|entries mein|entry mein) nahi|maloom nahi)",
+    re.IGNORECASE,
+)
+_NEGATED = re.compile(r"\bnot\b|n't\b|\bno\b|\bnahi\b", re.IGNORECASE)
+
+
+def fix_weekdays(answer: str) -> str:
+    """R1: a weekday beside a full date is the calendar's, whatever the model wrote."""
+
+    def right(match: re.Match) -> str:
+        try:
+            day = dt.date(int(match[7]), list(calendar.month_name).index(match[5]), int(match[3]))
+        except ValueError:
+            return match[0]
+        return day.strftime("%A") + "".join(match.group(2, 3, 4, 5, 6, 7))
+
+    return _DATED.sub(right, answer)
+
+
+def admits_a_gap(answer: str) -> bool:
+    """An answer that says part of it is missing is a partial answer, marker or not (R7)."""
+    return any(_MISSING.search(s) and _NEGATED.search(s) for s in re.split(r"(?<=[.!?])\s+|\n", answer))
+
+
 def keep_valid_citations(answer: str, evidence: set[int]) -> tuple[str, list[int]]:
     """SPEC 7.4: citations that did not come from a tool result are dropped."""
     kept: list[int] = []
@@ -569,6 +617,13 @@ def route_of(used: list[str], mode: str) -> str:
     return "rag" if rag or (not sql and mode == "rag_only") else "sql"
 
 
+def log_route(mode: str, route: str, used: list[str], latency_ms: int, version: str) -> None:
+    """One row per answer: route, tools in order and total latency (SPEC 7.4)."""
+    log.info("ask mode=%s route=%s tools=%s latency_ms=%s", mode, route, ",".join(used), latency_ms)
+    with record_call(f"ask:{mode}:{route}:{','.join(used)}", prompt_version=version) as stats:
+        stats.latency_ms = latency_ms
+
+
 def _config(mode: str, calling: str) -> types.GenerateContentConfig:
     tool = types.Tool(function_declarations=[d for d in DECLARATIONS if d.name in MODE_TOOLS[mode]])
     return types.GenerateContentConfig(
@@ -576,6 +631,7 @@ def _config(mode: str, calling: str) -> types.GenerateContentConfig:
         tools=[tool],
         tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(mode=calling)),
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+        temperature=0,
     )
 
 
@@ -584,14 +640,27 @@ def _label(person: dict) -> str:
     return f"{person['name']} ({extra})" if extra else person["name"]
 
 
+_DISAGREE = {"day": "date", "month": "date", "event_date": "date", "event_time": "time", "state": "status"}
+
+
 def _summary(fact: dict) -> str:
-    hidden = {"fact", "entry_id", "days_until", "days_until_due", "weekday", "next_date", "overdue", "people"}
-    parts = []
-    for key, value in fact.items():
-        if key in hidden or value is None:
-            continue
-        parts.append(f"{key} {value['name'] if isinstance(value, dict) else value}")
-    return ", ".join(parts)
+    """One side of a conflict, in words."""
+
+    def day_text(iso: str) -> str:
+        day = dt.date.fromisoformat(iso)
+        return f"{day:%A} {day.day} {day:%B %Y}"
+
+    if "date_text" in fact:
+        who = f"{fact['person']['name']}'s " if fact.get("person") else ""
+        return f"{who}{fact['kind']} on {fact['date_text']}"
+    text = f'"{fact.get("description") or fact.get("title") or fact.get("name") or fact.get("item")}"'
+    if iso := fact.get("date") or fact.get("due_date"):
+        text += f" on {day_text(iso)}"
+    if fact.get("time"):
+        text += f" at {fact['time']}"
+    if fact.get("state"):
+        text += f" ({fact['state']})"
+    return text
 
 
 def answer_question(
@@ -611,8 +680,8 @@ def answer_question(
 
     def respond(answer_type: str, answer: str, cited=(), options=()) -> dict:
         route = route_of(used, mode)
-        with record_call(f"route:{route}", prompt_version=PROMPT_VERSION):  # logged for the router eval
-            pass
+        latency_ms = round((time.perf_counter() - started) * 1000)
+        log_route(mode, route, used, latency_ms, PROMPT_VERSION)
         return {
             "intent": "question",  # corrections never reach the agent, see services/conversation.py
             "answer": answer,
@@ -620,7 +689,7 @@ def answer_question(
             "citations": list(cited),
             "tools_used": used,
             "route": route,
-            "latency_ms": round((time.perf_counter() - started) * 1000),
+            "latency_ms": latency_ms,
             "correction": None,
             "options": list(options),
         }
@@ -683,7 +752,8 @@ def answer_question(
             break
         answer, cited = keep_valid_citations(re.sub(re.escape(PARTIAL), "", answer, flags=re.IGNORECASE), turn.entries)
         if cited:
-            answer_type = "partial" if partial else "full"
+            answer = fix_weekdays(answer)
+            answer_type = "partial" if partial or admits_a_gap(answer) else "full"
             touched = [
                 c
                 for c in list_conflicts(db, user_id, today=turn.today)["conflicts"]
@@ -694,7 +764,7 @@ def answer_question(
                 # R6: code shows both values, whichever one the model chose to mention.
                 a, b = conflict["a"], conflict["b"]
                 answer += (
-                    f"\nYour entries disagree on {conflict['field']}: "
+                    f"\nYour entries disagree on the {_DISAGREE.get(conflict['field'], conflict['field'])}: "
                     f"{_summary(a)} [entry:{a['entry_id']}] vs {_summary(b)} [entry:{b['entry_id']}]."
                 )
                 cited = list(dict.fromkeys([*cited, a["entry_id"], b["entry_id"]]))
