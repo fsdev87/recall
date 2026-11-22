@@ -1,0 +1,6 @@
+﻿cause,planned_fix,system,id,kind,expected,got,detail
+nickname not yet learned,"baseline, not fixed (if it were ours: offer nickname hints on review (A4: LLM hints))",exact_match_only,p7-12:Sheheryar,duplicate,sherry,new_person,"hint=None, candidates=[]"
+nickname not yet learned,offer nickname hints on review (A4: LLM hints),ours,p7-12:Sheheryar,duplicate,sherry,new_person,"hint=None, candidates=[]"
+silent merge,"baseline, not fixed (if it were ours: ask whenever any context differs)",exact_match_only,p8-02:Maham,wrong_link,mh2,mh1,"hint=debate captain, candidates=['mh1']"
+silent merge,"baseline, not fixed (if it were ours: ask whenever any context differs)",exact_match_only,p8-07:Maham,wrong_link,mh2,mh1,"hint=debate captain, candidates=['mh2', 'mh1']"
+silent merge,"baseline, not fixed (if it were ours: ask whenever any context differs)",exact_match_only,p8-08:Maham,wrong_link,mh2,mh1,"hint=debate captain, candidates=['mh2', 'mh1']"
