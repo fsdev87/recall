@@ -12,13 +12,31 @@ import calendar
 import datetime as dt
 import re
 import warnings
-from typing import Literal
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Literal, Protocol
 
 import dateparser
 
 from app.config import get_settings
 
 Prefer = Literal["past", "future"]
+
+
+class Anchor(Protocol):
+    """A row of user_anchors: "Eid", "exams end", "mids", "semester start"."""
+
+    name: str
+    aliases: list[str]
+    date: dt.date | None
+
+
+@dataclass(frozen=True)
+class Resolution:
+    date: dt.date | None
+    time: dt.time | None
+    resolved: bool
+    method: str  # which rule matched, for the date-resolution eval
 
 WEEKDAYS = {name.lower(): i for i, name in enumerate(calendar.day_name)}
 WEEKDAYS |= {"mon": 0, "tue": 1, "tues": 1, "wed": 2, "thu": 3, "thur": 3, "thurs": 3, "fri": 4}
@@ -137,6 +155,10 @@ def _weekday(p: str, anchor: dt.date, prefer: Prefer) -> dt.date | None:
         day, which = week_after.groups() if week_after else reversed(week_before.groups())
         return _week_start(anchor, offsets[which]) + dt.timedelta(days=WEEKDAYS[day])
 
+    if after_next := re.fullmatch(rf"next to next ({_WEEKDAY})", p):
+        following = _weekday(f"next {after_next[1]}", anchor, "future")
+        return following + dt.timedelta(weeks=1) if following else None
+
     qualifier = "last|past|previous|this coming|this|next|coming|upcoming"
     match = re.fullmatch(rf"(?:({qualifier}) )?({_WEEKDAY})(?: (last|next))?", p)
     if not match:
@@ -217,8 +239,9 @@ def _relative(p: str, anchor: dt.date, prefer: Prefer) -> dt.date | None:
         return anchor + dt.timedelta(days=urdu[p] * (1 if prefer == "future" else -1))
     if re.fullmatch(r"today|yesterday|tomorrow|day before yesterday|day after tomorrow", p):
         return _parse(p, anchor, prefer)
-    if re.fullmatch(r"(?:next|last) (?:week|month)", p):
-        return _parse(p, anchor, prefer)
+    # "next week" is defined as that week's Monday. "last week" and "next month" name no single day.
+    if p in ("next week", "next to next week"):
+        return _week_start(anchor, 2 if p.startswith("next to") else 1)
     unit = r"(\d{1,4}) (day|week|month|year)s?"
     if match := re.fullmatch(rf"{unit} (?:ago|back|earlier)", p):
         return _parse(f"{match[1]} {match[2]}s ago", anchor, "past")
@@ -227,41 +250,114 @@ def _relative(p: str, anchor: dt.date, prefer: Prefer) -> dt.date | None:
     return None
 
 
-def resolve_date(phrase: str | None, recorded_at: dt.datetime, prefer: Prefer = "past") -> dt.date | None:
-    """Turn a phrase into a date, anchored on when it was said. None means "not a specific date"."""
+def _squash(phrase: str) -> str:
+    return " ".join(re.sub(r"[,!?;\"]", " ", phrase.casefold()).split()).strip(" .")
+
+
+def _anchor_day(phrase: str, anchors: Iterable[Anchor]) -> tuple[bool, dt.date | None]:
+    """(phrase names an anchor, its day). "after Eid" is the day after, "before mids" the day before."""
+    pattern = (
+        r"(?:(?:just|right) )?(?:(after|before|by|until|till|on|at|during|since) )?(?:(?:the|my|our) )?(.+)"
+    )
+    if not (match := re.fullmatch(pattern, _squash(phrase))):
+        return False, None
+    relation, name = match.groups()
+    named = [a for a in anchors if name in {_squash(a.name), *map(_squash, a.aliases or [])}]
+    if not named:
+        return False, None
+    anchor = named[0]
+    if len(named) > 1 or not anchor.date:
+        return True, None
+    # The "exams end" anchor answers "after exams", but says nothing about when exams begin.
+    if _squash(anchor.name).endswith(" end") and "end" not in name.split() and relation != "after":
+        return True, None
+    offset = {"after": 1, "before": -1}.get(relation, 0)
+    return True, anchor.date + dt.timedelta(days=offset)
+
+
+def _resolve_day(
+    phrase: str | None, recorded_at: dt.datetime, prefer: Prefer, anchors: Iterable[Anchor]
+) -> tuple[dt.date | None, str]:
     if not phrase:
-        return None
-    anchor, p = local_date(recorded_at), _normalise(phrase)
-    if not p:
-        return None
-    try:
-        return (
-            _weekday(p, anchor, prefer)
-            or _weekend(p, anchor, prefer)
-            or _end_of(p, anchor)
-            or _ordinal(p, anchor, prefer)
-            or _calendar_date(p, anchor, prefer)
-            or _relative(p, anchor, prefer)
-        )
-    except (ValueError, OverflowError):
-        return None
+        return None, "no_phrase"
+    said_on = local_date(recorded_at)
 
+    named, day = _anchor_day(phrase, anchors)
+    if named:
+        if not day:
+            return None, "anchor_unset"
+        # An anchor on the wrong side of the entry, or over a year away, is some other year's Eid.
+        ahead = (day - said_on).days * (1 if prefer == "future" else -1)
+        return (day, "anchor") if 0 <= ahead <= 366 else (None, "anchor_out_of_range")
 
-def resolve_birthday(
-    phrase: str, recorded_at: dt.datetime, prefer: Prefer = "future"
-) -> tuple[int, int] | None:
-    """(month, day), or None when the phrase does not pin down a single day."""
     p = _normalise(phrase)
-    if re.fullmatch(r"\d{1,2}(?:st|nd|rd|th)", p):
+    if not p:
+        return None, "unresolved"
+    rules = (
+        ("weekday", lambda: _weekday(p, said_on, prefer)),
+        ("weekend", lambda: _weekend(p, said_on, prefer)),
+        ("end_of", lambda: _end_of(p, said_on)),
+        ("ordinal", lambda: _ordinal(p, said_on, prefer)),
+        ("explicit", lambda: _calendar_date(p, said_on, prefer)),
+        ("relative", lambda: _relative(p, said_on, prefer)),
+    )
+    try:
+        for method, rule in rules:
+            if found := rule():
+                return found, method
+    except (ValueError, OverflowError):
+        pass
+    return None, "unresolved"
+
+
+def resolve_time(phrase: str | None) -> dt.time | None:
+    """Only unambiguous times: "5pm", "17:30", "noon". A bare "at 5" could be morning or evening."""
+    text = (phrase or "").casefold()
+    if match := re.search(r"\b(\d{1,2})(?:[:.](\d\d))? ?(am\b|pm\b|a\.m\.?|p\.m\.?)", text):
+        hour, minute = int(match[1]), int(match[2] or 0)
+        if 1 <= hour <= 12 and minute < 60:
+            return dt.time(hour % 12 + (12 if match[3].startswith("p") else 0), minute)
         return None
-    if re.search(r"\bweekend\b|\bend of\b|^(?:next|last) (?:week|month)$|\bmonths?$|\byears?$", p):
-        return None
-    if found := resolve_date(phrase, recorded_at, prefer):
-        return found.month, found.day
+    if match := re.search(r"\b(0\d|1[3-9]|2[0-3]):([0-5]\d)\b", text):
+        return dt.time(int(match[1]), int(match[2]))
+    if re.search(r"\bnoon\b", text):
+        return dt.time(12)
     return None
 
 
-def next_birthday(month: int, day: int, on: dt.date) -> dt.date:
+def resolve(
+    phrase: str | None,
+    recorded_at: dt.datetime,
+    prefer: Prefer = "past",
+    anchors: Iterable[Anchor] = (),
+    time_phrase: str | None = None,
+) -> Resolution:
+    """SPEC 6.3. If it cannot be pinned to a day, resolved is False and nothing is guessed."""
+    day, method = _resolve_day(phrase, recorded_at, prefer, anchors)
+    return Resolution(day, resolve_time(time_phrase) or resolve_time(phrase), day is not None, method)
+
+
+def resolve_date(
+    phrase: str | None, recorded_at: dt.datetime, prefer: Prefer = "past", anchors: Iterable[Anchor] = ()
+) -> dt.date | None:
+    return _resolve_day(phrase, recorded_at, prefer, anchors)[0]
+
+
+def resolve_month_day(
+    phrase: str, recorded_at: dt.datetime, prefer: Prefer = "future"
+) -> tuple[int, int, int | None] | None:
+    """(month, day, year) for an important date. The year only if it was actually said."""
+    p = _normalise(phrase)
+    if re.fullmatch(r"\d{1,2}(?:st|nd|rd|th)", p):
+        return None
+    if re.search(r"\bweekend\b|\bend of\b|^(?:next|last|next to next) (?:week|month)$|\bmonths?$|\byears?$", p):
+        return None
+    if found := resolve_date(phrase, recorded_at, prefer):
+        return found.month, found.day, found.year if re.search(rf"\b{found.year}\b", phrase) else None
+    return None
+
+
+def next_occurrence(month: int, day: int, on: dt.date) -> dt.date:
     """Next occurrence on or after `on`. 29 February falls on the 28th in common years."""
     for year in (on.year, on.year + 1):
         candidate = dt.date(year, month, min(day, calendar.monthrange(year, month)[1]))
@@ -317,3 +413,36 @@ def resolve_period(phrase: str, now: dt.datetime, prefer: Prefer = "past") -> tu
         return None
     day = resolve_date(phrase, now, prefer)
     return (day, day) if day else None
+
+
+def resolve_time_range(
+    phrase: str, now: dt.datetime, prefer: Prefer = "past", anchors: Iterable[Anchor] = ()
+) -> tuple[dt.date | None, dt.date | None] | None:
+    """SPEC 7.2: the time phrase of a question as inclusive bounds. None in a bound means open."""
+
+    def span(text: str) -> tuple[dt.date, dt.date] | None:
+        named, day = _anchor_day(text, anchors)
+        if named:
+            return (day, day) if day else None
+        return resolve_period(text, now, prefer)
+
+    p, today_ = _squash(phrase), local_date(now)
+    if match := re.fullmatch(r"between (.+?) and (.+)|from (.+?) (?:to|until|till) (.+)", p):
+        first, second = span(match[1] or match[3]), span(match[2] or match[4])
+        return (first[0], second[1]) if first and second and first[0] <= second[1] else None
+    if re.fullmatch(r"\d{1,3}(?: (?:day|week|month)s?)?", p) and prefer == "future":
+        return span(f"next {p} days" if p.isdigit() else f"next {p}")
+    if match := re.fullmatch(r"(since|after|before|by|until|till|up to) (.+)", p):
+        word, rest = match.groups()
+        if not (found := span(rest)):
+            return None
+        low, high = found
+        if word == "since":
+            return low, today_
+        if word == "before":
+            return None, low - dt.timedelta(days=1)
+        if word == "after":
+            start = high + dt.timedelta(days=1)
+            return start, today_ if prefer == "past" and start <= today_ else None
+        return None, high
+    return span(phrase)

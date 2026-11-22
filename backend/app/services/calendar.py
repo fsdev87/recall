@@ -1,19 +1,20 @@
-"""Google Calendar through a service account. Without configuration every function is a no-op."""
+"""Google Calendar through a service account.
+
+R3: the ONLY permitted caller is the suggestion approve endpoint (routers/suggestions.py), which is
+not built yet. Do not import this module anywhere else; tests/test_rules.py enforces it.
+"""
 
 import datetime as dt
 import hashlib
-import logging
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 from app.config import get_settings
-from app.models import Birthday, Promise
-from app.services import dates
+from app.models import CalendarSuggestion
 from app.services.calls import record_call
 
-log = logging.getLogger("recall.calendar")
 SCOPES = ["https://www.googleapis.com/auth/calendar.events"]
 
 
@@ -31,65 +32,51 @@ def _service():
     return build("calendar", "v3", credentials=credentials, cache_discovery=False)
 
 
-def build_event(fact: Birthday | Promise, on: dt.date) -> dict | None:
-    """The event body, or None when the fact has no date to put on a calendar."""
-    if isinstance(fact, Birthday):
-        start = dates.next_birthday(fact.month, fact.day, on)
-        summary = f"{fact.person.canonical_name}'s birthday"
-        # BYMONTHDAY=29 would fire only in leap years; -1 is the last day of February.
-        day = -1 if (fact.month, fact.day) == (2, 29) else fact.day
-        recurrence = [f"RRULE:FREQ=YEARLY;BYMONTH={fact.month};BYMONTHDAY={day}"]
-    elif fact.due_date:
-        start = fact.due_date
-        summary = f"Promise: {fact.description}"
-        if fact.to_person:
-            summary += f" ({fact.to_person.canonical_name})"
-        recurrence = []
+def build_event(suggestion: CalendarSuggestion) -> dict:
+    day, at = suggestion.start_date, suggestion.start_time
+    if suggestion.all_day or at is None:
+        start = {"date": day.isoformat()}
+        end = {"date": (day + dt.timedelta(days=1)).isoformat()}  # exclusive
     else:
-        return None
-    event = {
-        "summary": summary,
-        "description": f'From Recall entry {fact.entry_id}: "{fact.source_span}"',
-        "start": {"date": start.isoformat()},
-        "end": {"date": (start + dt.timedelta(days=1)).isoformat()},  # exclusive
-        "transparency": "transparent",
-    }
-    if recurrence:
-        event["recurrence"] = recurrence
+        begins = dt.datetime.combine(day, at)
+        zone = get_settings().app_timezone
+        start = {"dateTime": begins.isoformat(), "timeZone": zone}
+        end = {"dateTime": (begins + dt.timedelta(hours=1)).isoformat(), "timeZone": zone}
+    event = {"summary": suggestion.title, "start": start, "end": end}
+    if suggestion.entry_id:
+        event["description"] = f"From Recall entry {suggestion.entry_id}"
+    if suggestion.recurrence:
+        event["recurrence"] = [suggestion.recurrence]
     return event
 
 
-def create_event(fact: Birthday | Promise, entry_id: int) -> str | None:
-    """Create the event, or update it if the fact already has one. Returns the event id."""
+def apply_suggestion(suggestion: CalendarSuggestion) -> str:
+    """Carry out one approved suggestion and return the calendar event id."""
+    if suggestion.status != "approved":
+        raise PermissionError("only an approved suggestion may write to the calendar (R3)")
     if not is_configured():
-        return None
-    body = build_event(fact, dates.today())
-    if body is None:
-        return None
+        raise RuntimeError("Google Calendar is not configured")
+    event_id = suggestion.calendar_event_id
+    if suggestion.action == "create" and event_id:
+        return event_id  # already created
+    if suggestion.action != "create" and not event_id:
+        raise ValueError(f"cannot {suggestion.action} without a calendar_event_id")
+
     calendar_id = get_settings().google_calendar_id
-    # An id derived from the row makes a retry collide (409) instead of creating a duplicate.
-    key = f"{fact.__tablename__}:{fact.user_id}:{fact.id}:{fact.created_at}"
-    event_id = fact.calendar_event_id or hashlib.sha256(key.encode()).hexdigest()[:40]
-
-    with record_call("calendar.create_event", entry_id=entry_id):
+    with record_call(f"calendar.{suggestion.action}", entry_id=suggestion.entry_id):
         events = _service().events()
-        if fact.calendar_event_id:
-            events.update(calendarId=calendar_id, eventId=event_id, body=body).execute()
-        else:
-            try:
-                events.insert(calendarId=calendar_id, body={**body, "id": event_id}).execute()
-            except HttpError as error:
-                if error.resp.status != 409:
-                    raise
-    return event_id
-
-
-def delete_event(event_id: str) -> None:
-    if not is_configured():
-        return
-    with record_call("calendar.delete_event"):
         try:
-            _service().events().delete(calendarId=get_settings().google_calendar_id, eventId=event_id).execute()
+            if suggestion.action == "create":
+                # An id derived from the row makes a retry collide (409) instead of duplicating.
+                key = f"{suggestion.user_id}:{suggestion.id}:{suggestion.created_at}"
+                event_id = hashlib.sha256(key.encode()).hexdigest()[:40]
+                events.insert(calendarId=calendar_id, body={**build_event(suggestion), "id": event_id}).execute()
+            elif suggestion.action == "update":
+                events.update(calendarId=calendar_id, eventId=event_id, body=build_event(suggestion)).execute()
+            else:
+                events.delete(calendarId=calendar_id, eventId=event_id).execute()
         except HttpError as error:
-            if error.resp.status not in (404, 410):  # already gone
+            already_done = {"create": (409,), "update": (), "delete": (404, 410)}[suggestion.action]
+            if error.resp.status not in already_done:
                 raise
+    return event_id

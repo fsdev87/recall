@@ -10,10 +10,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
 from app.db import get_db
-from app.models import Entry, Event
+from app.models import Entry
+from app.routers.stub import NOT_BUILT, not_built
 from app.schemas import EntryOut, TextEntryIn
-from app.services import calendar, ingest
-from app.services.people import delete_orphans
+from app.services import deletion, ingest
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 log = logging.getLogger("recall.entries")
@@ -28,12 +28,13 @@ CONTENT_TYPES = {
     "audio/mpeg": ".mp3", "audio/wav": ".wav", "audio/x-wav": ".wav", "audio/wave": ".wav",
 }
 LOADED = (
-    selectinload(Entry.events).selectinload(Event.people),
-    selectinload(Entry.events).selectinload(Event.place),
+    selectinload(Entry.mentions),
+    selectinload(Entry.events),
     selectinload(Entry.places),
-    selectinload(Entry.promises),
+    selectinload(Entry.commitments),
     selectinload(Entry.wishes),
-    selectinload(Entry.birthdays),
+    selectinload(Entry.important_dates),
+    selectinload(Entry.screenshot_items),
 )
 
 
@@ -55,7 +56,7 @@ def _load(db: Session, entry_id: int) -> Entry:
 
 
 def _create(db: Session, **fields) -> Entry:
-    entry = Entry(user_id=get_settings().demo_user_id, status="pending", **fields)
+    entry = Entry(user_id=get_settings().demo_user_id, status="processing", **fields)
     db.add(entry)
     db.commit()
     entry_id = entry.id
@@ -64,8 +65,8 @@ def _create(db: Session, **fields) -> Entry:
     return _load(db, entry_id)
 
 
-@router.post("", response_model=EntryOut, status_code=201)
-def create_from_audio(
+@router.post("/voice", response_model=EntryOut, status_code=201)
+def create_from_voice(
     db: DB,
     audio: Annotated[UploadFile, File()],
     recorded_at: Annotated[dt.datetime | None, Form()] = None,
@@ -85,12 +86,19 @@ def create_from_audio(
     folder.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}{suffix}"  # never trust the client's filename
     (folder / filename).write_bytes(data)
-    return _create(db, audio_path=filename, recorded_at=_recorded_at(recorded_at))
+    return _create(db, kind="voice", audio_path=filename, recorded_at=_recorded_at(recorded_at))
 
 
 @router.post("/text", response_model=EntryOut, status_code=201)
 def create_from_text(db: DB, body: TextEntryIn):
-    return _create(db, transcript=body.text.replace("\x00", ""), recorded_at=_recorded_at(body.recorded_at))
+    return _create(
+        db, kind="text", raw_text=body.text.replace("\x00", ""), recorded_at=_recorded_at(body.recorded_at)
+    )
+
+
+@router.post("/screenshot", responses=NOT_BUILT)
+def create_from_screenshot():
+    raise not_built("P5")
 
 
 @router.get("", response_model=list[EntryOut])
@@ -114,26 +122,31 @@ def get_entry(db: DB, entry_id: int):
     return _load(db, entry_id)
 
 
+@router.patch("/{entry_id}", responses=NOT_BUILT)
+def edit_entry(entry_id: int):
+    raise not_built("P3")
+
+
 @router.delete("/{entry_id}", status_code=204)
 def delete_entry(db: DB, entry_id: int):
     entry = _load(db, entry_id)
-    event_ids = [f.calendar_event_id for f in [*entry.promises, *entry.birthdays] if f.calendar_event_id]
-    audio_path, transcript, user_id = entry.audio_path, entry.transcript or "", entry.user_id
-
-    db.delete(entry)
-    db.flush()
-    delete_orphans(db, user_id, transcript)
+    files = [name for name in (entry.audio_path, entry.image_path) if name]
+    deletion.delete_entry(db, entry)
     db.commit()
 
-    # Outside the database, so best effort once the delete has committed.
-    for event_id in event_ids:
+    for name in files:  # outside the database, so only once the delete has committed
         try:
-            calendar.delete_event(event_id)
-        except Exception:
-            log.exception("could not delete calendar event %s", event_id)
-    if audio_path:
-        try:
-            (get_settings().upload_dir / audio_path).unlink(missing_ok=True)
+            (get_settings().upload_dir / name).unlink(missing_ok=True)
         except OSError:
-            log.exception("could not delete audio %s", audio_path)
+            log.exception("could not delete upload %s", name)
     return Response(status_code=204)
+
+
+@router.get("/{entry_id}/review", responses=NOT_BUILT)
+def get_review(entry_id: int):
+    raise not_built("P2")
+
+
+@router.post("/{entry_id}/commit", responses=NOT_BUILT)
+def commit_entry(entry_id: int):
+    raise not_built("P2")

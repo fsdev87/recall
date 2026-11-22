@@ -1,3 +1,5 @@
+"""SPEC section 5, table for table. See SPEC "Decisions" for nullability choices."""
+
 import datetime as dt
 import uuid
 
@@ -13,42 +15,105 @@ from sqlalchemy import (
     Numeric,
     Table,
     Text,
-    UniqueConstraint,
+    Time,
+    false,
     func,
     text,
+    true,
 )
-from sqlalchemy.dialects.postgresql import TSVECTOR
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
+from sqlalchemy.orm import Mapped, declared_attr, mapped_column, relationship
 
 from app.db import Base
 
 EMBEDDING_DIM = 768
 
+ENTRY_KINDS = ("voice", "text", "screenshot")
+ENTRY_STATUSES = ("processing", "review", "committed", "failed")
+FACT_STATUSES = ("pending", "confirmed", "rejected", "superseded")
+CHANGE_REASONS = ("extraction", "user_edit", "correction", "entry_edit")
+ALIAS_SOURCES = ("user", "extraction")
+RESOLUTIONS = ("auto", "user_confirmed", "new_person", "unresolved")
+EVENT_TYPES = ("meeting", "occasion", "other")
+MODALITIES = ("happened", "planned", "tentative", "cancelled")
+DIRECTIONS = ("i_owe", "owed_to_me")
+COMMITMENT_STATES = ("open", "done", "cancelled")
+DATE_KINDS = ("birthday", "anniversary", "other")
+CATEGORIES = ("event_poster", "invitation", "ticket", "recipe", "note", "other")
+FACT_TYPES = ("event", "place", "commitment", "wish", "important_date", "screenshot_item")
+CONFLICT_STATUSES = ("open", "resolved")
+CONFLICT_RESOLUTIONS = ("a", "b", "both_valid", "edited")
+SUGGESTION_ACTIONS = ("create", "update", "delete")
+SUGGESTION_STATUSES = ("suggested", "approved", "dismissed", "created", "failed", "stale")
+CORRECTION_STATUSES = ("proposed", "applied", "dismissed")
+ACTORS = ("user", "system", "agent")
 
-class Timestamped:
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+def one_of(table: str, column: str, values: tuple[str, ...]) -> CheckConstraint:
+    allowed = ", ".join(f"'{value}'" for value in values)
+    return CheckConstraint(f"{column} IN ({allowed})", name=f"ck_{table}_{column}")
 
 
-class Fact(Timestamped):
-    """Columns shared by every fact: who it belongs to and the words it came from."""
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id", ondelete="CASCADE"), index=True)
-    source_span: Mapped[str] = mapped_column(Text)
+def fact_checks(table: str, *extra: CheckConstraint) -> tuple[CheckConstraint, ...]:
+    return (one_of(table, "status", FACT_STATUSES), one_of(table, "change_reason", CHANGE_REASONS), *extra)
 
 
-class User(Timestamped, Base):
+class Created:
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), sort_order=10
+    )
+
+
+# sort_order keeps inherited columns first in the table, in SPEC order.
+class Owned:
+    id: Mapped[int] = mapped_column(primary_key=True, sort_order=-30)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, sort_order=-29
+    )
+
+
+class Fact(Owned, Created):
+    """The columns common to every fact. An edit is a new row that supersedes the old one (R4)."""
+
+    entry_id: Mapped[int] = mapped_column(
+        ForeignKey("entries.id", ondelete="CASCADE"), index=True, sort_order=-28
+    )
+    source_span: Mapped[str] = mapped_column(Text, sort_order=-27)
+    status: Mapped[str] = mapped_column(Text, default="pending", server_default=text("'pending'"), sort_order=-26)
+    version: Mapped[int] = mapped_column(default=1, server_default=text("1"), sort_order=-25)
+    change_reason: Mapped[str | None] = mapped_column(Text, sort_order=-23)
+    confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), sort_order=11)
+
+    @declared_attr
+    def supersedes_id(cls) -> Mapped[int | None]:
+        return mapped_column(
+            ForeignKey(f"{cls.__tablename__}.id", ondelete="SET NULL"), index=True, sort_order=-24
+        )
+
+
+# ---------- Users, entries ----------
+
+
+class User(Created, Base):
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(Text)
 
 
-class Entry(Timestamped, Base):
+class UserAnchor(Owned, Base):
+    __tablename__ = "user_anchors"
+
+    name: Mapped[str] = mapped_column(Text)
+    aliases: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default=text("'{}'"))
+    date: Mapped[dt.date | None] = mapped_column(Date)
+
+
+class Entry(Created, Base):
     __tablename__ = "entries"
     __table_args__ = (
-        CheckConstraint("status IN ('pending', 'done', 'needs_review', 'failed')", name="ck_entries_status"),
+        one_of("entries", "kind", ENTRY_KINDS),
+        one_of("entries", "status", ENTRY_STATUSES),
         Index("ix_entries_user_recorded", "user_id", "recorded_at"),
         Index("ix_entries_tsv", "tsv", postgresql_using="gin"),
         Index(
@@ -61,45 +126,91 @@ class Entry(Timestamped, Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)
     recorded_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
     audio_path: Mapped[str | None] = mapped_column(Text)
-    transcript: Mapped[str | None] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(Text, default="pending", server_default="pending")
+    image_path: Mapped[str | None] = mapped_column(Text)
+    raw_text: Mapped[str | None] = mapped_column(Text)  # null until transcribed
+    status: Mapped[str] = mapped_column(Text, default="processing", server_default=text("'processing'"))
     prompt_version: Mapped[str | None] = mapped_column(Text)
     model: Mapped[str | None] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM), deferred=True)
     tsv: Mapped[str | None] = mapped_column(
         TSVECTOR,
-        Computed("to_tsvector('english', coalesce(transcript, ''))", persisted=True),
+        Computed("to_tsvector('english', coalesce(raw_text, ''))", persisted=True),
         deferred=True,
     )
 
     # passive_deletes leaves the cascade to Postgres (ON DELETE CASCADE).
-    events: Mapped[list["Event"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
-    places: Mapped[list["Place"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
-    promises: Mapped[list["Promise"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
-    wishes: Mapped[list["Wish"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
-    birthdays: Mapped[list["Birthday"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+    mentions: Mapped[list["Mention"]] = relationship(passive_deletes=True, order_by="Mention.id")
+    events: Mapped[list["Event"]] = relationship(passive_deletes=True, order_by="Event.id")
+    places: Mapped[list["Place"]] = relationship(passive_deletes=True, order_by="Place.id")
+    commitments: Mapped[list["Commitment"]] = relationship(
+        passive_deletes=True, order_by="Commitment.id", foreign_keys="Commitment.entry_id"
+    )
+    wishes: Mapped[list["Wish"]] = relationship(passive_deletes=True, order_by="Wish.id")
+    important_dates: Mapped[list["ImportantDate"]] = relationship(passive_deletes=True, order_by="ImportantDate.id")
+    screenshot_items: Mapped[list["ScreenshotItem"]] = relationship(
+        passive_deletes=True, order_by="ScreenshotItem.id"
+    )
 
 
-class Person(Base):
-    __tablename__ = "people"
+class EntryRevision(Created, Base):
+    __tablename__ = "entry_revisions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    canonical_name: Mapped[str] = mapped_column(Text)
+    entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id", ondelete="CASCADE"), index=True)
+    raw_text: Mapped[str] = mapped_column(Text)
+
+
+# ---------- Identity ----------
+
+
+class Person(Owned, Created, Base):
+    __tablename__ = "people"
+
+    display_name: Mapped[str] = mapped_column(Text)
+    disambiguator: Mapped[str | None] = mapped_column(Text)
+    relation: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)
+    merged_into_id: Mapped[int | None] = mapped_column(ForeignKey("people.id", ondelete="SET NULL"))
 
     aliases: Mapped[list["PersonAlias"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
 
 
 class PersonAlias(Base):
     __tablename__ = "person_aliases"
-    __table_args__ = (UniqueConstraint("user_id", "alias_normalised", name="uq_alias_per_user"),)
+    # Deliberately not unique: one alias may point to several people (R5).
+    __table_args__ = (
+        one_of("person_aliases", "source", ALIAS_SOURCES),
+        Index("ix_person_aliases_user_alias", "user_id", "alias_normalised"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     person_id: Mapped[int] = mapped_column(ForeignKey("people.id", ondelete="CASCADE"), index=True)
     alias_normalised: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(Text, default="extraction", server_default=text("'extraction'"))
+
+
+class Mention(Owned, Base):
+    __tablename__ = "mentions"
+    __table_args__ = (one_of("mentions", "resolution", RESOLUTIONS),)
+
+    entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id", ondelete="CASCADE"), index=True)
+    surface_text: Mapped[str] = mapped_column(Text)
+    source_span: Mapped[str] = mapped_column(Text)
+    person_id: Mapped[int | None] = mapped_column(ForeignKey("people.id", ondelete="SET NULL"), index=True)
+    resolution: Mapped[str] = mapped_column(Text)
+    # {"people": [candidate, ...], "facts": [{"type", "id", "role"}, ...]}, see schemas.MentionCandidates
+    candidates: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'"))
+    score: Mapped[float | None]
+
+
+# ---------- Facts ----------
 
 
 event_people = Table(
@@ -112,65 +223,194 @@ event_people = Table(
 
 class Place(Fact, Base):
     __tablename__ = "places"
+    __table_args__ = fact_checks("places")
 
     name: Mapped[str] = mapped_column(Text)
-    recommended_by_person_id: Mapped[int | None] = mapped_column(ForeignKey("people.id", ondelete="SET NULL"))
+    place_type: Mapped[str | None] = mapped_column(Text)
+    recommended_by_person_id: Mapped[int | None] = mapped_column(
+        ForeignKey("people.id", ondelete="SET NULL"), index=True
+    )
     note: Mapped[str | None] = mapped_column(Text)
 
-    recommended_by: Mapped[Person | None] = relationship()
+    recommended_by: Mapped[Person | None] = relationship(lazy="joined")
 
 
 class Event(Fact, Base):
     __tablename__ = "events"
+    __table_args__ = fact_checks(
+        "events", one_of("events", "event_type", EVENT_TYPES), one_of("events", "modality", MODALITIES)
+    )
 
     description: Mapped[str] = mapped_column(Text)
+    event_type: Mapped[str] = mapped_column(Text)
     event_date: Mapped[dt.date | None] = mapped_column(Date)
+    event_time: Mapped[dt.time | None] = mapped_column(Time)
     date_phrase: Mapped[str | None] = mapped_column(Text)
+    date_resolved: Mapped[bool] = mapped_column(default=False, server_default=false())
+    modality: Mapped[str] = mapped_column(Text)
     place_id: Mapped[int | None] = mapped_column(ForeignKey("places.id", ondelete="SET NULL"))
 
-    place: Mapped[Place | None] = relationship()
-    people: Mapped[list[Person]] = relationship(secondary=event_people, passive_deletes=True)
+    place: Mapped[Place | None] = relationship(lazy="joined")
+    people: Mapped[list[Person]] = relationship(secondary=event_people, passive_deletes=True, lazy="selectin")
 
 
-class Promise(Fact, Base):
-    __tablename__ = "promises"
-    __table_args__ = (CheckConstraint("status IN ('open', 'done')", name="ck_promises_status"),)
+class Commitment(Fact, Base):
+    __tablename__ = "commitments"
+    __table_args__ = fact_checks(
+        "commitments",
+        one_of("commitments", "direction", DIRECTIONS),
+        one_of("commitments", "state", COMMITMENT_STATES),
+    )
 
-    to_person_id: Mapped[int | None] = mapped_column(ForeignKey("people.id", ondelete="SET NULL"))
     description: Mapped[str] = mapped_column(Text)
+    direction: Mapped[str] = mapped_column(Text)
+    counterpart_person_id: Mapped[int | None] = mapped_column(
+        ForeignKey("people.id", ondelete="SET NULL"), index=True
+    )
     due_date: Mapped[dt.date | None] = mapped_column(Date)
     date_phrase: Mapped[str | None] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(Text, default="open", server_default=text("'open'"))
-    calendar_event_id: Mapped[str | None] = mapped_column(Text)
+    date_resolved: Mapped[bool] = mapped_column(default=False, server_default=false())
+    state: Mapped[str] = mapped_column(Text, default="open", server_default=text("'open'"))
+    completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    completed_by_entry_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id", ondelete="SET NULL"))
 
-    to_person: Mapped[Person | None] = relationship()
+    counterpart: Mapped[Person | None] = relationship(lazy="joined")
 
 
 class Wish(Fact, Base):
     __tablename__ = "wishes"
-
-    person_id: Mapped[int] = mapped_column(ForeignKey("people.id", ondelete="CASCADE"))
-    item: Mapped[str] = mapped_column(Text)
-
-    person: Mapped[Person] = relationship()
-
-
-class Birthday(Fact, Base):
-    __tablename__ = "birthdays"
-    __table_args__ = (
-        CheckConstraint("month BETWEEN 1 AND 12", name="ck_birthdays_month"),
-        CheckConstraint("day BETWEEN 1 AND 31", name="ck_birthdays_day"),
+    # person_id may be empty while the name awaits review, never once confirmed.
+    __table_args__ = fact_checks(
+        "wishes",
+        CheckConstraint("status <> 'confirmed' OR person_id IS NOT NULL", name="ck_wishes_confirmed_complete"),
     )
 
-    person_id: Mapped[int] = mapped_column(ForeignKey("people.id", ondelete="CASCADE"), unique=True)
-    month: Mapped[int]
-    day: Mapped[int]
+    person_id: Mapped[int | None] = mapped_column(ForeignKey("people.id", ondelete="CASCADE"), index=True)
+    item: Mapped[str] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)
+
+    person: Mapped[Person | None] = relationship(lazy="joined")
+
+
+class ImportantDate(Fact, Base):
+    __tablename__ = "important_dates"
+    __table_args__ = fact_checks(
+        "important_dates",
+        one_of("important_dates", "kind", DATE_KINDS),
+        CheckConstraint("month BETWEEN 1 AND 12", name="ck_important_dates_month"),
+        CheckConstraint("day BETWEEN 1 AND 31", name="ck_important_dates_day"),
+        CheckConstraint(
+            "status <> 'confirmed' OR (person_id IS NOT NULL AND month IS NOT NULL AND day IS NOT NULL)",
+            name="ck_important_dates_confirmed_complete",
+        ),
+    )
+
+    person_id: Mapped[int | None] = mapped_column(ForeignKey("people.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(Text)
+    month: Mapped[int | None]
+    day: Mapped[int | None]
+    year: Mapped[int | None]
+
+    person: Mapped[Person | None] = relationship(lazy="joined")
+
+
+class ScreenshotItem(Fact, Base):
+    __tablename__ = "screenshot_items"
+    __table_args__ = fact_checks("screenshot_items", one_of("screenshot_items", "category", CATEGORIES))
+
+    category: Mapped[str] = mapped_column(Text)
+    title: Mapped[str | None] = mapped_column(Text)
+    event_date: Mapped[dt.date | None] = mapped_column(Date)
+    event_time: Mapped[dt.time | None] = mapped_column(Time)
+    venue: Mapped[str | None] = mapped_column(Text)
+    fields: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'"))
+
+
+FACT_MODELS = {
+    "event": Event,
+    "place": Place,
+    "commitment": Commitment,
+    "wish": Wish,
+    "important_date": ImportantDate,
+    "screenshot_item": ScreenshotItem,
+}
+
+
+# ---------- Workflow ----------
+
+
+class Conflict(Owned, Created, Base):
+    __tablename__ = "conflicts"
+    __table_args__ = (
+        one_of("conflicts", "fact_type", FACT_TYPES),
+        one_of("conflicts", "status", CONFLICT_STATUSES),
+        one_of("conflicts", "resolution", CONFLICT_RESOLUTIONS),
+    )
+
+    fact_type: Mapped[str] = mapped_column(Text)
+    fact_a_id: Mapped[int]
+    fact_b_id: Mapped[int]
+    field: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, default="open", server_default=text("'open'"))
+    resolution: Mapped[str | None] = mapped_column(Text)
+    resolved_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CalendarSuggestion(Owned, Created, Base):
+    __tablename__ = "calendar_suggestions"
+    __table_args__ = (
+        one_of("calendar_suggestions", "source_fact_type", FACT_TYPES),
+        one_of("calendar_suggestions", "action", SUGGESTION_ACTIONS),
+        one_of("calendar_suggestions", "status", SUGGESTION_STATUSES),
+    )
+
+    # Nullable: a delete suggestion has to outlive the entry it came from (R9).
+    entry_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id", ondelete="SET NULL"), index=True)
+    source_fact_type: Mapped[str] = mapped_column(Text)
+    source_fact_id: Mapped[int]
+    action: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    start_date: Mapped[dt.date] = mapped_column(Date)
+    start_time: Mapped[dt.time | None] = mapped_column(Time)
+    all_day: Mapped[bool] = mapped_column(default=True, server_default=true())
+    recurrence: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, default="suggested", server_default=text("'suggested'"))
     calendar_event_id: Mapped[str | None] = mapped_column(Text)
+    decided_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
-    person: Mapped[Person] = relationship()
+
+class PendingCorrection(Owned, Created, Base):
+    __tablename__ = "pending_corrections"
+    __table_args__ = (
+        one_of("pending_corrections", "fact_type", FACT_TYPES),
+        one_of("pending_corrections", "status", CORRECTION_STATUSES),
+    )
+
+    input_text: Mapped[str] = mapped_column(Text)
+    fact_type: Mapped[str] = mapped_column(Text)
+    fact_id: Mapped[int]
+    field: Mapped[str] = mapped_column(Text)
+    old_value: Mapped[object | None] = mapped_column(JSONB(none_as_null=True))
+    new_value: Mapped[object | None] = mapped_column(JSONB(none_as_null=True))
+    status: Mapped[str] = mapped_column(Text, default="proposed", server_default=text("'proposed'"))
 
 
-class Call(Timestamped, Base):
+class AuditLog(Owned, Created, Base):
+    __tablename__ = "audit_log"
+    __table_args__ = (
+        one_of("audit_log", "actor", ACTORS),
+        Index("ix_audit_log_target", "target_type", "target_id"),
+    )
+
+    actor: Mapped[str] = mapped_column(Text)
+    action: Mapped[str] = mapped_column(Text)
+    target_type: Mapped[str] = mapped_column(Text)
+    target_id: Mapped[int | None]
+    before: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    after: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+
+
+class Call(Created, Base):
     """One row per model, tool or calendar call."""
 
     __tablename__ = "calls"

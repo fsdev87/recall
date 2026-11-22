@@ -1,4 +1,5 @@
 import datetime as dt
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -39,9 +40,9 @@ FRI = dt.datetime(2026, 11, 20, 10, tzinfo=PKT)
         ("within 3 days", "2026-11-21"),
         ("two weeks from now", "2026-12-02"),
         ("10 days from today", "2026-11-28"),
-        ("last week", "2026-11-11"),
-        ("next week", "2026-11-25"),
-        ("next month", "2026-12-18"),
+        ("next week", "2026-11-23"),
+        ("next to next week", "2026-11-30"),
+        ("next to next Friday", "2026-11-27"),
         ("next Friday", "2026-11-20"),
         ("coming Friday", "2026-11-20"),
         ("next weekend", "2026-11-28"),
@@ -93,7 +94,7 @@ def test_ambiguous_phrases_follow_tense(phrase, past, future):
     [
         None, "", "  ", "soon", "sometime", "someday", "March", "in March", "may", "sat", "2025",
         "next year", "12", "before Eid", "5pm", "31 April", "30 February", "32nd", "in 9999 years",
-        "a few days ago", "banana",
+        "a few days ago", "banana", "last week", "last month", "next month",
     ],
 )
 def test_vague_or_invalid_phrases_are_not_guessed(phrase):
@@ -167,8 +168,9 @@ def test_infer_direction_falls_back_to_the_sentence():
         ("end of the month", None),
     ],
 )
-def test_resolve_birthday(phrase, expected):
-    assert dates.resolve_birthday(phrase, WED) == expected
+def test_resolve_month_day(phrase, expected):
+    found = dates.resolve_month_day(phrase, WED)
+    assert (found[:2] if found else None) == expected
 
 
 @pytest.mark.parametrize(
@@ -182,8 +184,8 @@ def test_resolve_birthday(phrase, expected):
         (2, 29, "2027-03-01", "2028-02-29"),
     ],
 )
-def test_next_birthday(month, day, on, expected):
-    assert dates.next_birthday(month, day, dt.date.fromisoformat(on)) == dt.date.fromisoformat(expected)
+def test_next_occurrence(month, day, on, expected):
+    assert dates.next_occurrence(month, day, dt.date.fromisoformat(on)) == dt.date.fromisoformat(expected)
 
 
 @pytest.mark.parametrize(
@@ -212,3 +214,96 @@ def test_resolve_period(phrase, start, end):
 
 def test_resolve_period_unknown():
     assert dates.resolve_period("before Eid", WED) is None
+
+
+# ---------- SPEC 6.3 and 7.2 ----------
+
+ANCHORS = [
+    SimpleNamespace(name="Eid", aliases=[], date=dt.date(2026, 11, 25)),
+    SimpleNamespace(name="exams end", aliases=["exams", "end of exams"], date=dt.date(2026, 12, 10)),
+    SimpleNamespace(name="mids", aliases=["midterms"], date=dt.date(2026, 10, 5)),
+    SimpleNamespace(name="semester start", aliases=[], date=None),
+]
+
+
+@pytest.mark.parametrize(
+    "phrase, prefer, expected, method",
+    [
+        ("after Eid", "future", "2026-11-26", "anchor"),
+        ("before Eid", "future", "2026-11-24", "anchor"),
+        ("on Eid", "future", "2026-11-25", "anchor"),
+        ("after exams", "future", "2026-12-11", "anchor"),
+        ("end of exams", "future", "2026-12-10", "anchor"),
+        ("before exams", "future", None, "anchor_unset"),
+        ("before midterms", "past", "2026-10-04", "anchor"),
+        ("before mids", "future", None, "anchor_out_of_range"),
+        ("after semester start", "future", None, "anchor_unset"),
+        ("Friday", "future", "2026-11-20", "weekday"),
+        ("banana", "future", None, "unresolved"),
+        (None, "future", None, "no_phrase"),
+    ],
+)
+def test_resolve_reports_method_and_uses_anchors(phrase, prefer, expected, method):
+    result = dates.resolve(phrase, WED, prefer, ANCHORS)
+    assert result.date == (dt.date.fromisoformat(expected) if expected else None)
+    assert (result.resolved, result.method) == (expected is not None, method)
+
+
+def test_next_to_next_weekday_said_on_that_weekday():
+    assert dates.resolve_date("next to next Friday", FRI) == dt.date(2026, 12, 4)
+
+
+@pytest.mark.parametrize(
+    "phrase, expected",
+    [
+        ("5pm", "17:00"),
+        ("5:30 pm", "17:30"),
+        ("9 a.m.", "09:00"),
+        ("12am", "00:00"),
+        ("12 pm", "12:00"),
+        ("17:45", "17:45"),
+        ("noon", "12:00"),
+        ("at 5", None),
+        ("5:30", None),
+        ("afternoon", None),
+        ("13pm", None),
+        (None, None),
+    ],
+)
+def test_resolve_time(phrase, expected):
+    assert dates.resolve_time(phrase) == (dt.time.fromisoformat(expected) if expected else None)
+
+
+def test_resolve_takes_the_time_from_either_phrase():
+    assert dates.resolve("tomorrow at 5pm", WED).time == dt.time(17)
+    assert dates.resolve("tomorrow", WED, time_phrase="noon").time == dt.time(12)
+
+
+def test_important_date_year_only_when_said():
+    assert dates.resolve_month_day("14 March 1999", WED) == (3, 14, 1999)
+    assert dates.resolve_month_day("14 March", WED) == (3, 14, None)
+
+
+@pytest.mark.parametrize(
+    "phrase, prefer, start, end",
+    [
+        ("last month", "past", "2026-10-01", "2026-10-31"),
+        ("since October", "past", "2026-10-01", "2026-11-18"),
+        ("after October", "past", "2026-11-01", "2026-11-18"),
+        ("before November", "past", None, "2026-10-31"),
+        ("between October and November", "past", "2026-10-01", "2026-11-30"),
+        ("from March to May", "past", "2026-03-01", "2026-05-31"),
+        ("by Friday", "future", None, "2026-11-20"),
+        ("after Friday", "future", "2026-11-21", None),
+        ("30", "future", "2026-11-18", "2026-12-18"),
+        ("before Eid", "future", None, "2026-11-24"),
+    ],
+)
+def test_resolve_time_range(phrase, prefer, start, end):
+    expected = tuple(dt.date.fromisoformat(x) if x else None for x in (start, end))
+    assert dates.resolve_time_range(phrase, WED, prefer, ANCHORS) == expected
+
+
+def test_resolve_time_range_never_guesses():
+    assert dates.resolve_time_range("after semester start", WED, "future", ANCHORS) is None
+    assert dates.resolve_time_range("soonish", WED) is None

@@ -1,13 +1,16 @@
+import datetime as dt
 import logging
 import uuid
 from collections import defaultdict
 
-from sqlalchemy import Text, cast, func, literal_column, select
+from sqlalchemy import Text, and_, cast, func, literal_column, or_, select
 from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.orm import Session
 
-from app.models import Entry
+from app.config import get_settings
+from app.models import Commitment, Entry, Event, ImportantDate, Mention, Place, Wish, event_people
 from app.services.embed import get_embedder
+from app.services.facts import current
 
 log = logging.getLogger("recall.search")
 CANDIDATES = 20
@@ -21,7 +24,46 @@ def reciprocal_rank_fusion(rankings: list[list[int]], k: int = 60) -> list[int]:
     return sorted(scores, key=lambda item: (-scores[item], item))
 
 
-def hybrid_search(db: Session, user_id: uuid.UUID, query: str, limit: int = 8) -> list[Entry]:
+def _filters(user_id: uuid.UUID, start: dt.date | None, end: dt.date | None, person_id: int | None) -> list:
+    # Only reviewed entries are searchable (R2).
+    conditions = [Entry.user_id == user_id, Entry.status == "committed"]
+    if start or end:
+        tz = get_settings().tz
+        recorded, happened = [], [Event.entry_id == Entry.id, current(Event), Event.event_date.is_not(None)]
+        if start:
+            recorded.append(Entry.recorded_at >= dt.datetime.combine(start, dt.time(), tz))
+            happened.append(Event.event_date >= start)
+        if end:
+            recorded.append(Entry.recorded_at < dt.datetime.combine(end + dt.timedelta(days=1), dt.time(), tz))
+            happened.append(Event.event_date <= end)
+        # In range if it was recorded then, or is about something that happened then.
+        in_range = select(Event.id).where(*happened).correlate(Entry).exists()
+        conditions.append(or_(and_(*recorded), in_range))
+    if person_id:
+        about = [
+            select(Mention.entry_id).where(
+                Mention.person_id == person_id, Mention.resolution.in_(("auto", "user_confirmed"))
+            ),
+            select(Event.entry_id).join(event_people).where(event_people.c.person_id == person_id, current(Event)),
+            select(Commitment.entry_id).where(Commitment.counterpart_person_id == person_id, current(Commitment)),
+            select(Wish.entry_id).where(Wish.person_id == person_id, current(Wish)),
+            select(ImportantDate.entry_id).where(ImportantDate.person_id == person_id, current(ImportantDate)),
+            select(Place.entry_id).where(Place.recommended_by_person_id == person_id, current(Place)),
+        ]
+        conditions.append(or_(*[Entry.id.in_(query) for query in about]))
+    return conditions
+
+
+def hybrid_search(
+    db: Session,
+    user_id: uuid.UUID,
+    query: str,
+    start: dt.date | None = None,
+    end: dt.date | None = None,
+    person_id: int | None = None,
+    limit: int = 8,
+) -> list[Entry]:
+    conditions = _filters(user_id, start, end, person_id)
     rankings: list[list[int]] = []
     try:
         vector = get_embedder().embed_query(query)
@@ -32,7 +74,7 @@ def hybrid_search(db: Session, user_id: uuid.UUID, query: str, limit: int = 8) -
             list(
                 db.scalars(
                     select(Entry.id)
-                    .where(Entry.user_id == user_id, Entry.embedding.is_not(None))
+                    .where(*conditions, Entry.embedding.is_not(None))
                     .order_by(Entry.embedding.cosine_distance(vector))
                     .limit(CANDIDATES)
                 )
@@ -48,7 +90,7 @@ def hybrid_search(db: Session, user_id: uuid.UUID, query: str, limit: int = 8) -
         list(
             db.scalars(
                 select(Entry.id)
-                .where(Entry.user_id == user_id, Entry.tsv.bool_op("@@")(tsquery))
+                .where(*conditions, Entry.tsv.bool_op("@@")(tsquery))
                 .order_by(func.ts_rank(Entry.tsv, tsquery).desc(), Entry.id)
                 .limit(CANDIDATES)
             )

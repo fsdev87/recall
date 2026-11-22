@@ -15,8 +15,8 @@ os.environ.update(
 
 import pytest
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import create_engine, event
-from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy import JSON, create_engine, event
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
@@ -24,11 +24,15 @@ from sqlalchemy.pool import StaticPool
 from app import models
 from app.config import get_settings
 from app.db import Base
+from app.services import identity
+
+# In-memory SQLite is enough for the SQL tools. Teach it the Postgres-only column types.
+models.UserAnchor.__table__.c.aliases.type = JSON()
 
 
-# In-memory SQLite is enough for the SQL tools. Teach it the two Postgres-only column types.
 @compiles(Vector, "sqlite")
 @compiles(TSVECTOR, "sqlite")
+@compiles(JSONB, "sqlite")
 def _as_text(element, compiler, **kw):
     return "TEXT"
 
@@ -57,11 +61,32 @@ def user_id():
 
 @pytest.fixture
 def make_entry(db, user_id):
-    def make(transcript: str, recorded: str = "2026-11-18T10:00:00") -> models.Entry:
-        when = dt.datetime.fromisoformat(recorded)
-        entry = models.Entry(user_id=user_id, transcript=transcript, recorded_at=when, status="pending")
+    def make(raw_text: str, recorded: str = "2026-11-18T10:00:00", status: str = "committed") -> models.Entry:
+        entry = models.Entry(
+            user_id=user_id,
+            kind="text",
+            raw_text=raw_text,
+            recorded_at=dt.datetime.fromisoformat(recorded),
+            status=status,
+        )
         db.add(entry)
         db.commit()
         return entry
+
+    return make
+
+
+@pytest.fixture
+def make_person(db, user_id):
+    def make(name: str, disambiguator=None, relation=None, source="extraction", notes=None) -> models.Person:
+        person = models.Person(
+            user_id=user_id, display_name=name, disambiguator=disambiguator, relation=relation, notes=notes
+        )
+        person.aliases.append(
+            models.PersonAlias(user_id=user_id, alias_normalised=identity.normalise_alias(name), source=source)
+        )
+        db.add(person)
+        db.commit()
+        return person
 
     return make
