@@ -6,7 +6,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Entry, Event, event_people
+from app.models import Entry, Event, Mention, event_people
 from app.services import dates
 from app.services.facts import current
 
@@ -36,3 +36,14 @@ def happened(
             continue
         found.append((event, day, estimated))
     return sorted(found, key=lambda row: (row[1] or dt.date.min, row[0].id), reverse=True)
+
+
+def mentions(db: Session, user_id: uuid.UUID, person_id: int) -> list[dict]:
+    """Where this person is named, newest first. The split screen picks from these."""
+    rows = db.execute(
+        select(Mention.id, Mention.entry_id, Mention.surface_text, Mention.source_span, Entry.recorded_at)
+        .join(Entry, Entry.id == Mention.entry_id)
+        .where(Mention.user_id == user_id, Mention.person_id == person_id)
+        .order_by(Entry.recorded_at.desc(), Mention.id.desc())
+    )
+    return [dict(row._mapping) for row in rows]

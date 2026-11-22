@@ -46,5 +46,5 @@ def configure() -> None:
         handler.setFormatter(RedactingFormatter(FORMAT))
         root.handlers[:] = [handler]
     root.setLevel(logging.INFO)
-    for noisy in ("httpx", "httpcore", "googleapiclient", "google_genai"):
+    for noisy in ("httpx", "httpx2", "httpcore", "googleapiclient", "google_genai"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

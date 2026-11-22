@@ -175,10 +175,10 @@ The LLM never computes dates. It passes the question's time phrase to `resolve_t
 - `GET /entries`, `GET /entries/{id}`, `PATCH /entries/{id} {raw_text}`, `DELETE /entries/{id}`
 - `GET /entries/{id}/review`, `POST /entries/{id}/commit {edits?, rejected?, mention_decisions?, keep?}`
 - `GET /entries/{id}/audio`, `GET /entries/{id}/image`
-- `GET /facts/{type}/{id}/history`, `PATCH /facts/{type}/{id}`
+- `GET /facts/{type}/{id}/history`, `PATCH /facts/{type}/{id} {changed fields}`
 - `POST /ask {text, mode?}`
 - `POST /corrections/{id}/apply`, `POST /corrections/{id}/dismiss`
-- `GET /people`, `GET /people/{id}`, `PATCH /people/{id}`, `POST /people/{id}/merge {other_id}`, `POST /people/{id}/split {mention_ids, display_name, disambiguator}`
+- `GET /people`, `GET /people/{id}` (includes `mentions`), `PATCH /people/{id} {display_name?, disambiguator?, relation?, notes?, add_aliases?}`, `POST /people/{id}/merge {other_id}`, `POST /people/{id}/split {mention_ids, display_name, disambiguator?}`
 - `GET /commitments?state=&direction=`, `POST /commitments/{id}/done`, `GET /dashboard`
 - `GET /conflicts?status=`, `POST /conflicts/{id}/resolve {resolution, edit?}`
 - `GET /suggestions?status=`, `POST /suggestions/{id}/approve`, `POST /suggestions/{id}/dismiss`
@@ -279,9 +279,9 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 
 ### API and build status
 
-- **D25 Built:** health, capture (voice, text), entries (list, get, edit, delete, review, commit, files), anchors, `/ask`, people (list, profile). Every other endpoint in §9 returns 501 with the planned phase.
+- **D25 Built:** every endpoint in §9 except `POST /entries/screenshot` (501 until P5).
 - **D26 File endpoints.** `GET /entries/{id}/audio` and `/image` were added to §9, because the review screen (§8) plays and shows the original.
-- **D27 Until the intent classifier exists (§6.7, P3),** `/ask` always returns `intent = question` and treats corrections as questions. It has no write tools.
+- **D27 Input box.** In `agent` mode an intent classifier runs first. The only thing `/ask` can write is a proposed correction. The baseline modes only answer questions.
 - **D28 Contracts.** Upload fields are `audio` and `image`. For endpoints returning 501, the types in `frontend/lib/api.ts` are the provisional contract.
 - **D29 Phases.** §12 gives no phase for anchors, inbox, export, delete-all or entry editing. The 501 messages put anchors in P2 (dates need them) and the others in P3.
 - **D30 Dependencies.** `rapidfuzz` is in the backend. `jiwer` and Tesseract arrive with the evaluation work (E1).
@@ -308,3 +308,12 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 - **D45 Setting an anchor** re-resolves facts still waiting for review. Confirmed facts only change through an edit.
 - **D46 Provider calls.** One retry policy (exponential backoff, honouring the server's delay, none for an exhausted daily quota). Logged latency is the successful attempt, without waiting. A disk cache exists for evaluation only.
 - **D47 Voice smoke test** uses offline TTS (`pyttsx3`, in `requirements-dev.txt`) and is never evaluation data.
+
+### Commitments, conflicts, corrections, calendar (P3)
+
+- **D48 Conflicts.** Two happened events each logged on their own day are two meetings, not a conflict. An open conflict follows a fact to its new version and closes when the values agree. Resolving with `edited` keeps the edited fact and retires the other.
+- **D49 Corrections.** The LLM chooses only among facts code offered. Code rejects values not in the message and a stated old value that does not match, and resolves a corrected weekday beside the old date. An important date uses the field `month_day` with `{month, day, year}`. Applying is idempotent and refuses a fact changed since the proposal.
+- **D50 Status updates at commit** are matched in code and only when one commitment is clearly meant. The source entry is kept in `audit_log`, for `completed_by_entry_id` and R9.
+- **D51 Suggestions.** A changed fact makes its suggestion stale and adds an `update`, which creates the event if none was written yet. The event id derives from the fact's first version, so a fact can only have one event. Identical suggestions from two entries are offered once. A fact that stops qualifying offers a delete, except an event that has happened.
+- **D52 Merge and split** repoint mentions and facts, then run conflict detection again.
+- **D53 Delete everything** keeps the user row, clears anchor dates, and leaves content-free delete suggestions for live calendar events.

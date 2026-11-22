@@ -2,6 +2,20 @@
 
 For whoever builds the frontend. Newest first. The exact types are always in `frontend/lib/api.ts`.
 
+## 22 Nov 2026: everything except screenshots works (P3)
+
+- Only `createScreenshotEntry` still returns 501.
+- `ask` now understands corrections and "I already sent them". With `answer_type: "correction_proposed"`,
+  show `answer` and call `applyCorrection` or `dismissCorrection` with `correction.id`. For a birthday,
+  `correction.field` is `month_day` and its values are `{month, day, year}`.
+- With `clarify`, send the whole message again with the name replaced, e.g. "Hamza (cousin)".
+  `options` can be empty when the question is which fact is meant.
+- `getPerson` has a new `mentions` list: use those ids for `splitPerson` (`disambiguator` is optional
+  unless the name is taken). `editPerson` accepts `add_aliases`.
+- `editFact` returns the new version with a new id. Editing an old id gives 409: reload.
+- A suggestion with action "update" may have no calendar event yet. Approving still works.
+- `approveSuggestion` is safe to call twice. 502 means Google failed and the user can retry.
+
 ## 22 Nov 2026: review and commit work (P2)
 
 **The review screen can be built now.** The flow is:
