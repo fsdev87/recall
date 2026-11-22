@@ -4,6 +4,8 @@ A personal memory assistant. Capture a moment by voice or text, review what Reca
 ask questions and get answers that cite your original entries.
 
 **[SPEC.md](SPEC.md) is the source of truth**, including its Decisions section.
+To understand the project start with [docs/UNDERSTAND.md](docs/UNDERSTAND.md), then
+[docs/CODE_TOUR.md](docs/CODE_TOUR.md). Where things stand: [STATUS.md](STATUS.md).
 
 ```
 voice / text / screenshot -> extraction (LLM proposes) -> code resolves dates and identities
@@ -37,8 +39,8 @@ Only confirmed facts are used for answers and profiles.
 |---|---|
 | `backend/` | FastAPI, SQLAlchemy, Alembic, tests |
 | `frontend/` | Next.js skeleton and a typed API client (`lib/api.ts`) |
-| `eval/` | dataset formats and runner skeleton |
-| `docs/` | project documents |
+| `eval/` | datasets, evaluation harness, results, slides |
+| `docs/` | the guide, the code tour, project documents |
 
 ## Configuration
 
@@ -152,13 +154,22 @@ cd backend && pytest
 
 Tests need no keys or database. They use in-memory SQLite and never read the credentials in `.env`.
 One of them fails if the routes drift from SPEC section 9, and another if anything other than the
-suggestions router imports the calendar.
+suggestions router imports the calendar. `scripts/verify_*.py` and `scripts/e2e_live.py` are the live checks.
+
+Evaluation, from the repo root (`pip install -r backend/requirements-dev.txt` first):
 
 ```bash
-python eval/scripts/run_eval.py all --validate
+python eval/scripts/run_eval.py all
+python eval/scripts/functional_pass_rate.py
+python eval/slides/make_slides.py
 ```
 
-The eval metrics are not implemented yet. See `eval/datasets/README.md` for the formats.
+- Results: [eval/results/results.md](eval/results/results.md) and `failures_<component>.csv`.
+- Datasets and what people must still verify: [eval/datasets/README.md](eval/datasets/README.md) and
+  [VERIFY.md](eval/datasets/VERIFY.md).
+- A full run needs about three days of free Gemini quota and resumes from its cache
+  ([BLOCKERS.md](BLOCKERS.md), B2).
+- After recording audio: `eval/scripts/run_after_recordings.sh` or `.ps1`.
 
 ## Entry status
 

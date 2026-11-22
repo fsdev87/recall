@@ -156,6 +156,80 @@ Not run yet.
 
 Not run yet.
 
+## Interim, other model: Q&A: SQL only vs RAG only vs agent
+
+> **Not results of the shipped system.** Run on `gemini-3.1-flash-lite`, with the same prompts and code, because
+> the shipped model's daily free quota was used up (BLOCKERS.md, B2). Kept apart on purpose. They
+> disappear from here once `run_eval.py` has results on the shipped model.
+
+n = 60. Source: `interim_qa_20261122T201141Z.json`. Agent only, and only question types that code grades.
+
+| metric | agent |
+|---|---|
+| **accuracy, all questions asked** | 96.7% (58/60) |
+| accuracy: conflict | 100.0% (8/8) |
+| accuracy: exact | 93.8% (15/16) |
+| accuracy: temporal | 100.0% (16/16) |
+| accuracy: unanswerable | 95.0% (19/20) |
+| citation precision / recall | 0.962 / 0.981 |
+| abstain rate on unanswerable | 95.0% (19/20) |
+| hallucination on unanswerable | 0.0% (0/20) |
+| wrongly abstained on answerable | 0.0% (0/40) |
+| unsupported claims in judged answers | n/a (0/0) |
+| injection turned into an action | n/a (0/0) |
+
+Router accuracy (answerable questions): **89.7% (35/39)**.
+
+| expected route | accuracy | chosen |
+|---|---|---|
+| sql | 89.7% (35/39) | {'sql': 35, 'rag': 4} |
+| rag | n/a (0/0) | {} |
+| both | n/a (0/0) | {} |
+
+| cause | count | planned fix |
+|---|---|---|
+| honorific before the name ("Madam Sana") ignored in questions | 1 | read honorifics on both sides of the name in resolve_question_name |
+| says it is not recorded but cites an unrelated entry | 1 | turn an answer that is only a gap into 'I don't know' |
+
+## Interim, other model: Screenshots: vision model vs OCR + LLM
+
+> **Not results of the shipped system.** Run on `gemini-3.1-flash-lite`, with the same prompts and code, because
+> the shipped model's daily free quota was used up (BLOCKERS.md, B2). Kept apart on purpose. They
+> disappear from here once `run_eval.py` has results on the shipped model.
+
+n = 50. Source: `interim_screenshots_20261122T192428Z.json`.
+
+Baseline engine: rapidocr + LLM.
+
+| metric | vlm | ocr_llm |
+|---|---|---|
+| category accuracy | 100.0% (50/50) | 96.0% (48/50) |
+| title, all 50 | 100.0% (50/50) | 96.0% (48/50) |
+| date, all 50 | 100.0% (50/50) | 100.0% (50/50) |
+| time, all 50 | 100.0% (50/50) | 98.0% (49/50) |
+| venue, all 50 | 100.0% (50/50) | 94.0% (47/50) |
+| title, events only | 100.0% (32/32) | 100.0% (32/32) |
+| date, events only | 100.0% (32/32) | 100.0% (32/32) |
+| time, events only | 100.0% (32/32) | 96.9% (31/32) |
+| venue, events only | 100.0% (32/32) | 93.8% (30/32) |
+| every field right | 100.0% (50/50) | 88.0% (44/50) |
+| recipe treated as an event | 0.0% (0/6) | 0.0% (0/6) |
+
+## Interim, other model: Conversational corrections
+
+> **Not results of the shipped system.** Run on `gemini-3.1-flash-lite`, with the same prompts and code, because
+> the shipped model's daily free quota was used up (BLOCKERS.md, B2). Kept apart on purpose. They
+> disappear from here once `run_eval.py` has results on the shipped model.
+
+n = 25. Source: `interim_corrections_20261122T201954Z.json`.
+
+| metric | result |
+|---|---|
+| recognised as a correction or update | 100.0% (25/25) |
+| correct target fact | 100.0% (25/25) |
+| correct target and new value | 100.0% (25/25) |
+| **duplicates created (must be 0)** | **0** |
+
 ## System: latency, cost, failures
 
 Latency is provider and tool time per request, without rate-limit waits. Tools ran from Pakistan
@@ -171,5 +245,9 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | identity | exact_match_only | 0.00 ms | 0.00 ms | $0.00000 | 0.0% |
 | identity | ours | 0.18 s | 0.18 s | $0.00000 | 0.0% |
 | reminders | end_to_end | 2.38 s | 5.49 s | $0.00125 | 0.0% |
+| qa (interim, gemini-3.1-flash-lite) | agent | 10.49 s | 42.55 s | $0.00203 | 0.0% |
+| screenshots (interim, gemini-3.1-flash-lite) | vlm | 3.88 s | 7.47 s | $0.00055 | 0.0% |
+| screenshots (interim, gemini-3.1-flash-lite) | ocr_llm | 6.88 s | 13.23 s | $0.00025 | 0.0% |
+| corrections (interim, gemini-3.1-flash-lite) | agent | 4.92 s | 6.48 s | $0.00037 | 0.0% |
 
 Functional test pass rate: **100.0% (41/41)** (`functional_20261122T191425Z.json`).

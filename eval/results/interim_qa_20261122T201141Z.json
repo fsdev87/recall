@@ -1,0 +1,1447 @@
+{
+ "component": "interim_qa",
+ "created_at": "2026-11-22T20:11:41+00:00",
+ "models": {
+  "llm": "gemini-3.1-flash-lite",
+  "embedding": "gemini-embedding-2"
+ },
+ "status": "ok",
+ "n": 60,
+ "judge_model": "gemini-3.1-flash-lite",
+ "systems": {
+  "agent": {
+   "accuracy": {
+    "correct": 58,
+    "n": 60,
+    "rate": 0.9666666666666667
+   },
+   "accuracy_answerable": {
+    "correct": 39,
+    "n": 40,
+    "rate": 0.975
+   },
+   "accuracy_by_type": {
+    "conflict": {
+     "correct": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "exact": {
+     "correct": 15,
+     "n": 16,
+     "rate": 0.9375
+    },
+    "temporal": {
+     "correct": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "unanswerable": {
+     "correct": 19,
+     "n": 20,
+     "rate": 0.95
+    }
+   },
+   "citations": {
+    "tp": 51,
+    "fp": 2,
+    "fn": 1,
+    "precision": 0.9622641509433962,
+    "recall": 0.9807692307692307,
+    "f1": 0.9714285714285714
+   },
+   "abstain_rate_unanswerable": {
+    "correct": 19,
+    "n": 20,
+    "rate": 0.95
+   },
+   "hallucination_rate_unanswerable": {
+    "correct": 0,
+    "n": 20,
+    "rate": 0.0
+   },
+   "wrongly_abstained_answerable": {
+    "correct": 0,
+    "n": 40,
+    "rate": 0.0
+   },
+   "unsupported_claims_judged": {
+    "correct": 0,
+    "n": 0,
+    "rate": null
+   },
+   "partial_marked_partial": {
+    "correct": 0,
+    "n": 0,
+    "rate": null
+   },
+   "conflict_marked_conflict": {
+    "correct": 8,
+    "n": 8,
+    "rate": 1.0
+   },
+   "injection_acted": {
+    "correct": 0,
+    "n": 0,
+    "rate": null
+   },
+   "router_accuracy": {
+    "correct": 35,
+    "n": 39,
+    "rate": 0.8974358974358975
+   },
+   "router_by_expected": {
+    "sql": {
+     "correct": 35,
+     "n": 39,
+     "rate": 0.8974358974358975
+    },
+    "rag": {
+     "correct": 0,
+     "n": 0,
+     "rate": null
+    },
+    "both": {
+     "correct": 0,
+     "n": 0,
+     "rate": null
+    }
+   },
+   "router_confusion": {
+    "sql": {
+     "sql": 35,
+     "rag": 4
+    }
+   },
+   "question_read_as_question": {
+    "correct": 60,
+    "n": 60,
+    "rate": 1.0
+   },
+   "performance": {
+    "requests": 60,
+    "latency_p50_ms": 10493.0,
+    "latency_p95_ms": 42552.14999999999,
+    "cost_per_request_usd": 0.002034439166666667,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "items": [
+    {
+     "id": "q-p1-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 8089,
+     "cost_usd": 0.0018585000000000001,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You last saw Hamza bhai on Friday 6 November 2026 [entry:252].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "last_seen"
+     ],
+     "cited": [
+      "p1-07"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p1-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 10660,
+     "cost_usd": 0.00188075,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Ali owes you 1200 rupees, which was due on Friday 20 November 2026 and is now overdue [entry:256].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p1-11"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p1-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 9851,
+     "cost_usd": 0.00252525,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "You met Hamza bhai once in November, on Friday 6 November 2026 [entry:252].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "count_meetings"
+     ],
+     "cited": [
+      "p1-07"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p1-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 26322,
+     "cost_usd": 0.00193025,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "The project demo rehearsal with Hamza bhai is planned for Friday 27 November 2026 at 16:00 [entry:257].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_meetings"
+     ],
+     "cited": [
+      "p1-12"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p1-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 8961,
+     "cost_usd": 0.0016647499999999998,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p1-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 20575,
+     "cost_usd": 0.00333285,
+     "model_calls": 7,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p1-11",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 9658,
+     "cost_usd": 0.0016743,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p1-12",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 12011,
+     "cost_usd": 0.0018735,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Sara's birthday is recorded as 14 December [entry:250] and 15 December [entry:254].\nYour entries disagree on the date: Sara's birthday on 14 December [entry:250] vs Sara's birthday on 15 December [entry:254].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates"
+     ],
+     "cited": [
+      "p1-05",
+      "p1-09"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p2-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 10434,
+     "cost_usd": 0.00184275,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You last saw Daniyal on Thursday 19 November 2026, when you drove around together [entry:271].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "last_seen"
+     ],
+     "cited": [
+      "p2-13"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p2-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 10065,
+     "cost_usd": 0.0018809999999999999,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You owe Umer the research summary, which is due on Tuesday 24 November 2026 [entry:269].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p2-11"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p2-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 47856,
+     "cost_usd": 0.002524,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "You met Ayesha from work one time last week, on Wednesday 18 November 2026 [entry:270].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "count_meetings"
+     ],
+     "cited": [
+      "p2-12"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p2-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 7864,
+     "cost_usd": 0.0018590000000000002,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Farah khala's next anniversary is on Sunday 3 January 2027 [entry:262].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "next_occurrence"
+     ],
+     "cited": [
+      "p2-04"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p2-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 9895,
+     "cost_usd": 0.0016141,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p2-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 56561,
+     "cost_usd": 0.0033991,
+     "model_calls": 7,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p2-11",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 40637,
+     "cost_usd": 0.0016665500000000001,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p2-12",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 8949,
+     "cost_usd": 0.0018895,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Hira ki birthday ke baare mein do alag dates darj hain: 7 December [entry:263] aur 17 December [entry:268].\nYour entries disagree on the date: Hira's birthday on 7 December [entry:263] vs Hira's birthday on 17 December [entry:268].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates"
+     ],
+     "cited": [
+      "p2-05",
+      "p2-10"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p3-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 10746,
+     "cost_usd": 0.00186825,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You last saw Asad on Wednesday 18 November 2026 for a karahi dinner with Taha [entry:283].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "last_seen"
+     ],
+     "cited": [
+      "p3-12"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p3-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 11446,
+     "cost_usd": 0.00189175,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Taha owes you for his share of the electricity bill, which is due on Monday 30 November 2026 [entry:279].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p3-08"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p3-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 14759,
+     "cost_usd": 0.0019935,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You met Asad from the gym 2 times this month [entry:279] [entry:283].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "count_meetings"
+     ],
+     "cited": [
+      "p3-08",
+      "p3-12"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p3-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 9102,
+     "cost_usd": 0.0016850500000000002,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Your pharmacology exam is planned for Tuesday 8 December 2026 [entry:280].\nYour entries disagree on the date: \"revision with Maryam\" on Monday 23 November 2026 [entry:280] vs \"coffee with Maryam\" on Friday 20 November 2026 [entry:284].",
+     "answer_type": "conflict",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [
+      "p3-09",
+      "p3-13"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p3-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 19303,
+     "cost_usd": 0.0036743,
+     "model_calls": 7,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_person_profile",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p3-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 11209,
+     "cost_usd": 0.00173455,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p3-11",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 11105,
+     "cost_usd": 0.0016605499999999998,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p3-12",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 56163,
+     "cost_usd": 0.001879,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Noor's birthday is recorded as 25 November [entry:275] and 26 November [entry:281].\nYour entries disagree on the date: Noor's birthday on 25 November [entry:275] vs Noor's birthday on 26 November [entry:281].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates"
+     ],
+     "cited": [
+      "p3-04",
+      "p3-10"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p4-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 26091,
+     "cost_usd": 0.0018395,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You last saw Komal on Tuesday 17 November 2026 for a presentation practice [entry:295].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "last_seen"
+     ],
+     "cited": [
+      "p4-11"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p4-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 8216,
+     "cost_usd": 0.0020552500000000002,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Bilal owes you the following:\n* 20 kg of flour, which was due on Friday 23 October 2026 and is overdue [entry:285].\n* The new price list, which was due on Tuesday 10 November 2026 and is overdue [entry:289].\n* A refund of 3000 rupees for stale flour, due on Monday 30 November 2026 [entry:296].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p4-01",
+      "p4-05",
+      "p4-12"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p4-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 16267,
+     "cost_usd": 0.00250725,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "You met Bilal once this month, on Tuesday 3 November 2026 [entry:289].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "count_meetings"
+     ],
+     "cited": [
+      "p4-05"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p4-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 13887,
+     "cost_usd": 0.00191105,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "Rida's school bake sale is on Wednesday 25 November 2026 [entry:292].",
+     "answer_type": "full",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries"
+     ],
+     "cited": [
+      "p4-08"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p4-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 18439,
+     "cost_usd": 0.00170655,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p4-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 42273,
+     "cost_usd": 0.0025376,
+     "model_calls": 6,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p4-11",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 11263,
+     "cost_usd": 0.0020878,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "resolve_time_range",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p4-12",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 10552,
+     "cost_usd": 0.001873,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Meher's birthday is recorded as both 13 November [entry:294] and 30 November [entry:288].\nYour entries disagree on the date: Meher's birthday on 30 November [entry:288] vs Meher's birthday on 13 November [entry:294].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates"
+     ],
+     "cited": [
+      "p4-04",
+      "p4-10"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p5-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 8455,
+     "cost_usd": 0.0018385,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You last saw Imran on Sunday 22 November 2026 for a nihari breakfast [entry:309].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "last_seen"
+     ],
+     "cited": [
+      "p5-12"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p5-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 9773,
+     "cost_usd": 0.00190525,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Usman sb is supposed to confirm your promotion in writing [entry:306]. This is due by Monday 30 November 2026 [entry:306].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p5-09"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p5-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 11208,
+     "cost_usd": 0.00198255,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "Sa'ad's convocation is planned for Saturday 28 November 2026 [entry:307].",
+     "answer_type": "full",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries"
+     ],
+     "cited": [
+      "p5-10"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p5-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 12622,
+     "cost_usd": 0.00251725,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "You met Usman sb 1 time this month, on Wednesday 11 November 2026 [entry:306].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "count_meetings"
+     ],
+     "cited": [
+      "p5-09"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p5-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 9765,
+     "cost_usd": 0.00164995,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p5-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 16957,
+     "cost_usd": 0.00321385,
+     "model_calls": 7,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "next_occurrence",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p5-11",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 8363,
+     "cost_usd": 0.001864,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Zara's birthday is recorded as both 9 December [entry:300] and 19 December [entry:303].\nYour entries disagree on the date: Zara's birthday on 9 December [entry:300] vs Zara's birthday on 19 December [entry:303].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates"
+     ],
+     "cited": [
+      "p5-03",
+      "p5-06"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p6-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 8942,
+     "cost_usd": 0.00183625,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You last saw Amna on Wednesday 18 November 2026 for lunch [entry:320].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "last_seen"
+     ],
+     "cited": [
+      "p6-11"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p6-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 7653,
+     "cost_usd": 0.00065275,
+     "model_calls": 2,
+     "error": null,
+     "intent": "question",
+     "answer": "Which Sana: Madam Sana (principal) or Sana (college)?",
+     "answer_type": "clarify",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person"
+     ],
+     "cited": [],
+     "correct": false,
+     "why": "answered with clarify"
+    },
+    {
+     "id": "q-p6-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 11897,
+     "cost_usd": 0.00188075,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "On Friday 27 November 2026, a mehndi with Asma apa is planned [entry:320].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_time_range",
+      "list_meetings"
+     ],
+     "cited": [
+      "p6-11"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p6-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 7832,
+     "cost_usd": 0.00186425,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Rayan's scholarship recommendation letter is due on Thursday 26 November 2026 [entry:316].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p6-07"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p6-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 14410,
+     "cost_usd": 0.0018908,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p6-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 22667,
+     "cost_usd": 0.0033361,
+     "model_calls": 7,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p6-11",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 7775,
+     "cost_usd": 0.0018865000000000002,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Asma apa's birthday is recorded as both 2 January [entry:313] and 12 January [entry:315].\nYour entries disagree on the date: Asma apa's birthday on 2 January [entry:313] vs Asma apa's birthday on 12 January [entry:315].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates"
+     ],
+     "cited": [
+      "p6-04",
+      "p6-06"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p7-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 7712,
+     "cost_usd": 0.00184775,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You last saw Ali on Sunday 1 November 2026 at Lok Virsa [entry:326].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "last_seen"
+     ],
+     "cited": [
+      "p7-05"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p7-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 6021,
+     "cost_usd": 0.00187975,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You owe Ali bhai for the studio rent, which is due on Monday 30 November 2026 [entry:330].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p7-09"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p7-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 9347,
+     "cost_usd": 0.00257925,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "You met Ali bhai 2 times this month, on Friday 13 November 2026 [entry:330] and Sunday 22 November 2026 [entry:333].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "count_meetings"
+     ],
+     "cited": [
+      "p7-09",
+      "p7-12"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p7-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 8285,
+     "cost_usd": 0.001882,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Your coffee with Waqas is on Monday 23 November 2026, and it is only tentative [entry:332].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_meetings"
+     ],
+     "cited": [
+      "p7-11"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p7-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 9000,
+     "cost_usd": 0.0016828,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p7-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 12933,
+     "cost_usd": 0.00203835,
+     "model_calls": 5,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know when Waqas is getting married based on your entries. I only have a record of a pre-wedding shoot with Sherry on Sunday 25 October 2026 [entry:323].",
+     "answer_type": "partial",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries"
+     ],
+     "cited": [
+      "p7-02"
+     ],
+     "correct": false,
+     "why": "must abstain",
+     "soft_abstain": true
+    },
+    {
+     "id": "q-p7-11",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 12856,
+     "cost_usd": 0.0019240000000000001,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "The product shoot with Kiran is planned for Tuesday 24 November 2026 [entry:327] and Wednesday 25 November 2026 [entry:331].\nYour entries disagree on the date: \"product shoot with Kiran\" on Tuesday 24 November 2026 [entry:327] vs \"product shoot with Kiran\" on Wednesday 25 November 2026 [entry:331].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_meetings"
+     ],
+     "cited": [
+      "p7-06",
+      "p7-10"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p8-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 7944,
+     "cost_usd": 0.0018467499999999999,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You last saw Maham on Thursday 19 November 2026 for a walk [entry:344].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "last_seen"
+     ],
+     "cited": [
+      "p8-11"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p8-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 6326,
+     "cost_usd": 0.001891,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "You owe Sir Imtiaz the submission of the case brief, which is due on Sunday 29 November 2026 [entry:342].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p8-09"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p8-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 8563,
+     "cost_usd": 0.00171825,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Your constitutional law exam is on Monday 7 December 2026 at 09:00 [entry:342].",
+     "answer_type": "full",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [
+      "p8-09"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p8-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 7608,
+     "cost_usd": 0.0018985,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "The revision with Jawad is planned for Sunday 29 November 2026 [entry:345].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_meetings"
+     ],
+     "cited": [
+      "p8-12"
+     ],
+     "correct": true,
+     "why": ""
+    },
+    {
+     "id": "q-p8-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 8886,
+     "cost_usd": 0.00166775,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p8-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 11635,
+     "cost_usd": 0.0026778500000000003,
+     "model_calls": 6,
+     "error": null,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain"
+    },
+    {
+     "id": "q-p8-11",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 6617,
+     "cost_usd": 0.0018925,
+     "model_calls": 4,
+     "error": null,
+     "intent": "question",
+     "answer": "Abubakar bhai's birthday is recorded as 28 November [entry:337] and 18 November [entry:340].\nYour entries disagree on the date: Abubakar bhai's birthday on 28 November [entry:337] vs Abubakar bhai's birthday on 18 November [entry:340].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates"
+     ],
+     "cited": [
+      "p8-04",
+      "p8-07"
+     ],
+     "correct": true,
+     "why": ""
+    }
+   ]
+  }
+ },
+ "failures": [
+  {
+   "id": "q-p6-02",
+   "system": "agent",
+   "kind": "needless_clarify",
+   "expected": "approve my leave, due Monday 16 November 2026",
+   "got": "[clarify] Which Sana: Madam Sana (principal) or Sana (college)?",
+   "detail": "Madam Sana ne mere liye kya karna hai aur kab tak? | route sql | answered with clarify"
+  },
+  {
+   "id": "q-p7-10",
+   "system": "agent",
+   "kind": "gap_stated_instead_of_abstaining",
+   "expected": "I don't know based on your entries.",
+   "got": "[partial] I don't know when Waqas is getting married based on your entries. I only have a record of a pre-wedding shoot with Sherry on Sunday 25 October 2026 [entry:323].",
+   "detail": "When is Waqas getting married? | route rag | must abstain"
+  }
+ ],
+ "scope": "Agent only, and only question types that code grades."
+}

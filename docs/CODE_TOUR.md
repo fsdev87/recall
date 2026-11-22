@@ -206,6 +206,10 @@ locks the row, so a double click makes one event.
 | `Dockerfile` | Python 3.11, runs as uid 1000 so Render's secret file is readable |
 | `scripts/seed.py` | 12 demo entries through the API, with checks |
 | `scripts/verify_p3.py`, `verify_p4.py`, `verify_p5.py` | live checks on throwaway personas |
+| `scripts/verify_postgres.py` | the remaining endpoints on real Postgres |
+| `scripts/smoke_voice.py` | a synthetic voice note through `/entries/voice` |
+| `scripts/e2e_live.py` | the whole flow on the deployed URLs |
+| `app/routers/stub.py` | a leftover of the scaffold's 501 stubs. Nothing uses it |
 | `scripts/personas.py` | creates and deletes only test users it made itself |
 | `scripts/deploy_render.py`, `deploy_vercel.py` | repeatable deploys (see `DEPLOYMENT.md`) |
 
