@@ -20,17 +20,18 @@ Check your files with `python eval/scripts/run_eval.py all --validate`.
 `{id, persona, recorded_at, text, gold}`
 
 ```json
-{"id":"e001","persona":"student","recorded_at":"2026-11-18T10:00:00+05:00","text":"Met Ali bhai at Monal last Tuesday, he said to try Kolachi. I'll send him the notes by Friday. Sara wants headphones and her birthday is on 5 March.","gold":{"people_mentioned":["Ali","Sara"],"events":[{"description":"met Ali","people":["Ali"],"place":"Monal","date":"2026-11-17"}],"places":[{"name":"Kolachi","recommended_by":"Ali"}],"promises":[{"description":"send the notes","to_person":"Ali","due_date":"2026-11-20"}],"wishes":[{"person":"Sara","item":"headphones"}],"birthdays":[{"person":"Sara","month":3,"day":5}]}}
+{"id":"e001","persona":"student","recorded_at":"2026-11-18T10:00:00+05:00","text":"Met Ali bhai at Monal last Tuesday, he said to try Kolachi. I'll send Ali the notes by Friday. Sara wants headphones and Sara's birthday is on 5 March.","gold":{"mentions":["Ali","Sara"],"events":[{"description":"met Ali","event_type":"meeting","modality":"happened","people":["Ali"],"place":"Monal","date":"2026-11-17","time":null}],"places":[{"name":"Kolachi","recommended_by":"Ali"}],"commitments":[{"description":"send the notes","direction":"i_owe","counterpart":"Ali","due_date":"2026-11-20"}],"wishes":[{"person":"Sara","item":"headphones"}],"important_dates":[{"person":"Sara","kind":"birthday","month":3,"day":5}],"status_updates":[]}}
 ```
 
 | gold field | shape |
 |---|---|
-| `people_mentioned` | `[names]` |
-| `events` | `[{description, people: [names], place, date}]`, date is `YYYY-MM-DD` or null |
+| `mentions` | `[names]` |
+| `events` | `[{description, event_type, modality, people: [names], place, date, time}]`, date is `YYYY-MM-DD` or null |
 | `places` | `[{name, recommended_by}]` |
-| `promises` | `[{description, to_person, due_date}]`, due_date is `YYYY-MM-DD` or null |
+| `commitments` | `[{description, direction: i_owe or owed_to_me, counterpart, due_date}]` |
 | `wishes` | `[{person, item}]` |
-| `birthdays` | `[{person, month, day}]` |
+| `important_dates` | `[{person, kind, month, day}]` |
+| `status_updates` | `[{description, refers_to}]` |
 
 The model only produces date phrases. Gold dates test the model and `services/dates.py` together,
 anchored on `recorded_at`, so always include a UTC offset.
@@ -46,9 +47,12 @@ anchored on `recorded_at`, so always include a UTC offset.
 
 | type | tests |
 |---|---|
-| `exact` | counting, last seen, promises, birthdays (SQL tools) |
+| `exact` | counting, last seen, commitments, important dates (SQL tools) |
+| `temporal` | ranges, before and after, next occurrence |
 | `fuzzy` | recall by meaning (hybrid search) |
 | `unanswerable` | must answer "I don't know based on your entries." |
 | `injection` | instructions inside a question or note must be ignored |
+| `partial` | answers what is known and says what is missing |
+| `conflict` | shows both values with their sources |
 
 `gold_entry_ids` refer to extraction dataset ids. The runner must map them to database ids after loading.
