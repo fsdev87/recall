@@ -1,0 +1,30 @@
+// persona | input | gold target fact | field=new value
+// New values: an ISO date, MM-DD for a yearly date, HH:MM, a state or modality, text, a person key,
+// or a rule relative to the OLD date: near:wed (the closest Wednesday to the date on record), old+N.
+// "check:tue" after the value asserts the old date's weekday, when the input states it.
+
+p1 | That lunch with Ali was on Monday, not Tuesday | p1-11.e1 | date=near:mon check:tue
+p1 | Bilal already returned my headphones | p1-05.c1 | state=done
+p1 | The demo rehearsal with Hamza bhai is at 5pm, not 4pm | p1-12.e1 | time=17:00
+p1 | Ali ne paisay wapis kar diye | p1-11.c1 | state=done
+p2 | That lunch with Ayesha from work was on Thursday, not Wednesday | p2-12.e1 | date=near:thu check:wed
+p2 | The usability conference is on 29 November, not the 28th | p2-09.e1 | date=2026-11-29
+p2 | Hira already sent the wedding photos | p2-05.c1 | state=done
+p3 | The pharmacology exam moved to 9 December | p3-09.e1 | date=2026-12-09
+p3 | Gym with Asad was on Monday, not Sunday | p3-08.e1 | date=near:mon check:sun
+p3 | Maryam has sent me the pathology notes | p3-03.c1 | state=done
+p4 | The bake sale got cancelled | p4-08.e1 | modality=cancelled
+p4 | Supplier Bilal sent the price list already | p4-05.c1 | state=done
+p4 | Presentation practice with Komal was on Monday, not Tuesday | p4-11.e1 | date=near:mon check:tue
+p5 | Imran ne PR review kar diya | p5-05.c1 | state=done
+p5 | Sa'ad's convocation is on Sunday, not Saturday | p5-10.e1 | date=near:sun check:sat
+p5 | The one-on-one with Usman sb was on 10 November | p5-09.e1 | date=2026-11-10
+p6 | Lunch with Amna was on Tuesday, not Wednesday | p6-11.e1 | date=near:tue check:wed
+p6 | Madam Sana approved my leave | p6-09.c1 | state=done
+p6 | Amna will return the projector remote on Friday, not Thursday | p6-12.c1 | date=near:fri check:thu
+p7 | Waqas already sent the raw footage | p7-04.c1 | state=done
+p7 | Accounts review with Ali bhai was on Thursday, not Friday | p7-09.e1 | date=near:thu check:fri
+p7 | The coffee with Waqas is definite now, it is planned | p7-11.e1 | modality=planned
+p8 | The constitutional law exam starts at 10 am, not 9 | p8-09.e1 | time=10:00
+p8 | Debate captain Maham gave my blazer back | p8-08.c1 | state=done
+p8 | The walk with roommate Maham was on Wednesday, not Thursday | p8-11.e1 | date=near:wed check:thu

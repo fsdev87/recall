@@ -1,0 +1,390 @@
+{
+  "note": "Invented people. The dev persona is for prompt work and is never scored.",
+  "now": "2026-11-23T12:00:00+05:00",
+  "personas": [
+    {
+      "split": "test",
+      "key": "p1",
+      "name": "Zain Abbasi",
+      "description": "final-year CS student in Islamabad",
+      "people": [
+        {
+          "key": "hb",
+          "display_name": "Hamza bhai",
+          "relation": "uni senior",
+          "disambiguator": "uni"
+        },
+        {
+          "key": "hc",
+          "display_name": "Hamza",
+          "relation": "cousin",
+          "disambiguator": "cousin"
+        },
+        {
+          "key": "ali",
+          "display_name": "Ali",
+          "relation": "classmate",
+          "disambiguator": null
+        },
+        {
+          "key": "sara",
+          "display_name": "Sara",
+          "relation": "classmate",
+          "disambiguator": null
+        },
+        {
+          "key": "rk",
+          "display_name": "Rubina khala",
+          "relation": "aunt",
+          "disambiguator": null
+        },
+        {
+          "key": "bil",
+          "display_name": "Bilal",
+          "relation": "roommate",
+          "disambiguator": null
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "key": "p2",
+      "name": "Mahnoor Siddiqui",
+      "description": "junior product designer in Islamabad",
+      "people": [
+        {
+          "key": "aw",
+          "display_name": "Ayesha",
+          "relation": "work colleague",
+          "disambiguator": "work"
+        },
+        {
+          "key": "as",
+          "display_name": "Ayesha baji",
+          "relation": "sister",
+          "disambiguator": "sister"
+        },
+        {
+          "key": "umr",
+          "display_name": "Umer",
+          "relation": "manager",
+          "disambiguator": null
+        },
+        {
+          "key": "hira",
+          "display_name": "Hira",
+          "relation": "school friend",
+          "disambiguator": null
+        },
+        {
+          "key": "fk",
+          "display_name": "Farah khala",
+          "relation": "aunt",
+          "disambiguator": null
+        },
+        {
+          "key": "dan",
+          "display_name": "Daniyal",
+          "relation": "brother",
+          "disambiguator": null
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "key": "p3",
+      "name": "Omar Farooq",
+      "description": "medical student in Rawalpindi",
+      "people": [
+        {
+          "key": "as1",
+          "display_name": "Dr. Asad",
+          "relation": "supervisor",
+          "disambiguator": "supervisor"
+        },
+        {
+          "key": "as2",
+          "display_name": "Asad",
+          "relation": "gym buddy",
+          "disambiguator": "gym"
+        },
+        {
+          "key": "maryam",
+          "display_name": "Maryam",
+          "relation": "batchmate",
+          "disambiguator": null
+        },
+        {
+          "key": "taha",
+          "display_name": "Taha",
+          "relation": "hostel roommate",
+          "disambiguator": null
+        },
+        {
+          "key": "tc",
+          "display_name": "Tariq chacha",
+          "relation": "uncle",
+          "disambiguator": null
+        },
+        {
+          "key": "noor",
+          "display_name": "Noor",
+          "relation": "sister",
+          "disambiguator": null
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "key": "p4",
+      "name": "Fatima Zahra",
+      "description": "home baker and part-time MBA student",
+      "people": [
+        {
+          "key": "bh",
+          "display_name": "Bilal bhai",
+          "relation": "brother",
+          "disambiguator": "brother"
+        },
+        {
+          "key": "bs",
+          "display_name": "Bilal",
+          "relation": "flour supplier",
+          "disambiguator": "supplier"
+        },
+        {
+          "key": "komal",
+          "display_name": "Komal",
+          "relation": "MBA groupmate",
+          "disambiguator": null
+        },
+        {
+          "key": "saniaa",
+          "display_name": "Sania api",
+          "relation": "neighbour",
+          "disambiguator": null
+        },
+        {
+          "key": "meher",
+          "display_name": "Meher",
+          "relation": "regular customer",
+          "disambiguator": null
+        },
+        {
+          "key": "rida",
+          "display_name": "Rida",
+          "relation": "daughter of neighbour",
+          "disambiguator": null
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "key": "p5",
+      "name": "Haris Mehmood",
+      "description": "software engineer at a startup",
+      "people": [
+        {
+          "key": "us1",
+          "display_name": "Usman sb",
+          "relation": "CTO",
+          "disambiguator": "CTO"
+        },
+        {
+          "key": "us2",
+          "display_name": "Usman",
+          "relation": "school friend",
+          "disambiguator": "school"
+        },
+        {
+          "key": "zara",
+          "display_name": "Zara",
+          "relation": "fiancée",
+          "disambiguator": null
+        },
+        {
+          "key": "imran",
+          "display_name": "Imran",
+          "relation": "teammate",
+          "disambiguator": null
+        },
+        {
+          "key": "na",
+          "display_name": "Nasreen aunty",
+          "relation": "Zara's mother",
+          "disambiguator": null
+        },
+        {
+          "key": "saad",
+          "display_name": "Sa'ad",
+          "relation": "younger brother",
+          "disambiguator": null
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "key": "p6",
+      "name": "Laiba Nadeem",
+      "description": "school teacher in F-10",
+      "people": [
+        {
+          "key": "sn1",
+          "display_name": "Madam Sana",
+          "relation": "principal",
+          "disambiguator": "principal"
+        },
+        {
+          "key": "sn2",
+          "display_name": "Sana",
+          "relation": "college friend",
+          "disambiguator": "college"
+        },
+        {
+          "key": "rayan",
+          "display_name": "Rayan",
+          "relation": "student",
+          "disambiguator": null
+        },
+        {
+          "key": "hj",
+          "display_name": "Haji sb",
+          "relation": "school driver",
+          "disambiguator": null
+        },
+        {
+          "key": "amna",
+          "display_name": "Amna",
+          "relation": "fellow teacher",
+          "disambiguator": null
+        },
+        {
+          "key": "aa",
+          "display_name": "Asma apa",
+          "relation": "elder sister",
+          "disambiguator": null
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "key": "p7",
+      "name": "Ahmed Raza",
+      "description": "freelance photographer",
+      "people": [
+        {
+          "key": "al1",
+          "display_name": "Ali bhai",
+          "relation": "studio partner",
+          "disambiguator": "studio"
+        },
+        {
+          "key": "al2",
+          "display_name": "Ali",
+          "relation": "nephew",
+          "disambiguator": "nephew"
+        },
+        {
+          "key": "kiran",
+          "display_name": "Kiran",
+          "relation": "client",
+          "disambiguator": null
+        },
+        {
+          "key": "waqas",
+          "display_name": "Waqas",
+          "relation": "videographer",
+          "disambiguator": null
+        },
+        {
+          "key": "am",
+          "display_name": "Asif mamu",
+          "relation": "uncle",
+          "disambiguator": null
+        },
+        {
+          "key": "sherry",
+          "display_name": "Sheheryar",
+          "relation": "assistant",
+          "disambiguator": null
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "key": "p8",
+      "name": "Sidra Iqbal",
+      "description": "first-year law student living in a hostel",
+      "people": [
+        {
+          "key": "mh1",
+          "display_name": "Maham",
+          "relation": "hostel roommate",
+          "disambiguator": "roommate"
+        },
+        {
+          "key": "mh2",
+          "display_name": "Maham",
+          "relation": "debate captain",
+          "disambiguator": "debate"
+        },
+        {
+          "key": "si",
+          "display_name": "Sir Imtiaz",
+          "relation": "law professor",
+          "disambiguator": null
+        },
+        {
+          "key": "jaw",
+          "display_name": "Jawad",
+          "relation": "study partner",
+          "disambiguator": null
+        },
+        {
+          "key": "abu",
+          "display_name": "Abubakar bhai",
+          "relation": "brother",
+          "disambiguator": null
+        },
+        {
+          "key": "pal",
+          "display_name": "Palwasha",
+          "relation": "hostel neighbour",
+          "disambiguator": null
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "key": "dev",
+      "name": "Kashif Anwar",
+      "description": "accountant (dev persona)",
+      "people": [
+        {
+          "key": "om1",
+          "display_name": "Omer",
+          "relation": "office mate",
+          "disambiguator": "office"
+        },
+        {
+          "key": "om2",
+          "display_name": "Omer",
+          "relation": "brother-in-law",
+          "disambiguator": "family"
+        },
+        {
+          "key": "sadia",
+          "display_name": "Sadia",
+          "relation": "wife",
+          "disambiguator": null
+        },
+        {
+          "key": "rafiq",
+          "display_name": "Rafiq chacha",
+          "relation": "uncle",
+          "disambiguator": null
+        }
+      ]
+    }
+  ]
+}

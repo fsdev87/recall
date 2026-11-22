@@ -1,0 +1,101 @@
+// Dev set: prompt work only, never scored. A separate persona, so it cannot leak into the test personas.
+
+@ dev | Kashif Anwar | accountant (dev persona) | Eid=2027-03-10, exams end=null, mids=2026-12-03, semester start=2027-01-20
++ om1 | Omer | office mate | office
++ om2 | Omer | brother-in-law | family
++ sadia | Sadia | wife |
++ rafiq | Rafiq chacha | uncle |
+
+## 10-20 09:00 en rushed
+M om1=Omer:office mate
+E m p om1 | audit meeting with Omer | tomorrow~+1 | t=10am~10:00
+> audit meeting with my office mate Omer tomorrow 10am.
+
+## 10-22 19:00 mixed storytelling
+M om2=Omer:brother-in-law, sadia=Sadia
+E m h om2,sadia | dinner with Omer and Sadia | aaj~+0
+> Aaj mera brother-in-law Omer aaya, Sadia aur us ke saath dinner kiya aur raat gaye tak ludo khela.
+
+## 10-24 10:00 en list
+M sadia=Sadia
+B sadia a | 16 December~12-16
+W sadia | a trip to Skardu
+> Remember: anniversary with Sadia is 16 December. Sadia wants a trip to Skardu.
+
+## 10-26 21:00 en rambling
+> Tax season is coming and I can feel it in my neck. That's all, that's the note.
+
+## 10-28 12:00 mixed rushed
+M om1=Omer:office
+C >om1 | send the ledger | Jumay tak~nx:fri
+> Office wale Omer ko ledger bhejna hai Jumay tak.
+
+## 10-30 18:30 en self_correcting
+M rafiq=Rafiq chacha
+E m p rafiq | visit Rafiq chacha | Sunday~f:sun
+> Visiting Rafiq chacha Saturday, sorry, Sunday.
+
+## 11-01 20:00 en storytelling
+M rafiq=Rafiq chacha
+P Monal < rafiq
+> Rafiq chacha told his long story about the old days in Pindi and ended by saying we must try Monal for the view.
+
+## 11-02 08:45 mixed list
+M om2=Omer:brother-in-law
+C <om2 | return the drill machine | agle hafte~nw
+> Omer (brother-in-law) drill machine agle hafte wapis karega.
+
+## 11-04 22:00 en rambling
+M sadia=Sadia
+E x t - | morning run | Saturday~f:sat
+> I keep saying I'll get fit, Sadia laughs, maybe a morning run Saturday, maybe not.
+
+## 11-06 13:00 en rushed
+S c=dev-05.c1 done | sent the ledger
+> ledger sent.
+
+## 11-07 17:00 mixed self_correcting
+M sadia=Sadia
+B sadia a | 15 December~12-15
+> Sadia keh rahi hai anniversary 16 nahi 15 December hai.
+
+## 11-09 09:30 en list
+E o p - | budget presentation | the 25th~dom:25
+> This month: budget presentation on the 25th.
+
+## 11-10 20:15 mixed storytelling
+M om1=Omer:office
+E m h om1 | chai with Omer | kal~-1
+> Kal office wale Omer ke saath chai pe do ghante Excel ki buraiyan ki.
+
+## 11-12 14:00 en self_correcting
+C >- | renew the car registration | by the end of the month~eom
+> I have to renew the car registration by mid month, I mean by the end of the month.
+
+## 11-13 18:00 en rushed
+M rafiq=Rafiq chacha
+C <rafiq | send the property papers | after Eid~a+:Eid
+> Rafiq chacha will send property papers after Eid.
+
+## 11-15 11:00 mixed rambling
+> Itwaar ka din aur kuch karne ka dil nahi. Bas.
+
+## 11-16 19:30 en storytelling
+M om2=Omer:brother-in-law
+E o c om2 | fishing trip with Omer | this weekend~wknd
+> The fishing trip with brother-in-law Omer this weekend is cancelled, the car gave up before we did.
+
+## 11-18 08:20 mixed rushed
+E o p - | dentist appointment | parson~+2 | t=3pm~15:00
+> Parson 3pm dentist appointment.
+
+## 11-20 21:00 en list
+M om1=Omer:office
+W om1 | a standing desk
+C <om1 | share the Q3 report | in 4 days~+4
+> Omer from office: wants a standing desk, will share the Q3 report in 4 days.
+
+## 11-22 10:00 mixed self_correcting
+M sadia=Sadia
+E m h sadia | breakfast with Sadia | aaj~+0
+> Aaj Sadia ke saath halwa puri, nahi channay puri ka nashta kiya.

@@ -1,0 +1,60 @@
+// 50 invented screenshots. Organisers, shows, operators and people are fictional.
+// category persona | layout | effect | uploaded | title | date as printed = gold | time as printed = gold | venue | other printed lines (";" separated)
+// "-" = not on the image. A gold of "-" means null (no event date, or unclear).
+// Layouts are in render_screenshots.py. Effects: clean, rot, blur, noise, photo (all three plus lighting), small.
+
+event_poster p1 | bold | clean | 11-10 | Margalla Indie Music Night | Saturday, 28 November 2026 = 2026-11-28 | 7:30 PM = 19:30 | Rock Amphitheatre, F-9 Park | Northside Collective presents; Tickets Rs. 1,200
+event_poster p1 | split | rot | 11-11 | Intro to Machine Learning Workshop | 02.12.2026 = 2026-12-02 | 10:00 AM - 1:00 PM = 10:00 | Innovation Hall, H-12 | Byte Circle student society; Registration closes 30.11.2026
+event_poster p2 | serif | photo | 11-12 | Evening of Ghazals | FRI 4 DEC = 2026-12-04 | 8 PM onwards = 20:00 | Hillview Arts Centre, F-5 | Saaz Foundation; Entry by pass only
+event_poster p2 | grid | noise | 11-13 | Islamabad Street Food Festival | 27-29 November 2026 = 2026-11-27 | 4 - 11 PM = 16:00 | Jinnah Stadium grounds | 60 stalls; Family entry free
+event_poster p3 | bold | blur | 11-14 | Winter Blood Drive | Dec 9, 2026 = 2026-12-09 | 9 am to 3 pm = 09:00 | Main Lobby, City Teaching Hospital | Bring your CNIC; Organised by Red Ribbon Students
+event_poster p3 | mono | clean | 11-15 | Hackspace Open Day | 13/12/2026 = 2026-12-13 | 14:00 = 14:00 | Hackspace, I-9/3 | Free entry; Bring a laptop
+event_poster p4 | serif | rot | 11-15 | Home Bakers Market | Sunday 6th December = 2026-12-06 | 11 - 5 pm = 11:00 | Kohsar Courtyard, F-6/3 | Stall booking closes 28 November; 40 bakers
+event_poster p4 | split | clean | 11-16 | Pottery for Beginners | Tuesday, December 1 = 2026-12-01 | 5:30 p.m. = 17:30 | Clay House Studio, G-6 | All materials included; Rs. 3,500
+event_poster p5 | grid | photo | 11-16 | Margalla Trail Run 10K | 20 DEC 2026 = 2026-12-20 | 6:45 AM = 06:45 | Trail 5 parking | Bib collection on 18 DEC; Finisher medal
+event_poster p5 | bold | small | 11-17 | Startup Founders Meetup | Thursday 26 November = 2026-11-26 | 6:30 PM = 18:30 | Coworking Loft, Blue Area | Pitch slots are full; Snacks served
+event_poster p6 | serif | noise | 11-18 | Children's Book Fair | 5th to 7th December 2026 = 2026-12-05 | 10 AM = 10:00 | National Library lawn | Storytelling every hour; Free entry
+event_poster p7 | mono | blur | 11-18 | Photo Walk: Old Saidpur | Sat, Nov 28 = 2026-11-28 | 07:00 = 07:00 | Saidpur Village gate | All cameras welcome; Organised by Frame Club
+event_poster p7 | split | rot | 11-19 | Truck Art Exhibition | Coming this winter = - | - = - | Heritage Gallery, E-11 | Dates to be announced; Curated by Rang Collective
+event_poster p8 | bold | clean | 11-20 | All-Pakistan Law Moot 2027 | 16 January 2027 = 2027-01-16 | 8:30 AM = 08:30 | Moot Court Room, Law Block | Registration deadline 31 December 2026; Team of three
+
+invitation p1 | card | clean | 11-10 | Wedding of Hina and Saqib | Friday, 18th December 2026 = 2026-12-18 | 7:00 PM = 19:00 | Pearl Marquee, Lehtrar Road | Together with their families; RSVP by 10 December
+invitation p2 | card | rot | 11-12 | Mehreen's Mehndi | 11 December 2026 = 2026-12-11 | 8:00 pm = 20:00 | House 14, Street 22, F-8/2 | Dress code: yellow; With love from the family
+invitation p2 | chat | clean | 11-13 | Dinner at our place | Saturday 21 November = 2026-11-21 | 8:30 pm = 20:30 | our place in G-13 | Assalam o alaikum!; You must come; Bring nothing
+invitation p3 | card | photo | 11-14 | Aqeeqah of Baby Musa | Sunday, 29 November = 2026-11-29 | 1:30 PM = 13:30 | Community Hall, Bahria Phase 4 | Lunch will be served; Regards, Tariq family
+invitation p4 | card | noise | 11-15 | Rida turns Eight | Dec 3, 2026 = 2026-12-03 | 4 - 7 PM = 16:00 | Fun Planet, F-10 Markaz | Birthday party; RSVP to Sania
+invitation p5 | email | clean | 11-16 | Engineering Team Annual Dinner | Thursday, 17 December 2026 = 2026-12-17 | 19:30 = 19:30 | Skyline Rooftop, F-7 | You are invited; Reply by 12 December
+invitation p6 | card | blur | 11-17 | Walima of Amber and Junaid | 26.12.2026 = 2026-12-26 | 1 pm = 13:00 | Lotus Banquet, I-8 | Request the pleasure of your company; Dinner not served, lunch only
+invitation p7 | chat | small | 11-19 | Studio launch | kal nahi, 5 December ko = 2026-12-05 | shaam 6 baje = 18:00 | naya studio, G-9 | Bhai zaroor aana; Family bhi lana
+invitation p8 | email | rot | 11-20 | Alumni Debate Reception | Monday, November 30 = 2026-11-30 | 5:00 PM = 17:00 | Senate Hall | Dear member, you are invited; Formal dress
+
+ticket p1 | boarding | clean | 11-10 | Islamabad to Lahore | 05 DEC 2026 = 2026-12-05 | 08:00 = 08:00 | Faizabad Terminal | Indus Coaches e-ticket; Booked on 09 NOV 2026; Seat 12B
+ticket p2 | stub | rot | 11-11 | Comedy Night Live | 27/11/2026 = 2026-11-27 | 9:00 PM = 21:00 | Laugh Cellar, F-7 | Admit one; Row C Seat 9; Doors open 8:15 PM
+ticket p3 | boarding | photo | 11-12 | Islamabad to Karachi | 24 DEC 2026 = 2026-12-24 | 14:35 = 14:35 | Islamabad International Airport | SkyFalcon Air; Boarding 13:55; Gate A4
+ticket p4 | stub | clean | 11-13 | Baking Expo Pass | 12 December 2026 = 2026-12-12 | 10:00 AM = 10:00 | Expo Hall 2, Pak-China Centre | Visitor pass; Issued 13 November 2026
+ticket p5 | stub | noise | 11-14 | Space Saga IV | Sat 28 Nov = 2026-11-28 | 10:15 PM = 22:15 | Galaxy Cinema, Screen 3 | Booking ref GX55120; Seats H7 H8
+ticket p6 | email | clean | 11-15 | Teachers Training Seminar | Wednesday 25 November 2026 = 2026-11-25 | 9:30 AM = 09:30 | Education Complex, G-8/1 | Registration confirmed; Confirmation 4471
+ticket p7 | boarding | blur | 11-16 | Rawalpindi to Peshawar | 01.12.2026 = 2026-12-01 | 16:30 = 16:30 | Rawalpindi Railway Station | Khyber Express coach; Issued 15.11.2026; Berth 21
+ticket p8 | stub | small | 11-18 | Constitutional Law Symposium | December 10, 2026 = 2026-12-10 | 2 to 5 pm = 14:00 | Auditorium B | Student pass; Non-transferable
+ticket p8 | boarding | rot | 11-19 | Islamabad to Multan | 30-12-2026 = 2026-12-30 | 11:45 pm = 23:45 | Karachi Company Terminal | Saffar Bus Lines; Booked 19-11-2026; Seat 3A
+
+recipe p1 | recipe | clean | 11-10 | Easy Dhaba Daal | - = - | - = - | - | 1 cup masoor daal; 2 onions; green chillies; Boil for 25 minutes, then add tarka
+recipe p2 | recipe | photo | 11-12 | Chicken Biryani | - = - | - = - | - | 1 kg chicken; 4 cups rice; biryani masala; Dum for 20 minutes
+recipe p4 | recipe | rot | 11-14 | Chocolate Fudge Brownies | - = - | - = - | - | 200 g dark chocolate; 3 eggs; 90 g flour; Bake at 180C for 22 minutes; Posted 2 November 2026
+recipe p5 | chat | clean | 11-15 | Karak Chai | - = - | - = - | - | 2 cups water; 2 elaichi; doodh aur cheeni; 7 minute pakayein
+recipe p6 | recipe | noise | 11-17 | Eid Sheer Khurma | - = - | - = - | - | 1 litre milk; vermicelli; dates and pistachio; Serves 8 on Eid morning
+recipe p7 | recipe | small | 11-19 | Studio Cold Coffee | - = - | - = - | - | 2 spoons coffee; ice; milk; Blend for 1 minute
+
+note p1 | notes | clean | 11-10 | FYP to-do | - = - | - = - | - | finish literature review; fix figure 3; ask about GPU access
+note p3 | notes | rot | 11-12 | Cardiology revision | - = - | - = - | - | murmurs grading 1-6; S3 vs S4; review ECG leads by 20 Nov
+note p4 | notes | photo | 11-13 | Shopping list | - = - | - = - | - | butter 2 kg; cocoa; piping bags; eggs x 30
+note p5 | chat | clean | 11-15 | - | - = - | - = - | - | bhai server restart kar dena; password reset wala ticket bhi dekh lo; thanks
+note p6 | notes | blur | 11-16 | Class 6B homework | - = - | - = - | - | Fractions exercise 4.2; Learn spellings; Due 18 November
+note p8 | notes | noise | 11-20 | Torts outline | - = - | - = - | - | duty of care; breach; causation; remoteness of damage
+
+other p1 | receipt | clean | 11-10 | Corner Mart | - = - | - = - | - | Receipt; 10 Nov 2026 18:22; Milk 310; Bread 180; Total 490
+other p2 | menu | rot | 11-12 | Tandoori Corner Menu | - = - | - = - | - | Seekh kebab 450; Naan 60; Mint raita 120; Open 12 PM to 12 AM
+other p3 | table | clean | 11-13 | Ward Duty Timetable | - = - | - = - | - | Mon: Surgery; Tue: Medicine; Wed: Paeds; Thu: Gynae
+other p5 | news | photo | 11-15 | City to add new metro buses | - = - | - = - | - | Capital Gazette (sample); 14 November 2026; The fleet may grow next year, officials said
+other p6 | receipt | small | 11-17 | Bright Stationers | - = - | - = - | - | Invoice 8812; 16 Nov 2026; Chart paper 400; Markers 650
+other p7 | menu | blur | 11-19 | Lens Rental Rates | - = - | - = - | - | 24-70 mm per day 3000; 70-200 mm per day 4500; Deposit required
