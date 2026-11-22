@@ -10,9 +10,6 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 BACKEND = Path(__file__).resolve().parents[1]
-NOT_BUILT_YET = {("POST", "/entries/screenshot")}  # P5
-
-
 def spec_endpoints() -> set[tuple[str, str]]:
     spec = (BACKEND.parent / "SPEC.md").read_text(encoding="utf-8")
     section = spec.split("## 9. API", 1)[1].split("## 10.", 1)[0]
@@ -29,12 +26,9 @@ def test_routes_are_exactly_spec_section_9():
     assert actual == spec_endpoints()
 
 
-@pytest.mark.parametrize("method, path", sorted(NOT_BUILT_YET))
-def test_endpoints_not_built_yet_return_501(method, path):
-    url = path.replace("/facts/{}/{}", "/facts/event/1").replace("{}", "1")
-    response = TestClient(app).request(method, url)
-    assert response.status_code == 501
-    assert "Not built yet" in response.json()["detail"]
+def test_no_endpoint_is_a_stub():
+    sources = [path.read_text(encoding="utf-8") for path in (BACKEND / "app" / "routers").glob("*.py")]
+    assert not [source[:40] for source in sources if "raise not_built" in source]
 
 
 @pytest.mark.parametrize("method", ["PATCH", "PUT", "DELETE"])

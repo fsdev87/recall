@@ -171,7 +171,7 @@ The LLM never computes dates. It passes the question's time phrase to `resolve_t
 ## 9. API
 
 - `GET /health`
-- `POST /entries/voice` (multipart), `POST /entries/text {text, recorded_at?}`, `POST /entries/screenshot` (multipart)
+- `POST /entries/voice` (multipart), `POST /entries/text {text, recorded_at?}`, `POST /entries/screenshot` (multipart: `image`, `recorded_at?`)
 - `GET /entries`, `GET /entries/{id}`, `PATCH /entries/{id} {raw_text}`, `DELETE /entries/{id}`
 - `GET /entries/{id}/review`, `POST /entries/{id}/commit {edits?, rejected?, mention_decisions?, keep?}`
 - `GET /entries/{id}/audio`, `GET /entries/{id}/image`
@@ -279,12 +279,12 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 
 ### API and build status
 
-- **D25 Built:** every endpoint in §9 except `POST /entries/screenshot` (501 until P5).
+- **D25 Built:** every endpoint in §9.
 - **D26 File endpoints.** `GET /entries/{id}/audio` and `/image` were added to §9, because the review screen (§8) plays and shows the original.
 - **D27 Input box.** In `agent` mode an intent classifier runs first. The only thing `/ask` can write is a proposed correction. The baseline modes only answer questions.
-- **D28 Contracts.** Upload fields are `audio` and `image`. For endpoints returning 501, the types in `frontend/lib/api.ts` are the provisional contract.
+- **D28 Contracts.** Upload fields are `audio` and `image`.
 - **D29 Phases.** §12 gives no phase for anchors, inbox, export, delete-all or entry editing. The 501 messages put anchors in P2 (dates need them) and the others in P3.
-- **D30 Dependencies.** `rapidfuzz` is in the backend. `jiwer` and Tesseract arrive with the evaluation work (E1).
+- **D30 Dependencies.** `rapidfuzz` is in the backend. Evaluation-only packages are in `requirements-dev.txt`.
 
 ### Deployment (P6)
 
@@ -324,3 +324,9 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 - **D55 `list_meetings`** can omit `person_id` and lists every event (meetings, visits, trips, occasions) with type and modality, so "is Sara coming" and "what is planned Friday" are SQL questions. `count_meetings` still counts only meetings that happened (D19). The profile tool also lists upcoming events.
 - **D56 Code checks the answer.** A weekday beside a full date is rewritten from the calendar (R1). An answer that admits a missing part is `partial`, whether or not the model added the marker (R7).
 - **D57 Logging.** One `calls` row per answer, `ask:<mode>:<route>:<tools in order>`, with total latency. Call rows are written by a background thread, so logging adds no round trip to a request.
+
+### Screenshots (P5)
+
+- **D58 Pipeline.** Review shows one pending `screenshot_item`. At commit, code makes the planned event and place from the confirmed fields of a poster, invitation or ticket. Recipes, notes and others get no event, so no suggestion. Later edits to the item or the event are copied to the other as new versions, and the link is `fields.event_id`.
+- **D59 OCR baseline.** Tesseract is not installed here, so the baseline in §11 is RapidOCR (pip, ONNX, models in the wheel) + the same text LLM, reported under that name. Tesseract is used instead when present. It is selected with `SCREENSHOT_ENGINE=ocr` and is not in the deployed image.
+- **D60 Printed dates and times.** A date range is its first day and a time range its start, with am/pm inferred from the end. Both are resolved forwards from the upload time. Images are identified by their bytes (PNG, JPEG, WebP, up to 10 MB).
