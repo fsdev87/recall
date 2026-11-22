@@ -16,11 +16,18 @@ def get_engine() -> Engine:
     url = get_settings().database_url
     if not url:
         raise RuntimeError("DATABASE_URL is not set. Copy .env.example to .env and fill it in.")
-    connect_args = {}
+    options = {}
     if url.startswith("postgresql+psycopg"):
-        # Supabase's transaction pooler cannot keep prepared statements.
-        connect_args = {"prepare_threshold": None, "connect_timeout": 10}
-    return create_engine(url, pool_pre_ping=True, connect_args=connect_args)
+        options = {
+            # Supabase's transaction pooler cannot keep prepared statements.
+            "connect_args": {"prepare_threshold": None, "connect_timeout": 10},
+            # The session pooler allows 15 clients in total, shared with scripts and local servers.
+            "pool_size": 4,
+            "max_overflow": 3,
+            "pool_recycle": 600,
+        }
+    # hide_parameters: error messages would otherwise quote the user's own entries into the logs.
+    return create_engine(url, pool_pre_ping=True, hide_parameters=True, **options)
 
 
 @lru_cache

@@ -1,0 +1,41 @@
+# Render Blueprint for the API (SPEC P6). Secrets are entered in Render, never here.
+services:
+  - type: web
+    name: recall-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CALENDAR_ID
+        sync: false
+      # Upload the key as a Secret File named service-account.json.
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        value: /etc/secrets/service-account.json
+      # The Vercel production URL.
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: DEMO_USER_ID
+        sync: false
+      - key: WHISPER_MODEL
+        value: whisper-large-v3
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-2
+      - key: APP_TIMEZONE
+        value: Asia/Karachi
+      # Set to "true" only for a deploy that ships a new migration.
+      - key: RUN_MIGRATIONS
+        value: "false"
