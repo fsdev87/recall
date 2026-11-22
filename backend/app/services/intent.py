@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.services import llm
+from app.services import llm, retry
 
 log = logging.getLogger("recall.intent")
 PROMPT_VERSION = "intent_v1"
@@ -21,6 +21,8 @@ class Intent(BaseModel):
 def classify(text: str) -> Intent:
     try:
         found = llm.structured("intent", PROMPT_VERSION, f"Message: {text}", Intent)
+    except retry.QuotaExhausted:
+        raise  # or a correction would be answered as a question
     except Exception:
         # The safe label: answering a question writes nothing.
         log.exception("intent classification failed, treating the message as a question")

@@ -30,6 +30,8 @@ class Settings(BaseSettings):
 
     whisper_model: str = "whisper-large-v3"
     gemini_model: str = "gemini-3.5-flash-lite"
+    # Used only once gemini_model's daily free quota is gone. Evaluation always switches it off.
+    gemini_fallback_model: str = "gemini-3.1-flash-lite"
     # text-embedding-004 was shut down on 2026-01-14; this is Google's replacement, used at 768 dims.
     embedding_model: str = "gemini-embedding-2"
     # "today" and "last Tuesday" depend on the user's wall clock, not on UTC.
