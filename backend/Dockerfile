@@ -7,8 +7,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN useradd --create-home recall && mkdir -p uploads && chown recall uploads
+# Render makes Secret Files readable by group 1000.
+RUN groupadd --gid 1000 recall && useradd --uid 1000 --gid 1000 --create-home recall \
+    && mkdir -p uploads && chown recall:recall uploads
 USER recall
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["python", "-m", "app.start"]
