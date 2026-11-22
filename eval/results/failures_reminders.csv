@@ -1,0 +1,6 @@
+﻿cause,planned_fix,system,id,kind,expected,got,detail
+'done' not matched to its commitment,"match on verb stems and embeddings, not word overlap alone",end_to_end,p1-08,status_update_not_proposed,p1-07.c1,,
+'done' not matched to its commitment,"match on verb stems and embeddings, not word overlap alone",end_to_end,p4-04,status_update_not_proposed,p4-01.c1,,
+'done' not matched to its commitment,"match on verb stems and embeddings, not word overlap alone",end_to_end,p5-10,status_update_not_proposed,p5-01.c1,,
+"English ""X after next"" and ""two Xs from now""",add both shapes with unit tests,end_to_end,p3-09.e2,missed_suggestion_event,revision with Maryam on 2026-11-23,,
+"English ""X after next"" and ""two Xs from now""",add both shapes with unit tests,end_to_end,p5-10.e1,missed_suggestion_event,Sa'ad's convocation on 2026-11-28,,
