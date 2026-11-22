@@ -1,0 +1,214 @@
+import datetime as dt
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from app.services import dates
+
+PKT = ZoneInfo("Asia/Karachi")
+WED = dt.datetime(2026, 11, 18, 10, tzinfo=PKT)
+FRI = dt.datetime(2026, 11, 20, 10, tzinfo=PKT)
+
+
+@pytest.mark.parametrize(
+    "phrase, expected",
+    [
+        ("today", "2026-11-18"),
+        ("Yesterday", "2026-11-17"),
+        ("tomorrow", "2026-11-19"),
+        ("the day before yesterday", "2026-11-16"),
+        ("day after tomorrow", "2026-11-20"),
+        ("tonight", "2026-11-18"),
+        ("last night", "2026-11-17"),
+        ("this morning", "2026-11-18"),
+        ("tomorrow morning", "2026-11-19"),
+        ("tomorrow at 5pm", "2026-11-19"),
+        ("yesterday at 14:30", "2026-11-17"),
+        ("last Tuesday", "2026-11-17"),
+        ("last Tuesday night", "2026-11-17"),
+        ("Last Tuesday.", "2026-11-17"),
+        ("Tuesday last week", "2026-11-10"),
+        ("last week on Friday", "2026-11-13"),
+        ("Friday next week", "2026-11-27"),
+        ("3 days ago", "2026-11-15"),
+        ("three days ago", "2026-11-15"),
+        ("two weeks back", "2026-11-04"),
+        ("a week ago", "2026-11-11"),
+        ("a couple of days ago", "2026-11-16"),
+        ("in two weeks", "2026-12-02"),
+        ("within 3 days", "2026-11-21"),
+        ("two weeks from now", "2026-12-02"),
+        ("10 days from today", "2026-11-28"),
+        ("last week", "2026-11-11"),
+        ("next week", "2026-11-25"),
+        ("next month", "2026-12-18"),
+        ("next Friday", "2026-11-20"),
+        ("coming Friday", "2026-11-20"),
+        ("next weekend", "2026-11-28"),
+        ("last weekend", "2026-11-14"),
+        ("end of the month", "2026-11-30"),
+        ("by the end of the month", "2026-11-30"),
+        ("end of next month", "2026-12-31"),
+        ("end of the week", "2026-11-22"),
+        ("15th of next month", "2026-12-15"),
+        ("15 March 2027", "2027-03-15"),
+        ("March 5th, 2027", "2027-03-05"),
+        ("05/03/2026", "2026-03-05"),
+        ("2026-12-05", "2026-12-05"),
+    ],
+)
+def test_phrases_that_do_not_depend_on_tense(phrase, expected):
+    assert dates.resolve_date(phrase, WED) == dt.date.fromisoformat(expected)
+
+
+@pytest.mark.parametrize(
+    "phrase, past, future",
+    [
+        ("Tuesday", "2026-11-17", "2026-11-24"),
+        ("on Tuesday", "2026-11-17", "2026-11-24"),
+        ("this Tuesday", "2026-11-17", "2026-11-24"),
+        ("by Friday", "2026-11-13", "2026-11-20"),
+        ("Friday evening", "2026-11-13", "2026-11-20"),
+        ("Wednesday", "2026-11-18", "2026-11-18"),
+        ("5th March", "2026-03-05", "2027-03-05"),
+        ("25 December", "2025-12-25", "2026-12-25"),
+        ("Monday, 23 November", "2025-11-23", "2026-11-23"),
+        ("18 November", "2026-11-18", "2026-11-18"),
+        ("the 5th", "2026-11-05", "2026-12-05"),
+        ("the 25th", "2026-10-25", "2026-11-25"),
+        ("31st", "2026-10-31", "2026-12-31"),
+        ("this weekend", "2026-11-14", "2026-11-21"),
+        ("29 February", "2024-02-29", "2028-02-29"),
+        ("kal", "2026-11-17", "2026-11-19"),
+        ("parson", "2026-11-16", "2026-11-20"),
+    ],
+)
+def test_ambiguous_phrases_follow_tense(phrase, past, future):
+    assert dates.resolve_date(phrase, WED, "past") == dt.date.fromisoformat(past)
+    assert dates.resolve_date(phrase, WED, "future") == dt.date.fromisoformat(future)
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        None, "", "  ", "soon", "sometime", "someday", "March", "in March", "may", "sat", "2025",
+        "next year", "12", "before Eid", "5pm", "31 April", "30 February", "32nd", "in 9999 years",
+        "a few days ago", "banana",
+    ],
+)
+def test_vague_or_invalid_phrases_are_not_guessed(phrase):
+    assert dates.resolve_date(phrase, WED) is None
+
+
+@pytest.mark.parametrize(
+    "phrase, expected",
+    [("Friday", "2026-11-20"), ("last Friday", "2026-11-13"), ("next Friday", "2026-11-27")],
+)
+def test_weekday_said_on_that_weekday(phrase, expected):
+    assert dates.resolve_date(phrase, FRI) == dt.date.fromisoformat(expected)
+
+
+def test_anchor_is_the_recording_not_today():
+    old_note = dt.datetime(2020, 1, 1, 9, tzinfo=PKT)
+    assert dates.resolve_date("yesterday", old_note) == dt.date(2019, 12, 31)
+
+
+def test_anchor_uses_the_local_date_not_the_utc_date():
+    late_utc = dt.datetime(2026, 11, 17, 21, tzinfo=dt.timezone.utc)  # 02:00 on the 18th in Karachi
+    assert dates.resolve_date("today", late_utc) == dt.date(2026, 11, 18)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("I met Ali on Tuesday", "past"),
+        ("had lunch with Sara on Friday", "past"),
+        ("We visited Lahore", "past"),
+        ("I met Sana who is going to Karachi", "past"),
+        ("I met Will on Friday", "past"),
+        ("I'm meeting Ali on Friday", "future"),
+        ("I’m meeting Ali on Friday", "future"),
+        ("I'll see Hamza on Monday", "future"),
+        ("we are going to Murree", "future"),
+        ("I have an exam on Monday", "future"),
+        ("meeting Ali on Friday", "future"),
+        ("I need to visit the bank", "future"),
+        ("Ali on Friday", "past"),
+        ("sat next to Ali at dinner", "past"),
+        ("Will came over on Friday", "past"),
+        ("meeting Ali was fun", "past"),
+    ],
+)
+def test_infer_direction(text, expected):
+    assert dates.infer_direction(text) == expected
+
+
+def test_infer_direction_falls_back_to_the_sentence():
+    assert dates.infer_direction("Ali on Friday", "I will see Ali on Friday") == "future"
+
+
+@pytest.mark.parametrize(
+    "phrase, expected",
+    [
+        ("5th March", (3, 5)),
+        ("March 5", (3, 5)),
+        ("14/03/1999", (3, 14)),
+        ("29 February", (2, 29)),
+        ("18 November", (11, 18)),
+        ("tomorrow", (11, 19)),
+        ("next Friday", (11, 20)),
+        ("in 3 days", (11, 21)),
+        ("March", None),
+        ("the 5th", None),
+        ("next month", None),
+        ("next week", None),
+        ("in two months", None),
+        ("this weekend", None),
+        ("end of the month", None),
+    ],
+)
+def test_resolve_birthday(phrase, expected):
+    assert dates.resolve_birthday(phrase, WED) == expected
+
+
+@pytest.mark.parametrize(
+    "month, day, on, expected",
+    [
+        (11, 18, "2026-11-18", "2026-11-18"),
+        (11, 17, "2026-11-18", "2027-11-17"),
+        (1, 1, "2026-12-31", "2027-01-01"),
+        (2, 29, "2027-01-10", "2027-02-28"),
+        (2, 29, "2028-01-10", "2028-02-29"),
+        (2, 29, "2027-03-01", "2028-02-29"),
+    ],
+)
+def test_next_birthday(month, day, on, expected):
+    assert dates.next_birthday(month, day, dt.date.fromisoformat(on)) == dt.date.fromisoformat(expected)
+
+
+@pytest.mark.parametrize(
+    "phrase, start, end",
+    [
+        ("this week", "2026-11-16", "2026-11-22"),
+        ("last week", "2026-11-09", "2026-11-15"),
+        ("next week", "2026-11-23", "2026-11-29"),
+        ("last month", "2026-10-01", "2026-10-31"),
+        ("this year", "2026-01-01", "2026-12-31"),
+        ("last 7 days", "2026-11-11", "2026-11-18"),
+        ("the past week", "2026-11-11", "2026-11-18"),
+        ("next 30 days", "2026-11-18", "2026-12-18"),
+        ("last weekend", "2026-11-14", "2026-11-15"),
+        ("in March", "2026-03-01", "2026-03-31"),
+        ("December", "2025-12-01", "2025-12-31"),
+        ("2025", "2025-01-01", "2025-12-31"),
+        ("since March", "2026-03-01", "2026-11-18"),
+        ("yesterday", "2026-11-17", "2026-11-17"),
+    ],
+)
+def test_resolve_period(phrase, start, end):
+    expected = (dt.date.fromisoformat(start), dt.date.fromisoformat(end))
+    assert dates.resolve_period(phrase, WED) == expected
+
+
+def test_resolve_period_unknown():
+    assert dates.resolve_period("before Eid", WED) is None

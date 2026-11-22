@@ -1,0 +1,13 @@
+# Backend only: the database is Supabase.
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000" # there is no auth, so don't expose it on the network
+    volumes:
+      - uploads:/app/uploads
+      - ./secrets:/secrets:ro
+
+volumes:
+  uploads:

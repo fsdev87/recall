@@ -1,0 +1,17 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+pydantic==2.14.4
+pydantic-settings==2.16.3
+SQLAlchemy==2.0.58
+alembic==1.20.1
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+dateparser==1.5.1
+tzdata==2026.6
+groq==1.7.0
+google-genai==3.6.1
+google-api-python-client==2.202.0
+google-auth==2.63.1
+pytest==9.2.0
+httpx==0.28.1
