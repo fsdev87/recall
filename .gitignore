@@ -39,3 +39,4 @@ uploads/
 
 .DS_Store
 eval/.cache/
+!eval/datasets/*.json
