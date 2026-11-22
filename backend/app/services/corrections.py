@@ -29,7 +29,7 @@ from app.models import (
 from app.services import audit, dates, facts, identity, llm
 from app.services.calls import record_call
 
-PROMPT_VERSION = "correct_v1"
+PROMPT_VERSION = "correct_v2"
 MAX_FACTS = 80
 MATCH_SCORE, CLEAR_LEAD, NAMED_BONUS = 62, 8, 20
 

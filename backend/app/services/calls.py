@@ -3,6 +3,7 @@
 import logging
 import time
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 
@@ -65,22 +66,36 @@ def record_call(
             "kind=%s model=%s prompt_version=%s entry_id=%s latency_ms=%s ok=%s",
             kind, model, prompt_version, entry_id, latency_ms, stats.ok,
         )
+        row = {
+            "entry_id": entry_id,
+            "kind": kind,
+            "model": model,
+            "prompt_version": prompt_version,
+            "latency_ms": latency_ms,
+            "tokens_in": stats.tokens_in,
+            "tokens_out": stats.tokens_out,
+            "cost_usd": stats.cost_usd,
+            "ok": stats.ok,
+        }
         try:
-            # A separate session, so the row survives a rollback of the caller's transaction.
-            with get_sessionmaker()() as db:
-                db.add(
-                    Call(
-                        entry_id=entry_id,
-                        kind=kind,
-                        model=model,
-                        prompt_version=prompt_version,
-                        latency_ms=latency_ms,
-                        tokens_in=stats.tokens_in,
-                        tokens_out=stats.tokens_out,
-                        cost_usd=stats.cost_usd,
-                        ok=stats.ok,
-                    )
-                )
-                db.commit()
-        except Exception:
-            log.exception("could not save the call log row for %s", kind)
+            submit(_save, row)
+        except RuntimeError:
+            _save(row)  # the interpreter is shutting down
+
+
+# One background writer, so logging adds no round trip to a request. Python drains it at exit.
+_writer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="call-log")
+
+
+def submit(write: Callable[[dict], None], row: dict) -> None:
+    _writer.submit(write, row)
+
+
+def _save(row: dict) -> None:
+    try:
+        # A separate session, so the row survives a rollback of the caller's transaction.
+        with get_sessionmaker()() as db:
+            db.add(Call(**row))
+            db.commit()
+    except Exception:
+        log.exception("could not save the call log row for %s", row["kind"])

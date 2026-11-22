@@ -7,7 +7,6 @@ import uuid
 from sqlalchemy.orm import Session
 
 from app.services import agent, corrections, intent
-from app.services.calls import record_call
 
 
 def respond(db: Session, user_id: uuid.UUID, text: str, mode: str = "agent", now: dt.datetime | None = None) -> dict:
@@ -24,8 +23,8 @@ def respond(db: Session, user_id: uuid.UUID, text: str, mode: str = "agent", now
 
     proposal = corrections.propose(db, user_id, text, found.names, now)
     db.commit()  # the only write /ask makes: a proposal, which changes no fact
-    with record_call("route:sql", prompt_version=corrections.PROMPT_VERSION):
-        pass
+    latency_ms = round((time.perf_counter() - started) * 1000)
+    agent.log_route(mode, "sql", proposal.tools_used, latency_ms, corrections.PROMPT_VERSION)
     return {
         "intent": found.intent,
         "answer": proposal.answer,
@@ -33,7 +32,7 @@ def respond(db: Session, user_id: uuid.UUID, text: str, mode: str = "agent", now
         "citations": agent.citations(db, user_id, proposal.entry_ids),
         "tools_used": proposal.tools_used,
         "route": "sql",
-        "latency_ms": round((time.perf_counter() - started) * 1000),
+        "latency_ms": latency_ms,
         "correction": proposal.correction,
         "options": proposal.options,
     }

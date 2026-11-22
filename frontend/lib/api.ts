@@ -484,6 +484,7 @@ export function editFact<T extends FactType>(type: T, id: number, changes: FactE
 
 // Ask and corrections
 
+/** 503 means the free daily AI quota is used up. */
 export function ask(text: string, mode?: AskMode): Promise<Answer> {
   return send("POST", "/ask", { text, mode });
 }
