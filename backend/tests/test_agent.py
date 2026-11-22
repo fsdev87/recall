@@ -51,6 +51,25 @@ def test_last_seen_ignores_plans(db, user_id, memory):
     assert result["date_is_recording_day"] is True
 
 
+def test_resolved_dates_do_not_carry_stale_phrases(db, user_id, make_entry):
+    entry = make_entry("notes", recorded="2026-10-07T10:00:00")
+    common = {"user_id": user_id, "entry_id": entry.id, "source_span": "met Sara"}
+    sara = people.resolve_person(db, user_id, "Sara")
+    for when, phrase in ((dt.date(2026, 10, 6), "last Tuesday"), (None, "before Eid")):
+        db.add(Event(**common, description="met", event_date=when, date_phrase=phrase, people=[sara]))
+        db.add(Promise(**common, description="call", due_date=when, date_phrase=phrase))
+    db.commit()
+
+    seen = agent.last_seen(db, user_id, "Sara", today=TODAY)
+    meetings = agent.count_meetings(db, user_id, "Sara", today=TODAY)
+    promises = agent.list_open_promises(db, user_id, today=TODAY)
+
+    assert "last Tuesday" not in str((seen, meetings, promises))
+    for dated, undated in (meetings["meetings"], promises["promises"]):
+        assert dated["undated_note"] is None
+        assert undated["undated_note"] == 'no exact date; on 2026-10-07 you said "before Eid"'
+
+
 def test_last_seen_unknown_person(db, user_id, memory):
     assert agent.last_seen(db, user_id, "Nobody", today=TODAY) == {"found": False}
 
