@@ -6,3 +6,7 @@ rapidocr==3.10.0
 onnxruntime==1.32.0
 # Renders test images with the Chrome already installed, no browser download.
 playwright==1.65.2
+# Evaluation and slides.
+jiwer==4.0.0
+matplotlib==3.11.2
+python-pptx==1.0.2

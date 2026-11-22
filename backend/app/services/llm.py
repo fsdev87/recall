@@ -1,5 +1,7 @@
 """Shared Gemini client, retries and prompt loading."""
 
+import logging
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import TypeVar
@@ -13,6 +15,9 @@ from app.services import cache, retry
 from app.services.calls import CallStats, record_call
 
 PROMPTS_DIR = Path(__file__).resolve().parents[1] / "prompts"
+log = logging.getLogger("recall.llm")
+RECHECK_S = 15 * 60
+_exhausted_until: dict[str, float] = {}
 
 
 @lru_cache
@@ -31,6 +36,21 @@ def load_prompt(version: str) -> str:
 
 
 def generate(stats: CallStats, contents, config: types.GenerateContentConfig) -> types.GenerateContentResponse:
+    """`stats.model`, or the fallback model once that one's daily quota is gone. stats says which answered."""
+    primary, fallback = stats.model, get_settings().gemini_fallback_model
+    if not fallback or fallback == primary:
+        return _generate(stats, contents, config)
+    if time.monotonic() >= _exhausted_until.get(primary, 0):
+        try:
+            return _generate(stats, contents, config)
+        except retry.QuotaExhausted:
+            log.warning("daily quota of %s is used up, using %s", primary, fallback)
+            _exhausted_until[primary] = time.monotonic() + RECHECK_S
+    stats.model = fallback
+    return _generate(stats, contents, config)
+
+
+def _generate(stats: CallStats, contents, config: types.GenerateContentConfig) -> types.GenerateContentResponse:
     key = None
     if get_settings().llm_cache_dir:
         key = cache.key_of("generate", stats.model, contents, config.model_dump(exclude_none=True, warnings=False))

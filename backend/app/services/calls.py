@@ -13,7 +13,11 @@ from app.models import Call
 log = logging.getLogger("recall.calls")
 
 # Paid-tier USD per million tokens (input, output), from ai.google.dev pricing, November 2026.
-TOKEN_PRICES = {"gemini-3.5-flash-lite": (0.30, 2.50), "gemini-embedding-2": (0.20, 0.0)}
+TOKEN_PRICES = {
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini-3.1-flash-lite": (0.25, 1.50),
+    "gemini-embedding-2": (0.20, 0.0),
+}
 AUDIO_PRICES_PER_HOUR = {"whisper-large-v3": 0.111, "whisper-large-v3-turbo": 0.04}
 
 
@@ -64,12 +68,12 @@ def record_call(
             observe(kind, stats, latency_ms)
         log.info(
             "kind=%s model=%s prompt_version=%s entry_id=%s latency_ms=%s ok=%s",
-            kind, model, prompt_version, entry_id, latency_ms, stats.ok,
+            kind, stats.model, prompt_version, entry_id, latency_ms, stats.ok,
         )
         row = {
             "entry_id": entry_id,
             "kind": kind,
-            "model": model,
+            "model": stats.model,  # the fallback, if that is what answered
             "prompt_version": prompt_version,
             "latency_ms": latency_ms,
             "tokens_in": stats.tokens_in,
