@@ -137,6 +137,13 @@ REVIEWED: dict[tuple[str, str, str, str], tuple[str, str]] = {
     ("reminders", "end_to_end", "p5-10.e1", "missed_suggestion_event"): (
         'English "X after next" and "two Xs from now"', "add both shapes with unit tests",
     ),
+    ("qa", "agent", "q-p6-02", "needless_clarify"): (
+        'honorific before the name ("Madam Sana") ignored in questions',
+        "read honorifics on both sides of the name in resolve_question_name",
+    ),
+    ("screenshots", "ocr_llm", "s22", "time_not_resolved"): (
+        "OCR dropped the word that made the time unambiguous", "use the vision model, OCR is the baseline",
+    ),
 }
 
 
