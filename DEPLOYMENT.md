@@ -1,0 +1,125 @@
+# Deployment
+
+| part | host | URL |
+|---|---|---|
+| API | Render (Docker, free plan, Singapore, root `backend/`) | https://recall-api-ojmv.onrender.com |
+| Frontend | Vercel (Hobby, root `frontend/`) | https://recall-six-pearl.vercel.app |
+| Database | Supabase Postgres + pgvector (Singapore) | configured through `DATABASE_URL` |
+
+API docs: https://recall-api-ojmv.onrender.com/docs
+
+## Before you share the URL
+
+There is no login in A3 (SPEC section 10). **Anyone who has the API URL can read, change, export and
+delete the demo user's data, approve writes to the test calendar, and spend the free API quota.**
+CORS only restricts browsers, it is not access control. Use synthetic data only until Supabase Auth
+(A4) is in place. To take the API offline, use "Suspend service" in the Render dashboard.
+
+## How deploys happen
+
+A push to `main` deploys:
+
+- **Render** when something under `backend/` changed. It waits for `/health` before switching traffic,
+  so a build that will not start leaves the previous version live.
+- **Vercel** on each push, **only if the commit author owns the Vercel account**. The Hobby plan does
+  not support collaboration on private repositories, so a teammate's commit is blocked
+  (see [BLOCKERS.md](BLOCKERS.md)).
+
+## Redeploy by hand
+
+Both scripts read their token from the git-ignored `deploy.env` in the repo root and mask secrets in
+their output. Run them from `backend/` with the virtual environment active.
+
+API (also re-sends every variable in `backend/.env` and the service account secret file):
+
+```bash
+python scripts/deploy_render.py deploy
+```
+
+```bash
+python scripts/deploy_render.py status
+```
+
+Frontend (deploys what is committed on `origin/main`, run by the account owner):
+
+```bash
+python scripts/deploy_vercel.py deploy
+```
+
+```bash
+python scripts/deploy_vercel.py status
+```
+
+Do not run `vercel deploy` in the working folder. It uploads the files that are there, which includes
+`deploy.env` and the service account key. The script uploads a `git archive` instead.
+
+You can also use the dashboards: Render > recall-api > Manual Deploy, or Vercel > recall >
+Deployments > Redeploy.
+
+## Configuration
+
+Render variables:
+
+| variable | value on Render |
+|---|---|
+| `DATABASE_URL`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_CALENDAR_ID`, `DEMO_USER_ID` | copied from `backend/.env` |
+| `WHISPER_MODEL`, `GEMINI_MODEL`, `EMBEDDING_MODEL`, `APP_TIMEZONE` | copied from `backend/.env` |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | `/etc/secrets/service-account.json`, the path of the Secret File |
+| `FRONTEND_ORIGIN` | the Vercel production URL |
+| `RUN_MIGRATIONS` | `false` |
+
+Vercel variable: `NEXT_PUBLIC_API_URL` (production and preview) is the Render URL. Next.js builds it
+into the bundle, so redeploy after changing it.
+
+If the frontend's URL changes:
+
+```bash
+python scripts/deploy_render.py deploy --frontend-origin https://NEW-URL
+```
+
+If the API's URL changes:
+
+```bash
+python scripts/deploy_vercel.py setup --api-url https://NEW-URL
+```
+
+```bash
+python scripts/deploy_vercel.py deploy
+```
+
+Vercel preview URLs are not in `FRONTEND_ORIGIN`, so their API calls are refused by CORS. Add one,
+comma-separated, if you need it.
+
+## Migrations
+
+The container migrates only when `RUN_MIGRATIONS` is `true`, and only ever upwards.
+
+1. Commit a new revision in `backend/migrations/versions/`. Never edit `0001_v2`.
+2. Set `RUN_MIGRATIONS=true` in the Render dashboard and let it deploy.
+3. Set it back to `false`.
+
+## Free-plan behaviour
+
+- The API sleeps after 15 idle minutes, and the next request can take about a minute. Open `/health`
+  before a demo.
+- Render's free instance hours are shared by every free service in the workspace.
+- Uploaded audio and images are on the container's disk and are lost on every deploy or restart. The
+  transcript, the text read from images and the facts stay in Postgres. Supabase Storage is A4.
+
+## Check the container locally
+
+```bash
+docker build -t recall-api:local backend
+```
+
+```bash
+docker run -d --name recall-api-smoke -p 127.0.0.1:18080:10000 -e PORT=10000 -e DATABASE_URL=sqlite:// recall-api:local
+```
+
+```bash
+curl http://127.0.0.1:18080/health
+```
+
+```bash
+docker stop recall-api-smoke
+```
