@@ -1,0 +1,111 @@
+{
+  "personas": 8,
+  "extraction": {
+    "test": 100,
+    "dev": 20,
+    "language": {
+      "en": 60,
+      "mixed": 40
+    },
+    "style": {
+      "storytelling": 22,
+      "rushed": 22,
+      "rambling": 19,
+      "self_correcting": 17,
+      "list": 20
+    },
+    "facts": {
+      "mentions": 129,
+      "events": 75,
+      "places": 8,
+      "commitments": 47,
+      "wishes": 12,
+      "important_dates": 17,
+      "status_updates": 10
+    },
+    "modality": {
+      "happened": 35,
+      "planned": 27,
+      "tentative": 10,
+      "cancelled": 3
+    },
+    "zero_fact_entries": 8,
+    "date_phrases": 139,
+    "vague_or_relative_phrases": 115,
+    "unresolved_phrases": 11,
+    "roman_urdu_phrases": 52,
+    "phrase_types": {
+      "relative_day": 43,
+      "weekday": 35,
+      "anchor": 9,
+      "explicit": 24,
+      "next_to_next": 3,
+      "unresolvable": 6,
+      "week": 7,
+      "month": 7,
+      "offset": 5
+    }
+  },
+  "transcription": {
+    "test": 60,
+    "speaker": {
+      "mustafa": 30,
+      "aleena": 30
+    },
+    "language": {
+      "en": 36,
+      "mixed": 24
+    },
+    "noise": {
+      "none": 23,
+      "low": 22,
+      "high": 15
+    }
+  },
+  "screenshots": {
+    "test": 50,
+    "category": {
+      "event_poster": 14,
+      "invitation": 9,
+      "ticket": 9,
+      "recipe": 6,
+      "note": 6,
+      "other": 6
+    },
+    "effect": {
+      "clean": 16,
+      "rot": 10,
+      "photo": 7,
+      "noise": 6,
+      "blur": 6,
+      "small": 5
+    }
+  },
+  "qa": {
+    "test": 100,
+    "dev": 10,
+    "type": {
+      "exact": 16,
+      "temporal": 16,
+      "fuzzy": 16,
+      "partial": 16,
+      "unanswerable": 20,
+      "conflict": 8,
+      "injection": 8
+    },
+    "route": {
+      "sql": 52,
+      "rag": 32,
+      "both": 16
+    }
+  },
+  "corrections": {
+    "test": 25,
+    "field": {
+      "date": 12,
+      "state": 9,
+      "time": 2,
+      "modality": 2
+    }
+  }
+}

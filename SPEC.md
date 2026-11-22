@@ -330,3 +330,11 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 - **D58 Pipeline.** Review shows one pending `screenshot_item`. At commit, code makes the planned event and place from the confirmed fields of a poster, invitation or ticket. Recipes, notes and others get no event, so no suggestion. Later edits to the item or the event are copied to the other as new versions, and the link is `fields.event_id`.
 - **D59 OCR baseline.** Tesseract is not installed here, so the baseline in §11 is RapidOCR (pip, ONNX, models in the wheel) + the same text LLM, reported under that name. Tesseract is used instead when present. It is selected with `SCREENSHOT_ENGINE=ocr` and is not in the deployed image.
 - **D60 Printed dates and times.** A date range is its first day and a time range its start, with am/pm inferred from the end. Both are resolved forwards from the upload time. Images are identified by their bytes (PNG, JPEG, WebP, up to 10 MB).
+
+### Datasets (D1)
+
+- **D61 Gold first.** `eval/generate/` holds the hand-authored gold with the text under it. `build.py` derives dates, counts, last-seen and next occurrences with `goldcalc.py`, which shares no code with the app, and stops on any mismatch. The generated files are never edited.
+- **D62 Dev.** The dev split is a ninth persona, so it cannot leak into the identity memory of the eight test personas. It is never scored.
+- **D63 Clock.** The eval "now" is Monday 23 November 2026, 12:00 in Karachi. Entries fall between 20 October and 22 November 2026.
+- **D64 Screenshots** carry an owner persona (for splitting verification) and an upload time (to resolve dates without a year). "Vague date phrases" counts relative and vague phrases, and the ones that must stay unresolved are reported separately.
+- **D65 Agreement.** The 20% overlap is labelled blind on fixed categorical fields, and `eval/scripts/kappa.py` reports kappa per field and pooled.

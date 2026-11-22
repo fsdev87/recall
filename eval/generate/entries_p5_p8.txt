@@ -1,0 +1,304 @@
+// Format: see entries_p1_p4.txt
+
+@ p5 | Haris Mehmood | software engineer at a startup | Eid=null, exams end=2026-12-15, mids=2026-12-01, semester start=2027-01-11
++ us1 | Usman sb | CTO | CTO
++ us2 | Usman | school friend | school
++ zara | Zara | fiancée |
++ imran | Imran | teammate |
++ na | Nasreen aunty | Zara's mother |
++ saad | Sa'ad | younger brother |
+
+## 10-21 19:10 en rushed
+M us1=Usman sb:CTO, imran=Imran
+E m h us1,imran | sprint planning with Usman sb and Imran | today~+0
+C >us1 | write the migration plan | by Friday~f:fri
+> sprint planning today w our CTO Usman sb and Imran. I'm writing the migration plan for Usman sb by Friday.
+
+## 10-25 23:00 mixed storytelling
+M us2=Usman:school friend, saad=Sa'ad
+E m h us2,saad | shawarma with Usman and Sa'ad | kal raat~-1
+C <us2 | return my power bank | agle hafte~nw
+> Kal raat school friend Usman achanak aa gaya, phir main, woh aur Sa'ad shawarma khane nikle aur fajar tak baatein. Usman ne kaha mera power bank agle hafte wapis kar de ga.
+
+## 10-28 13:15 en list
+M zara=Zara, na=Nasreen aunty
+B zara b | 9 December~12-09
+P Street 1 Cafe < zara
+W na | a pressure cooker
+> Reminders: Zara's birthday is 9 December. Zara recommended Street 1 Cafe for brunch. Nasreen aunty wants a pressure cooker.
+
+## 11-01 21:35 en rambling
+M zara=Zara
+E o p zara | venue visit with Zara | Tuesday~nx:tue | @Serena Hotel | t=5:30 pm~17:30
+> Wedding planning is a full time job, I swear every hall looks the same and costs a fortune, anyway, we're doing the venue visit at Serena Hotel on Tuesday 5:30 pm, me and Zara.
+
+## 11-04 10:05 mixed rushed
+M imran=Imran
+C <imran | review the pull request | aaj raat tak~+0
+E x t - | on-call shift | parson~+2
+> Imran aaj raat tak PR review karega. Shayad parson meri on-call shift ho.
+
+## 11-07 16:50 en self_correcting
+M zara=Zara
+B zara b | 19 December~12-19
+> Zara's birthday, I said ninth but she's telling me nineteenth, so 19 December. Hmm, the form did say 9 though.
+
+## 11-09 22:25 en rambling
+> Spent an hour renaming variables. Is this what I studied four years for? Probably yes. The coffee machine is still broken.
+
+## 11-11 18:30 mixed self_correcting
+M na=Nasreen aunty, zara=Zara
+E o p na,zara | dinner at Nasreen aunty's | Itwaar ko~nx:sun
+C >na | bring the guest list | Itwaar ko~nx:sun
+> Nasreen aunty ke haan dinner Hafte ko, nahi, Itwaar ko hai Zara ke saath. Guest list bhi le ke jani hai aunty ke liye Itwaar ko.
+
+## 11-14 12:00 en storytelling
+M us1=Usman sb
+E m h us1 | one-on-one with Usman sb | three days ago~-3
+C <us1 | confirm the promotion in writing | by the 30th~dom:30
+> My one-on-one with Usman sb three days ago started terribly and ended with him saying I'm up for promotion. He'll confirm it in writing by the 30th.
+
+## 11-17 09:20 en list
+M saad=Sa'ad
+E o p saad | Sa'ad's convocation | two Saturdays from now~nn:sat
+C >saad | pay the robe rental | tomorrow~+1
+S c=p5-01.c1 done | wrote the migration plan
+> Today: migration plan is done. Sa'ad's convocation two Saturdays from now, I'm going with him. Pay Sa'ad's robe rental tomorrow.
+
+## 11-19 20:55 mixed rambling
+M us2=Usman:school
+E m t us2 | cricket with Usman | weekend pe~wknd
+> Pata nahi energy bachegi ya nahi, kaam khatam hi nahi hota, lekin school wale Usman ke saath weekend pe shayad cricket ho jaye, dekho.
+
+## 11-22 11:40 mixed storytelling
+M imran=Imran
+E m h imran | nihari breakfast with Imran | aaj subah~+0
+C >imran | share interview questions | kuch dinon mein~?
+> Aaj subah Imran ke saath nihari ka nashta, line itni lambi thi ke hum ne poora system design wahin discuss kar liya. Us ko interview questions bhejne hain kuch dinon mein.
+
+
+@ p6 | Laiba Nadeem | school teacher in F-10 | Eid=2027-03-10, exams end=null, mids=2026-11-27, semester start=2027-01-04
++ sn1 | Madam Sana | principal | principal
++ sn2 | Sana | college friend | college
++ rayan | Rayan | student |
++ hj | Haji sb | school driver |
++ amna | Amna | fellow teacher |
++ aa | Asma apa | elder sister |
+
+## 10-22 16:30 en list
+M sn1=Madam Sana:principal, amna=Amna
+E m h sn1,amna | staff meeting with Madam Sana and Amna | today~+0
+C >sn1 | submit the exam paper | by next Wednesday~nx:wed
+> Staff meeting today with our principal Madam Sana, and Amna. I am to submit the exam paper to Madam Sana by next Wednesday.
+
+## 10-26 20:15 mixed storytelling
+M sn2=Sana:college friend
+E m h sn2 | momos with Sana | pichle Hafte wale din~pv:sat
+P Himalayan Momos < sn2
+> Pichle Hafte wale din meri college friend Sana mili, saalon baad, pehchana hi nahi usne pehle. Sana ne kaha Himalayan Momos zaroor try karo, phir hum ne momos khaye.
+
+## 10-29 07:55 en rushed
+M hj=Haji sb
+C <hj | fix the van seat belt | by Saturday~f:sat
+E o p - | parent-teacher day | 12 November~2026-11-12 | t=9:00 am~09:00
+> Haji sb will fix the van seat belt by Saturday. parent-teacher day 12 November 9:00 am.
+
+## 11-02 22:05 mixed rambling
+M aa=Asma apa
+B aa b | 2 January~01-02
+W aa | an air fryer
+> Neend nahi aa rahi, copies check karni thin, khair... Asma apa ki birthday 2 January ko hai aur unko air fryer chahiye, pichle saal bhool gayi thi main.
+
+## 11-05 14:45 en self_correcting
+M amna=Amna
+E m p amna | lesson planning with Amna | Monday~nx:mon | @staff room
+> Lesson planning with Amna tomorrow... no, not tomorrow, Monday, in the staff room.
+
+## 11-08 21:10 mixed rushed
+M aa=Asma apa
+B aa b | 12 January~01-12
+> Asma apa keh rahi hain unki birthday 12 January hai. Mujhe confuse ho gaya.
+
+## 11-10 18:00 en storytelling
+M rayan=Rayan
+C >rayan | write a scholarship recommendation letter | before mids~a-:mids
+> Little Rayan, who never speaks in class, waited outside the staff room for twenty minutes just to ask me for a scholarship recommendation letter. I said I'll write it before mids.
+
+## 11-12 23:30 en rambling
+> Some days the bell is the only thing that makes sense. I'm not recording anything important, I just like hearing myself finish a sentence.
+
+## 11-15 13:20 mixed list
+M sn2=Sana:college, sn1=Madam Sana
+E o t sn2 | Nathia Gali trip with Sana | exams ke baad~a+:exams end | @Nathia Gali
+C <sn1 | approve my leave | Peer tak~nx:mon
+> Do cheezein: college wali Sana ke saath shayad Nathia Gali exams ke baad. Aur Madam Sana meri leave Peer tak approve karengi.
+
+## 11-17 19:35 en rushed
+M hj=Haji sb
+S c=p6-03.c1 done | seat belt fixed
+S c=p6-01.c1 done | submitted the exam paper
+> Haji sb fixed the seat belt, and I submitted that exam paper ages ago.
+
+## 11-19 16:15 en list
+M amna=Amna, aa=Asma apa
+E m h amna | lunch with Amna | yesterday~-1
+E o p aa | mehndi with Asma apa | Friday next week~nw:fri
+> Log: lunch with Amna yesterday. Mehndi with Asma apa Friday next week.
+
+## 11-21 10:50 mixed self_correcting
+M amna=Amna
+C <amna | return the projector remote | Jumeraat tak~nx:thu
+> Amna projector ka remote Budh tak, nahi Jumeraat tak wapis karegi.
+
+
+@ p7 | Ahmed Raza | freelance photographer | Eid=2027-03-10, exams end=2026-12-20, mids=null, semester start=2027-01-28
++ al1 | Ali bhai | studio partner | studio
++ al2 | Ali | nephew | nephew
++ kiran | Kiran | client |
++ waqas | Waqas | videographer |
++ am | Asif mamu | uncle |
++ sherry | Sheheryar | assistant |
+
+## 10-20 20:20 en storytelling
+M al1=Ali bhai:studio partner, kiran=Kiran
+E m h al1,kiran | shoot briefing with Ali bhai and Kiran | this afternoon~+0
+C >kiran | send the quotation | within two days~+2
+> Kiran walked into the studio this afternoon with a forty page mood board, and my studio partner Ali bhai nearly fainted. After the briefing I promised Kiran the quotation within two days.
+
+## 10-24 11:30 mixed rushed
+M sherry=Sherry, waqas=Waqas
+E o p sherry,waqas | pre-wedding shoot with Sherry and Waqas | kal~+1 | @Daman-e-Koh | t=4 pm~16:00
+> Kal 4 pm Daman-e-Koh pe pre-wedding shoot, Sherry aur Waqas saath honge.
+
+## 10-27 22:50 en rambling
+M al2=Ali:nephew
+W al2 | a drone
+B al2 b | 1 December~12-01
+> Editing till my eyes fell out. Oh, and before I forget, my nephew Ali wants a drone, of course he does, he's nine, and his birthday is 1 December.
+
+## 10-31 17:00 en list
+M waqas=Waqas, am=Asif mamu
+C <waqas | send the raw footage | by Tuesday~nx:tue
+P Saddar Camera House < am
+> Pending: Waqas to send me the raw footage by Tuesday. Asif mamu recommends Saddar Camera House for lens repair.
+
+## 11-04 21:25 mixed storytelling
+M al2=Ali:nephew, am=Asif mamu
+E o h al2,am | Lok Virsa with Ali and Asif mamu | pichle Itwaar~pv:sun | @Lok Virsa
+> Pichle Itwaar nephew Ali aur Asif mamu ke saath Lok Virsa gaya, mamu har truck art wale se behas karte rahe aur Ali ne poora din mera camera pakra raha.
+
+## 11-06 09:40 en self_correcting
+M kiran=Kiran
+E o p kiran | product shoot with Kiran | 24 November~2026-11-24 | @studio
+> Product shoot with Kiran at the studio on the 22nd, scratch that, 24 November.
+
+## 11-09 15:10 en rushed
+M al2=Ali:nephew, kiran=Kiran
+B al2 b | 11 December~12-11
+S c=p7-01.c1 done | sent the quotation
+> quotation sent to Kiran. my sister says nephew Ali's birthday is 11 December?? check.
+
+## 11-11 23:15 mixed rambling
+> Aaj kal light jaldi chali jati hai, golden hour bas das minute ka. Kabhi kabhi lagta hai sab kuch phone se hi ho jaye ga, photographer ki zaroorat hi kya.
+
+## 11-14 12:35 en list
+M al1=Ali bhai, sherry=Sherry
+E m h al1 | accounts review with Ali bhai | yesterday~-1
+C >al1 | pay half the studio rent | end of the month~eom
+C >sherry | pay his salary | on the 1st~dom:1
+> Yesterday: accounts review with Ali bhai. I owe Ali bhai half the studio rent end of the month. Sherry's salary to be paid by me on the 1st.
+
+## 11-17 19:50 mixed self_correcting
+M kiran=Kiran
+E o p kiran | product shoot with Kiran | 25 November~2026-11-25 | @studio
+> Kiran ka message aaya, product shoot studio mein 24 nahi, 25 November ko hai.
+
+## 11-20 10:10 en storytelling
+M waqas=Waqas
+E m t waqas | coffee with Waqas | this coming Monday~nx:mon
+E o c - | Hunza tour | after mids~a+:mids
+> The Hunza tour after mids got called off because the pass is snowed in. To cheer me up Waqas said maybe coffee this coming Monday.
+
+## 11-22 16:05 mixed rushed
+M sherry=Sheheryar, al1=Ali bhai
+E m h al1,sherry | studio cleanup with Ali bhai and Sheheryar | aaj~+0
+C <sherry | order new backdrops | teen din mein~+3
+> Aaj Ali bhai aur Sheheryar ke saath studio saaf kiya. Sheheryar teen din mein naye backdrops order karega.
+
+
+@ p8 | Sidra Iqbal | first-year law student living in a hostel | Eid=2027-03-10, exams end=2026-12-12, mids=2026-10-30, semester start=null
++ mh1 | Maham | hostel roommate | roommate
++ mh2 | Maham | debate captain | debate
++ si | Sir Imtiaz | law professor |
++ jaw | Jawad | study partner |
++ abu | Abubakar bhai | brother |
++ pal | Palwasha | hostel neighbour |
+
+## 10-21 21:00 en storytelling
+M mh1=Maham:roommate, pal=Palwasha
+E m h mh1,pal | midnight maggi with Maham and Palwasha | last night~-1
+W pal | a kettle
+> Last night my roommate Maham burnt the maggi and Palwasha still ate it. We sat in the corridor for hours and Palwasha kept sighing that she needs a kettle of her own, she wants one so badly.
+
+## 10-25 14:30 en rushed
+M mh2=Maham:debate captain
+E m p mh2 | debate practice with Maham | Wednesday~nx:wed | t=3pm~15:00
+C >mh2 | draft the opposition case | by Wednesday~nx:wed
+> debate practice w our debate captain Maham Wednesday 3pm, I draft the opposition case for her by Wednesday.
+
+## 10-28 19:45 mixed list
+M si=Sir Imtiaz, jaw=Jawad
+E m h si | office hours with Sir Imtiaz | aaj~+0
+P Pak Law Library < si
+C <jaw | share the torts outline | parson~+2
+> Aaj Sir Imtiaz ke office hours mein gayi. Sir ne Pak Law Library recommend ki. Jawad parson torts outline share karega.
+
+## 11-01 10:20 en rambling
+M abu=Abubakar bhai
+B abu b | 28 November~11-28
+> I miss home a bit, the mess food is all the same colour, anyway Abubakar bhai's birthday is 28 November and I should plan something, I don't know what yet.
+
+## 11-05 22:40 mixed self_correcting
+M jaw=Jawad
+E m p jaw | moot prep with Jawad | Hafte ko~nx:sat | @library
+> Jawad ke saath moot prep Jumay ko, sorry, Hafte ko, library mein.
+
+## 11-07 23:50 en rambling
+M mh1=Maham
+> Can't focus. I was supposed to talk to Maham about the lights but I didn't. Whatever, tomorrow is another day I guess.
+
+## 11-09 13:15 en list
+M abu=Abubakar bhai, mh2=Maham:debate captain
+B abu b | 18 November~11-18
+S c=p8-02.c1 done | drafted the opposition case
+> Two things: Ammi says Abubakar bhai's birthday is 18 November. And the opposition case for debate captain Maham is done.
+
+## 11-12 18:05 mixed storytelling
+M mh2=Maham:debate captain, jaw=Jawad
+E o h mh2,jaw | debate tournament with Maham and Jawad | pichle Itwaar~pv:sun | @Quaid-i-Azam University
+C <mh2 | give back my blazer | Peer ko~nx:mon
+> Pichle Itwaar debate captain Maham aur Jawad ke saath Quaid-i-Azam University mein tournament tha, semi final tak pohanche aur phir judge ne humein dho diya. Maham mera blazer Peer ko wapis degi.
+
+## 11-15 09:30 en self_correcting
+M si=Sir Imtiaz
+E o p - | constitutional law exam | 7 December~2026-12-07 | t=9 am~09:00
+C >si | submit the case brief | in a fortnight~+14
+> Constitutional law exam is on 6 December, no hang on, 7 December, 9 am. And Sir Imtiaz gets my case brief in a fortnight, I promised.
+
+## 11-18 20:30 mixed rushed
+M abu=Abubakar bhai
+E o t abu | trip home with Abubakar bhai | Eid pe~a0:Eid
+C >abu | book bus tickets | jald~?
+> Eid pe shayad Abubakar bhai ke saath ghar jaoon. Bhai ke liye bus tickets jald book karne hain.
+
+## 11-20 17:25 mixed rambling
+M mh1=Maham:roommate, pal=Palwasha
+E m h mh1 | walk with roommate Maham | kal shaam~-1
+W mh1 | fairy lights
+> Kal shaam roommate Maham ke saath walk pe gayi, bas aise hi, thand ho gayi hai ab, Palwasha nahi aayi. Maham ko fairy lights chahiye room ke liye, main soch rahi thi.
+
+## 11-22 12:10 en list
+M jaw=Jawad
+E m p jaw | revision with Jawad | a week from today~+7
+C <jaw | print past papers | soon~?
+> Sunday: revision with Jawad a week from today. He says he'll print past papers soon.

@@ -1,0 +1,326 @@
+{
+  "p1": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": null
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": "2026-10-31"
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": "2027-01-25"
+    }
+  ],
+  "p2": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": "2027-03-10"
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": null
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": "2026-12-05"
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": "2027-01-18"
+    }
+  ],
+  "p3": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": "2027-03-10"
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": "2026-12-10"
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": null
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": "2027-02-01"
+    }
+  ],
+  "p4": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": "2027-03-10"
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": "2026-12-22"
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": "2026-11-30"
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": null
+    }
+  ],
+  "p5": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": null
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": "2026-12-15"
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": "2026-12-01"
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": "2027-01-11"
+    }
+  ],
+  "p6": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": "2027-03-10"
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": null
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": "2026-11-27"
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": "2027-01-04"
+    }
+  ],
+  "p7": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": "2027-03-10"
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": "2026-12-20"
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": null
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": "2027-01-28"
+    }
+  ],
+  "p8": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": "2027-03-10"
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": "2026-12-12"
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": "2026-10-30"
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": null
+    }
+  ],
+  "dev": [
+    {
+      "name": "Eid",
+      "aliases": [
+        "eid"
+      ],
+      "date": "2027-03-10"
+    },
+    {
+      "name": "exams end",
+      "aliases": [
+        "exams",
+        "finals",
+        "end of exams"
+      ],
+      "date": null
+    },
+    {
+      "name": "mids",
+      "aliases": [
+        "midterms",
+        "mid terms",
+        "mid exams"
+      ],
+      "date": "2026-12-03"
+    },
+    {
+      "name": "semester start",
+      "aliases": [
+        "new semester",
+        "start of semester",
+        "semester starts"
+      ],
+      "date": "2027-01-20"
+    }
+  ]
+}
