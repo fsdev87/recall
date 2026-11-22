@@ -11,7 +11,7 @@ from app.services import embed
 def fake_api(monkeypatch):
     @contextmanager
     def no_log(*args, **kwargs):
-        yield SimpleNamespace()
+        yield SimpleNamespace(tokens_in=None, latency_ms=None)
 
     monkeypatch.setattr(embed, "record_call", no_log)
     requests = []

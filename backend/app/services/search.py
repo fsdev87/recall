@@ -41,9 +41,7 @@ def _filters(user_id: uuid.UUID, start: dt.date | None, end: dt.date | None, per
         conditions.append(or_(and_(*recorded), in_range))
     if person_id:
         about = [
-            select(Mention.entry_id).where(
-                Mention.person_id == person_id, Mention.resolution.in_(("auto", "user_confirmed"))
-            ),
+            select(Mention.entry_id).where(Mention.person_id == person_id),
             select(Event.entry_id).join(event_people).where(event_people.c.person_id == person_id, current(Event)),
             select(Commitment.entry_id).where(Commitment.counterpart_person_id == person_id, current(Commitment)),
             select(Wish.entry_id).where(Wish.person_id == person_id, current(Wish)),

@@ -2,7 +2,7 @@
 
 import logging
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 
@@ -23,6 +23,8 @@ class CallStats:
     tokens_out: int | None = None
     audio_seconds: float | None = None
     ok: bool = True
+    latency_ms: int | None = None  # set by the caller when backoff or the cache would distort it
+    cached: bool = False
 
     @property
     def cost_usd(self) -> float | None:
@@ -32,6 +34,10 @@ class CallStats:
             price_in, price_out = TOKEN_PRICES[self.model]
             return (self.tokens_in * price_in + (self.tokens_out or 0) * price_out) / 1_000_000
         return None
+
+
+# Evaluation runs listen here to total latency and cost without reading the shared table back.
+observers: list[Callable[[str, CallStats, int], None]] = []
 
 
 @contextmanager
@@ -50,7 +56,11 @@ def record_call(
         stats.ok = False
         raise
     finally:
-        latency_ms = round((time.perf_counter() - started) * 1000)
+        latency_ms = stats.latency_ms
+        if latency_ms is None:
+            latency_ms = round((time.perf_counter() - started) * 1000)
+        for observe in observers:
+            observe(kind, stats, latency_ms)
         log.info(
             "kind=%s model=%s prompt_version=%s entry_id=%s latency_ms=%s ok=%s",
             kind, model, prompt_version, entry_id, latency_ms, stats.ok,

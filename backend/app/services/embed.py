@@ -6,7 +6,7 @@ from google.genai import types
 
 from app.config import get_settings
 from app.models import EMBEDDING_DIM
-from app.services import llm
+from app.services import cache, llm, retry
 from app.services.calls import record_call
 
 
@@ -28,10 +28,18 @@ class GeminiEmbedder:
             task_type=None if self.uses_prefix else task,
         )
         with record_call("embed", model=self.model, entry_id=entry_id) as stats:
-            response = llm.gemini().models.embed_content(model=self.model, contents=text, config=config)
-            if response.usage_metadata:
-                stats.tokens_in = response.usage_metadata.prompt_token_count
-            vector = response.embeddings[0].values
+            key = cache.key_of("embed", self.model, text, EMBEDDING_DIM, task)
+            if saved := cache.read(key):
+                vector = saved["vector"]
+                stats.tokens_in, stats.latency_ms, stats.cached = saved["tokens_in"], saved["latency_ms"], True
+            else:
+                response, stats.latency_ms = retry.with_backoff(
+                    lambda: llm.gemini().models.embed_content(model=self.model, contents=text, config=config)
+                )
+                if response.usage_metadata:
+                    stats.tokens_in = response.usage_metadata.prompt_token_count
+                vector = response.embeddings[0].values
+                cache.write(key, {"vector": vector, "tokens_in": stats.tokens_in, "latency_ms": stats.latency_ms})
             if len(vector) != EMBEDDING_DIM:
                 raise ValueError(f"expected {EMBEDDING_DIM} dimensions, got {len(vector)}")
         norm = math.sqrt(sum(v * v for v in vector)) or 1.0

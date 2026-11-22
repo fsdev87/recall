@@ -173,7 +173,8 @@ The LLM never computes dates. It passes the question's time phrase to `resolve_t
 - `GET /health`
 - `POST /entries/voice` (multipart), `POST /entries/text {text, recorded_at?}`, `POST /entries/screenshot` (multipart)
 - `GET /entries`, `GET /entries/{id}`, `PATCH /entries/{id} {raw_text}`, `DELETE /entries/{id}`
-- `GET /entries/{id}/review`, `POST /entries/{id}/commit {edits, rejected, mention_decisions}`
+- `GET /entries/{id}/review`, `POST /entries/{id}/commit {edits?, rejected?, mention_decisions?, keep?}`
+- `GET /entries/{id}/audio`, `GET /entries/{id}/image`
 - `GET /facts/{type}/{id}/history`, `PATCH /facts/{type}/{id}`
 - `POST /ask {text, mode?}`
 - `POST /corrections/{id}/apply`, `POST /corrections/{id}/dismiss`
@@ -270,7 +271,7 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 
 - **D18 Hedges.** Code downgrades a planned event containing might, maybe, probably or "inshallah if" to tentative. Other hedges are left to the prompt.
 - **D19 Meetings.** Counts use current events with `event_type = meeting` and `modality = happened`. "Last seen" uses any event that happened with that person.
-- **D20 Identity.** The trailing "h" rule applies to words of five or more letters ending in "ah". Two same-name people in one entry are both left unresolved. The context score uses only the relation so far; co-mention and place overlap (§6.4 step 3) are P2.
+- **D20 Identity.** The trailing "h" rule applies to words of five or more letters ending in "ah". Two same-name people in one entry are both left unresolved. The context score adds relation, honorific, co-mention and place overlap (see D39).
 - **D21 Search** reads committed entries only. A date filter matches the recording date or the date of a current event in that entry.
 - **D22 Agent.** It can only pass dates and person ids that a tool returned for the same question. When an answer touches an open conflict, code appends both values.
 - **D23 Deletion.** All suggestions of the entry are removed, and each live calendar event gets one delete suggestion. People left with no references are removed unless they have notes. A content-free `entry.deleted` audit row remains.
@@ -278,8 +279,8 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 
 ### API and build status
 
-- **D25 Built:** `GET /health`, `POST /entries/voice`, `POST /entries/text`, `GET /entries`, `GET /entries/{id}`, `DELETE /entries/{id}`, `POST /ask`, `GET /people`, `GET /people/{id}`. Every other endpoint in §9 returns 501 with the planned phase.
-- **D26 Until commit exists (P2),** nothing can become confirmed, so `/ask` answers "I don't know based on your entries." and profiles are empty. This is R2 working as intended.
+- **D25 Built:** health, capture (voice, text), entries (list, get, edit, delete, review, commit, files), anchors, `/ask`, people (list, profile). Every other endpoint in §9 returns 501 with the planned phase.
+- **D26 File endpoints.** `GET /entries/{id}/audio` and `/image` were added to §9, because the review screen (§8) plays and shows the original.
 - **D27 Until the intent classifier exists (§6.7, P3),** `/ask` always returns `intent = question` and treats corrections as questions. It has no write tools.
 - **D28 Contracts.** Upload fields are `audio` and `image`. For endpoints returning 501, the types in `frontend/lib/api.ts` are the provisional contract.
 - **D29 Phases.** §12 gives no phase for anchors, inbox, export, delete-all or entry editing. The 501 messages put anchors in P2 (dates need them) and the others in P3.
@@ -293,3 +294,17 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 - **D34 Logs.** The database URL and its parts, the API keys and the calendar id are masked in every log line and traceback. SQL errors omit their parameters.
 - **D35 Connections.** Each process uses at most 7 database connections, because the Supabase session pooler allows 15 in total.
 - **D36 Deploy tooling.** `backend/scripts/deploy_render.py` and `deploy_vercel.py` make deploys repeatable. Vercel uploads come from a `git archive`, so ignored secret files in the working folder cannot be uploaded.
+
+### Capture, identity, review (P2)
+
+- **D37 Prompts.** `extract_v3` is the rules in `extract_v3_zero.md` plus the examples in `extract_v3_examples.jsonl`. The rules alone are the zero-shot baseline, so the two differ only by the examples. Extraction runs at temperature 0.
+- **D38 A new relation is asked about (differs from §6.4 step 4).** A single exact-name candidate is auto-linked only if the entry states no telling relation, or one that person is known to have. "My cousin Hamza", when the only known Hamza has no recorded relation, is `unresolved`, because linking would silently merge two people (R5). Vague words (friend, yaar) and synonyms (uni, classmate) do not cause questions.
+- **D39 Honorifics and context.** A new person is labelled as spoken ("Hamza bhai"), and the alias is still normalised. Honorific, relation, co-mention and place overlap only rank candidates at review. In a question, an honorific or disambiguator that fits exactly one person selects that person.
+- **D40 Resolution at commit.** Names are resolved again at review and commit, because another entry may have created the person since extraction. "Confirm all" accepts auto links and new people, and refuses an unresolved name that a kept fact needs.
+- **D41 Two same-name people in one entry.** A fact goes to the one whose words it contains. Otherwise its link is `shared` and the user says whose it is (`facts` in the decision). An `ignore` decision drops a name.
+- **D42 Review edits.** An edit at review is also a new version, so history keeps what was extracted (R4). A person is learned from a decision: the alias, and the relation if none was known. Initials are never learned as aliases.
+- **D43 Entry edits.** The model is called first, so a failure changes nothing. Unconfirmed proposals are replaced. Confirmed facts stay current until the edit is committed. The diff compares with what was extracted last time, so a user's earlier correction is not undone by unchanged text. Removed facts are retired at commit unless listed in `keep`.
+- **D44 Roman Urdu dates.** `dates.py` translates weekday, relative and "ke baad / se pehle / tak" phrases before the rules run. "shaam 5 baje" is 17:00, "5 baje" stays empty.
+- **D45 Setting an anchor** re-resolves facts still waiting for review. Confirmed facts only change through an edit.
+- **D46 Provider calls.** One retry policy (exponential backoff, honouring the server's delay, none for an exhausted daily quota). Logged latency is the successful attempt, without waiting. A disk cache exists for evaluation only.
+- **D47 Voice smoke test** uses offline TTS (`pyttsx3`, in `requirements-dev.txt`) and is never evaluation data.

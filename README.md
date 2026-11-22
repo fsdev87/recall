@@ -28,13 +28,12 @@ steps are in [DEPLOYMENT.md](DEPLOYMENT.md). There is no login yet: use syntheti
 
 | works now | returns 501 until built |
 |---|---|
-| voice and text capture up to `review` | review and commit (P2) |
-| list, get and delete entries | anchors, merge and split (P2) |
-| `/ask` agent | corrections, commitments, dashboard, conflicts, suggestions, inbox, export (P3) |
+| voice and text capture, review and commit | merge and split (P3) |
+| list, edit and delete entries, anchors | fact edits, corrections, commitments, dashboard (P3) |
+| `/ask` agent | conflicts, suggestions, inbox, export (P3) |
 | people list and profiles | screenshots (P5) |
 
-Only confirmed facts are used for answers and profiles, so until commit is built `/ask` answers
-"I don't know based on your entries."
+Only confirmed facts are used for answers and profiles.
 
 ## Layout
 
@@ -138,6 +137,16 @@ alembic downgrade -1                              # undo the last one
 There is one initial revision, `0001_v2`. Add new revisions rather than editing it. A database still
 on v1's `0001` has to be emptied first. A new table also needs
 `ALTER TABLE <name> ENABLE ROW LEVEL SECURITY`, otherwise Supabase exposes it through its REST API.
+
+## Demo data
+
+```bash
+cd backend && python scripts/seed.py
+```
+
+Seeds 12 entries through the API and checks the results. `--reset` replaces an earlier seed and
+deletes nothing else. `python scripts/smoke_voice.py` tests the voice endpoint
+(`pip install -r requirements-dev.txt` first).
 
 ## Tests and eval
 

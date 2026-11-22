@@ -35,6 +35,7 @@ from app.models import (
 from app.services import dates, identity, llm, search
 from app.services.calls import record_call
 from app.services.facts import current
+from app.services.history import happened
 
 log = logging.getLogger("recall.agent")
 
@@ -46,33 +47,6 @@ MAX_ROWS = 50
 _TYPE_OF = {model: name for name, model in FACT_MODELS.items()}
 
 # ---------- Reading facts ----------
-
-
-def happened(
-    db: Session, user_id: uuid.UUID, person_id: int, today: dt.date
-) -> list[tuple[Event, dt.date | None, bool]]:
-    """(event, day, day_is_recording_day) for current events with this person that took place, newest first."""
-    rows = db.execute(
-        select(Event, Entry.recorded_at)
-        .join(event_people, event_people.c.event_id == Event.id)
-        .join(Entry, Entry.id == Event.entry_id)
-        .where(
-            Event.user_id == user_id,
-            event_people.c.person_id == person_id,
-            Event.modality == "happened",
-            current(Event),
-        )
-    ).all()
-    found = []
-    for event, recorded_at in rows:
-        day, estimated = event.event_date, False
-        if day is None and not event.date_phrase:
-            # "Had lunch with Ali" with no time said: use the recording day, and say that it is one.
-            day, estimated = dates.local_date(recorded_at), True
-        if day and day > today:
-            continue
-        found.append((event, day, estimated))
-    return sorted(found, key=lambda row: (row[1] or dt.date.min, row[0].id), reverse=True)
 
 
 def _person(person: Person | None) -> dict | None:
@@ -158,7 +132,7 @@ def resolve_person(db: Session, user_id: uuid.UUID, name: str, question: str = "
     ]
     if len(found) == 1 and found[0].match == "exact":
         return {"status": "resolved", **people[0]}
-    return {"status": "ambiguous", "options": people}
+    return {"status": "ambiguous", "asked": identity.display_name(name), "options": people}
 
 
 def last_seen(
@@ -682,7 +656,7 @@ def answer_question(db: Session, user_id: uuid.UUID, question: str, mode: str = 
                     if len(labels) == 1:
                         question_back = f"Did you mean {labels[0]}?"
                     else:
-                        question_back = f"Which {options[0]['name']}: {', '.join(labels[:-1])} or {labels[-1]}?"
+                        question_back = f"Which {result['asked']}: {', '.join(labels[:-1])} or {labels[-1]}?"
                     refs = [
                         {"id": o["person_id"], "display_name": o["name"], "disambiguator": o["disambiguator"]}
                         for o in options
