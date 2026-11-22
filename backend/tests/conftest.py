@@ -107,6 +107,7 @@ def logged_calls(monkeypatch):
         yield SimpleNamespace(add=rows.append, commit=lambda: None)
 
     monkeypatch.setattr(calls, "get_sessionmaker", lambda: session)
+    monkeypatch.setattr(calls, "submit", lambda write, row: write(row))
     return rows
 
 

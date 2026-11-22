@@ -78,7 +78,8 @@ def test_count_meetings_in_range(db, user_id, memory):
 
 def test_list_meetings_labels_plans_and_leaves_out_cancelled(db, user_id, memory):
     meetings = agent.list_meetings(db, user_id, memory.ali, today=TODAY)["meetings"]
-    assert sorted(m["modality"] for m in meetings) == ["happened"] * 4 + ["planned", "tentative"]
+    assert sorted(m["modality"] for m in meetings) == ["happened"] * 5 + ["planned", "tentative"]
+    assert [m["event_type"] for m in meetings].count("occasion") == 1  # listed here, not counted as a meeting
 
 
 def test_list_commitments(db, user_id, memory):
@@ -235,7 +236,7 @@ def reply(text=None, call=None, **args):
 def scripted(monkeypatch):
     @contextmanager
     def no_log(*args, **kwargs):
-        yield SimpleNamespace()
+        yield SimpleNamespace(latency_ms=None)
 
     monkeypatch.setattr(agent, "record_call", no_log)
 
@@ -308,7 +309,7 @@ def test_conflicts_show_both_values(db, user_id, memory, make_entry, scripted):
     )
     result = agent.answer_question(db, user_id, "When is Ali's birthday?")
     assert result["answer_type"] == "conflict"
-    assert "day 25" in result["answer"] and "day 26" in result["answer"]
+    assert "25 November" in result["answer"] and "26 November" in result["answer"]
     assert {c["entry_id"] for c in result["citations"]} == {memory.id, second.id}
 
 
@@ -316,3 +317,121 @@ def test_at_most_five_tool_calls(db, user_id, memory, scripted):
     scripted(*[reply(call="resolve_person", name="Ali")] * (agent.MAX_TOOL_CALLS + 3))
     result = agent.answer_question(db, user_id, "Ali?")
     assert len(result["tools_used"]) == agent.MAX_TOOL_CALLS
+
+
+# ---------- Every tool in SPEC 7.3 ----------
+
+
+def test_resolve_time_range_tool(db, user_id):
+    turn = agent.Turn("What did I do last month?", NOW)
+    found = agent.run_tool(db, user_id, turn, "resolve_time_range", {"phrase": "last month"})
+    assert found == {"resolved": True, "start": "2026-10-01", "end": "2026-10-31"}
+    assert turn.allowed_dates == {"2026-10-01", "2026-10-31"}
+
+
+def test_an_anchor_without_a_date_has_no_range(db, user_id):
+    anchors = [SimpleNamespace(name="Eid", aliases=[], date=None)]
+    turn = agent.Turn("What happens after Eid?", NOW, anchors=anchors)
+    assert agent.run_tool(db, user_id, turn, "resolve_time_range", {"phrase": "after Eid"})["resolved"] is False
+
+
+def test_resolve_person_tool(db, user_id, make_person):
+    ali = make_person("Ali")
+    make_person("Hamza", "uni")
+    make_person("Hamza", "cousin")
+    assert agent.resolve_person(db, user_id, "Ali bhai")["person_id"] == ali.id
+    assert agent.resolve_person(db, user_id, "Hamza")["status"] == "ambiguous"
+    assert agent.resolve_person(db, user_id, "Zara") == {"status": "not_found"}
+
+
+def test_list_meetings_for_everyone_in_a_range(db, user_id, memory):
+    found = agent.list_meetings(db, user_id, None, TODAY, dt.date(2026, 11, 30), today=TODAY)["meetings"]
+    assert sorted(m["modality"] for m in found) == ["happened", "planned", "tentative"]
+    planned = next(m for m in found if m["modality"] == "planned")
+    assert (planned["weekday"], planned["when"]) == ("Wednesday", "upcoming")
+
+
+def test_profile_lists_upcoming_events(db, user_id, memory):
+    upcoming = agent.get_person_profile(db, user_id, memory.ali, today=TODAY)["upcoming_events"]
+    assert {"planned", "tentative"} <= {event["modality"] for event in upcoming}
+
+
+def test_get_important_dates_tool(db, user_id, memory, make_person):
+    found = agent.get_important_dates(db, user_id, memory.ali, today=TODAY)["important_dates"][0]
+    assert (found["date_text"], found["next_date"], found["days_until"]) == ("25 November", "2026-11-25", 7)
+    assert agent.get_important_dates(db, user_id, make_person("Nobody").id, today=TODAY)["found"] is False
+
+
+def test_list_conflicts_tool(db, user_id, memory, make_person):
+    first = db.query(ImportantDate).one()
+    fields = {"user_id": user_id, "entry_id": memory.id, "source_span": "x", "status": "confirmed"}
+    other = ImportantDate(**fields, person_id=memory.ali, kind="birthday", month=11, day=26)
+    db.add(other)
+    db.flush()
+    db.add(Conflict(user_id=user_id, fact_type="important_date", fact_a_id=first.id, fact_b_id=other.id, field="day"))
+    db.commit()
+    assert len(agent.list_conflicts(db, user_id, memory.ali, today=TODAY)["conflicts"]) == 1
+    assert agent.list_conflicts(db, user_id, make_person("Nobody").id, today=TODAY)["found"] is False
+
+
+def test_tools_see_only_this_users_facts(db, memory):
+    import uuid
+
+    stranger = uuid.uuid4()
+    assert agent.list_meetings(db, stranger, today=TODAY)["found"] is False
+    assert agent.list_commitments(db, stranger, today=TODAY)["found"] is False
+    assert agent.next_occurrence(db, stranger, today=TODAY)["found"] is False
+    assert agent.get_person_profile(db, stranger, memory.ali, today=TODAY) == {"found": False}
+
+
+def test_route_tools_and_latency_are_logged(db, user_id, memory, scripted, seen_ali, monkeypatch):
+    logged = []
+    monkeypatch.setattr(agent, "log_route", lambda *args: logged.append(args))
+    scripted(*seen_ali, reply(f"Recently [entry:{memory.id}]"))
+    result = agent.answer_question(db, user_id, "When did I see Ali?")
+    mode, route, used, latency_ms, version = logged[0]
+    assert (mode, route, used, version) == ("agent", "sql", ["resolve_person", "last_seen"], agent.PROMPT_VERSION)
+    assert latency_ms == result["latency_ms"]
+
+
+@pytest.mark.parametrize(
+    "written, expected",
+    [
+        ("On Friday 21 November 2026 you walked", "On Saturday 21 November 2026 you walked"),
+        ("Monday, 24 November 2026", "Tuesday, 24 November 2026"),
+        ("on Tuesday 17 November 2026", "on Tuesday 17 November 2026"),
+        ("on Friday 31 November 2026", "on Friday 31 November 2026"),
+        ("on Friday", "on Friday"),
+    ],
+)
+def test_weekdays_come_from_the_calendar(written, expected):
+    assert agent.fix_weekdays(written) == expected
+
+
+@pytest.mark.parametrize(
+    "answer, gap",
+    [
+        ("Sara wants a Kindle. Her birthday is not recorded in your entries.", True),
+        ("Sara wants a Kindle; her birthday isn't mentioned.", True),
+        ("I don't have her birthday.", True),
+        ("Sara ki birthday entries mein nahi hai.", True),
+        ("Sara might visit on Friday; it is not confirmed.", False),
+        ("The date was recorded on 17 November 2026.", False),
+        ("Ali recommended Monal.", False),
+    ],
+)
+def test_an_admitted_gap_is_partial(answer, gap):
+    assert agent.admits_a_gap(answer) is gap
+
+
+def test_calls_are_logged_without_waiting(monkeypatch, logged_calls):
+    from app.services import calls
+
+    queued = []
+    monkeypatch.setattr(calls, "submit", lambda write, row: queued.append((write, row)))
+    with calls.record_call("probe"):
+        pass
+    assert logged_calls == []
+    write, row = queued[0]
+    write(row)
+    assert [r.kind for r in logged_calls] == ["probe"]
