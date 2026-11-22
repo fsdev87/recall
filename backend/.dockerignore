@@ -1,0 +1,9 @@
+.env
+.env.*
+*.json
+secrets/
+uploads/
+.venv/
+venv/
+**/__pycache__/
+.pytest_cache/
