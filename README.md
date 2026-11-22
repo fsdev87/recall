@@ -14,6 +14,16 @@ voice / text / screenshot -> extraction (LLM proposes) -> code resolves dates an
 
 **AI proposes, code decides, the user confirms.**
 
+## Live
+
+| | URL |
+|---|---|
+| Frontend | https://recall-six-pearl.vercel.app |
+| API | https://recall-api-ojmv.onrender.com ([health](https://recall-api-ojmv.onrender.com/health), [docs](https://recall-api-ojmv.onrender.com/docs)) |
+
+The API sleeps when idle, so the first request can take about a minute. Redeploy and configuration
+steps are in [DEPLOYMENT.md](DEPLOYMENT.md). There is no login yet: use synthetic data only.
+
 ## Status
 
 | works now | returns 501 until built |
@@ -160,6 +170,6 @@ a prompt, add a new file in `app/prompts/` and update `PROMPT_VERSION` in the ma
 ## Limitations
 
 - **No auth in A3.** There is one demo user, so anyone who can reach the API can read and delete
-  everything. Don't expose it publicly with real notes.
+  everything, including on the deployed URL. Use synthetic data only.
 - Uploads live on local disk, which Render wipes on each deploy (Supabase Storage is A4).
 - Date phrases are understood in English, plus `aaj`, `kal` and `parson`.

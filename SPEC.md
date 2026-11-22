@@ -292,3 +292,4 @@ Choices made from 22 Nov 2026 onwards, where the sections above left something o
 - **D33 Migrations.** The container runs `alembic upgrade head` only if `RUN_MIGRATIONS` is `true`. It is `false` by default, so a push cannot change the shared database by accident.
 - **D34 Logs.** The database URL and its parts, the API keys and the calendar id are masked in every log line and traceback. SQL errors omit their parameters.
 - **D35 Connections.** Each process uses at most 7 database connections, because the Supabase session pooler allows 15 in total.
+- **D36 Deploy tooling.** `backend/scripts/deploy_render.py` and `deploy_vercel.py` make deploys repeatable. Vercel uploads come from a `git archive`, so ignored secret files in the working folder cannot be uploaded.
