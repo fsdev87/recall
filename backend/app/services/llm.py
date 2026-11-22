@@ -54,7 +54,7 @@ def generate(stats: CallStats, contents, config: types.GenerateContentConfig) ->
 Output = TypeVar("Output", bound=BaseModel)
 
 
-def structured(kind: str, version: str, contents, schema: type[Output]) -> Output:
+def structured(kind: str, version: str, contents, schema: type[Output], entry_id: int | None = None) -> Output:
     """One structured answer, retried once if it does not validate."""
     model = get_settings().gemini_model
     config = types.GenerateContentConfig(
@@ -66,7 +66,7 @@ def structured(kind: str, version: str, contents, schema: type[Output]) -> Outpu
     )
     request = contents
     for attempt in (1, 2):
-        with record_call(kind, model=model, prompt_version=version) as stats:
+        with record_call(kind, model=model, prompt_version=version, entry_id=entry_id) as stats:
             raw = generate(stats, request, config).text or ""
             try:
                 return schema.model_validate_json(raw)

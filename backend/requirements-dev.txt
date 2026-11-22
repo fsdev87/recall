@@ -1,3 +1,8 @@
 -r requirements.txt
 # Scripts only, never in the deployed image.
 pyttsx3==2.99
+# OCR baseline (SPEC 6.8), models are inside the wheel.
+rapidocr==3.10.0
+onnxruntime==1.32.0
+# Renders test images with the Chrome already installed, no browser download.
+playwright==1.65.2

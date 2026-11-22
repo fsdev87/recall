@@ -414,6 +414,45 @@ def resolve_correction(
     return resolve_date(phrase, now, prefer, anchors)
 
 
+# ---------- Dates and times as printed on posters and tickets (SPEC 6.8) ----------
+
+_TO = r"\s*(?:-|–|—|to|till|until|&|and)\s*"
+
+
+def resolve_printed(phrase: str | None, recorded_at: dt.datetime, anchors: Iterable[Anchor] = ()) -> Resolution:
+    """Resolved against the upload time, forwards. A range is its first day."""
+    if not phrase:
+        return Resolution(None, None, False, "no_phrase")
+    text = " ".join(phrase.casefold().split())
+    text = re.sub(r"^(?:date|dated|when|on)\s*:\s*", "", text)
+    text = re.sub(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})\b", r"\1/\2/\3", text)
+    text = re.sub(rf"^(?:{_WEEKDAY}|sat|sun)\b[\s,.|-]+(?=.*\d)", "", text)
+    day, month, year = r"(\d{1,2})(?:st|nd|rd|th)?", rf"({_MONTH})\.?", r"(?:,?\s*(\d{4}))?"
+    if match := re.match(rf"{day}{_TO}\d{{1,2}}(?:st|nd|rd|th)?\s+{month}{year}", text):  # 28-30 November
+        text = " ".join(part for part in match.groups() if part)
+    elif match := re.match(rf"{month}\s+{day}{_TO}\d{{1,2}}(?:st|nd|rd|th)?{year}(?!\d)", text):  # Nov 28-30
+        text = " ".join(part for part in (match[2], match[1], match[3]) if part)
+    elif match := re.match(rf"{day}\s+{month}{year}{_TO}\d{{1,2}}\S*\s+(?:{_MONTH})\.?{year}", text):  # 28 Nov - 2 Dec
+        text = " ".join(part for part in (match[1], match[2], match[3] or match[4]) if part)
+    text = re.sub(r"(?<=[a-z])\.(?=\s|,|$)", "", text)
+    return resolve(text, recorded_at, "future", anchors)
+
+
+def resolve_printed_time(text: str | None) -> dt.time | None:
+    """The start of a printed time: "7-10 PM" is 19:00 and "11 - 2 pm" is 11:00."""
+    value = " ".join((text or "").casefold().split())
+    start, end = r"(\d{1,2})(?:[:.](\d\d))?", r"(\d{1,2})(?:[:.](\d\d))?\s?([ap])\.?m\b"
+    if match := re.search(rf"(?<![\d:.]){start}{_TO}{end}", value):
+        first, last, half = int(match[1]), int(match[3]), match[5]
+        if 1 <= first <= 12 and 1 <= last <= 12 and int(match[2] or 0) < 60:
+            if first % 12 > last % 12:
+                half = "a" if half == "p" else "p"  # the range crosses noon or midnight
+            return dt.time(first % 12 + (12 if half == "p" else 0), int(match[2] or 0))
+    if match := re.fullmatch(r"([01]\d|2[0-3])([0-5]\d) ?(?:hrs|hours|h)", value):
+        return dt.time(int(match[1]), int(match[2]))
+    return resolve_time(text)
+
+
 def resolve_month_day(
     phrase: str, recorded_at: dt.datetime, prefer: Prefer = "future"
 ) -> tuple[int, int, int | None] | None:

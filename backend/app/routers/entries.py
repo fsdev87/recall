@@ -13,14 +13,14 @@ from sqlalchemy.orm import Session, selectinload
 from app.config import get_settings
 from app.deps import DB, UserId
 from app.models import Entry
-from app.routers.stub import NOT_BUILT, not_built
 from app.schemas import CommitIn, EntryOut, EntryPatchIn, ReviewOut, TextEntryIn
-from app.services import changes, deletion, ingest, review, revision
+from app.services import changes, deletion, ingest, review, revision, screenshots, vision
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 log = logging.getLogger("recall.entries")
 
 MAX_AUDIO_BYTES = 25 * 1024 * 1024  # Groq free-tier limit
+MAX_IMAGE_BYTES = 10 * 1024 * 1024  # sent to Gemini inline
 AUDIO_SUFFIXES = {".flac", ".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".ogg", ".wav", ".webm"}
 # Browser recordings often arrive as "blob", with only a content type to go on.
 CONTENT_TYPES = {
@@ -61,7 +61,10 @@ def _create(db: Session, user_id: uuid.UUID, **fields) -> Entry:
     db.add(entry)
     db.commit()
     entry_id = entry.id
-    ingest.process_entry(db, entry)
+    if entry.kind == "screenshot":
+        screenshots.process(db, entry)
+    else:
+        ingest.process_entry(db, entry)
     db.expire_all()
     return _load(db, user_id, entry_id)
 
@@ -98,9 +101,26 @@ def create_from_text(db: DB, user_id: UserId, body: TextEntryIn):
     )
 
 
-@router.post("/screenshot", responses=NOT_BUILT)
-def create_from_screenshot():
-    raise not_built("P5")
+@router.post("/screenshot", response_model=EntryOut, status_code=201)
+def create_from_screenshot(
+    db: DB,
+    user_id: UserId,
+    image: Annotated[UploadFile, File()],
+    recorded_at: Annotated[dt.datetime | None, Form()] = None,
+):
+    data = image.file.read(MAX_IMAGE_BYTES + 1)
+    if not data:
+        raise HTTPException(400, "The image file is empty")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(413, "The image is larger than 10 MB")
+    if not (kind := vision.image_type(data)):
+        raise HTTPException(415, "Upload a PNG, JPEG or WebP image")
+
+    folder = get_settings().upload_dir
+    folder.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}{kind[0]}"
+    (folder / filename).write_bytes(data)
+    return _create(db, user_id, kind="screenshot", image_path=filename, recorded_at=_recorded_at(recorded_at))
 
 
 @router.get("", response_model=list[EntryOut])

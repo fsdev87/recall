@@ -1,6 +1,7 @@
 import uuid
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import field_validator
@@ -34,6 +35,8 @@ class Settings(BaseSettings):
     # "today" and "last Tuesday" depend on the user's wall clock, not on UTC.
     app_timezone: str = "Asia/Karachi"
     upload_dir: Path = BACKEND_DIR / "uploads"
+    # "ocr" is the baseline in SPEC 6.8 and needs requirements-dev.txt.
+    screenshot_engine: Literal["vlm", "ocr"] = "vlm"
     # An API request cannot wait long. Evaluation runs raise both and switch the cache on.
     llm_max_attempts: int = 4
     llm_max_wait_s: float = 15

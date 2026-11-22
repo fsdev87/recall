@@ -1,8 +1,6 @@
 // Typed client for every endpoint in SPEC section 9.
 //
-// Helpers marked "501" are not built on the backend yet and throw ApiError with status 501.
-// Their request and response types are the provisional contract until they are built.
-// Everything else mirrors backend/app/schemas.py.
+// The types mirror backend/app/schemas.py.
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
@@ -428,10 +426,11 @@ export function createTextEntry(text: string, recordedAt?: Date): Promise<Entry>
   return send("POST", "/entries/text", { text, recorded_at: recordedAt?.toISOString() });
 }
 
-/** 501 */
-export function createScreenshotEntry(image: Blob): Promise<Entry> {
+/** PNG, JPEG or WebP, up to 10 MB. A 201 can carry status "failed", like a voice entry. */
+export function createScreenshotEntry(image: Blob, recordedAt?: Date): Promise<Entry> {
   const form = new FormData();
   form.append("image", image);
+  if (recordedAt) form.append("recorded_at", recordedAt.toISOString());
   return request("/entries/screenshot", { method: "POST", body: form });
 }
 
