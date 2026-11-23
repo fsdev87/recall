@@ -1,0 +1,24 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "13px"}}}%%
+gantt
+    title Recall delivery plan (A3 due 28 Nov 2026, then A4 by week)
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Backend and AI
+    P1 to P6 backend, AI pipelines, deploy :done, p1, 2026-11-20, 3d
+    E1 evaluation harness and first runs   :done, e1, 2026-11-22, 2d
+    Remaining evaluation runs              :e2, 2026-11-24, 3d
+    section Frontend and docs
+    Screens, PR1 to PR4                    :done, f1, 2026-11-23, 1d
+    Proposal, diagrams, Lean Canvas        :active, d1, 2026-11-23, 2d
+    Live testing and fixes on previews     :f2, 2026-11-24, 3d
+    section Both members
+    Datasets drafted                       :done, ds, 2026-11-21, 2d
+    Label verification and kappa           :v1, 2026-11-24, 2d
+    Audio recordings, WER run              :r1, 2026-11-25, 2d
+    Demo rehearsal                         :x1, 2026-11-27, 1d
+    A3 submission                          :milestone, m1, 2026-11-28, 0d
+    section A4
+    W1 auth and RLS, Supabase Storage      :a1, 2026-11-30, 7d
+    W2 F7 weekly reflection, Gmail         :a2, 2026-12-07, 7d
+    W3 local mode, identity hints, fixes   :a3, 2026-12-14, 7d
+    W4 usability test, paper, pitch        :a4, 2026-12-21, 7d
