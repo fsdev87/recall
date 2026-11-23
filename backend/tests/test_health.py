@@ -21,3 +21,10 @@ def test_cors_allows_configured_origins(origin):
 def test_cors_rejects_other_origins():
     response = client.get("/health", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_cors_allows_this_projects_vercel_previews_only():
+    preview = "https://recall-qgb3zoqi7-mustafa-farazs-projects.vercel.app"
+    assert client.get("/health", headers={"Origin": preview}).headers["access-control-allow-origin"] == preview
+    for other in ("https://recall-x-someone-else.vercel.app", "https://evil.example/recall-a-mustafa-farazs-projects.vercel.app"):
+        assert "access-control-allow-origin" not in client.get("/health", headers={"Origin": other}).headers
