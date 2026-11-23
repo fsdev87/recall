@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     google_service_account_json: str = ""
     google_calendar_id: str = ""
     frontend_origin: str = ""
+    # Vercel preview deployments of this project only (one per pull request), so previews can call the API.
+    frontend_origin_regex: str = r"https://recall-[a-z0-9]+-mustafa-farazs-projects\.vercel\.app"
     demo_user_id: uuid.UUID = uuid.UUID("00000000-0000-4000-8000-000000000001")
 
     whisper_model: str = "whisper-large-v3"
