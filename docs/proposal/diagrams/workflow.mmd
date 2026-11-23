@@ -1,0 +1,33 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "15px"}}}%%
+flowchart TD
+    U1([User records a voice note, types text or uploads a screenshot]):::human
+    T[Transcription<br/>Groq Whisper large-v3]:::ai
+    V[Screenshot reading<br/>Gemini vision]:::ai
+    X[Extraction into structured candidates<br/>Gemini, JSON schema]:::ai
+    VAL[Schema and span validation<br/>retry once, else failed]:::code
+    D[Date resolution<br/>dates.py, anchors]:::code
+    I[Identity resolution<br/>aliases, honorifics, context score]:::code
+    P[(Pending facts)]:::store
+    R([Review screen: user edits, rejects,<br/>picks the person, confirms]):::human
+    C[Commit transaction: confirm facts,<br/>detect conflicts, match status updates,<br/>create calendar suggestions]:::code
+    M[(Confirmed memory<br/>Postgres + pgvector)]:::store
+    Q([User asks a question or states a correction]):::human
+    AG[Q&A agent with read-only tools<br/>SQL tools or hybrid search]:::ai
+    A([Answer with citations, or I don't know,<br/>or a proposed correction]):::human
+    S([Reminders: user approves or dismisses]):::human
+    G[Google Calendar API<br/>test calendar]:::ext
+
+    U1 -->|voice| T --> X
+    U1 -->|text| X
+    U1 -->|image| V --> VAL
+    X --> VAL --> D --> I --> P --> R --> C --> M
+    C -->|suggestion| S -->|approve only| G
+    Q --> AG -->|tools read| M
+    AG --> A
+    A -->|correction approved| C
+
+    classDef ai fill:#ede9fe,stroke:#6d28d9,color:#1e1b4b
+    classDef code fill:#e0f2fe,stroke:#0369a1,color:#082f49
+    classDef human fill:#dcfce7,stroke:#15803d,color:#052e16
+    classDef store fill:#f5f5f4,stroke:#57534e,color:#1c1917
+    classDef ext fill:#ffedd5,stroke:#c2410c,color:#431407
