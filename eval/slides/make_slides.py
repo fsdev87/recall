@@ -361,7 +361,7 @@ def comparison(deck: Deck, r: dict, raw: dict):
         rows.append(["Transcription", "WER", "pending", "pending", "needs our 60 recordings"])
     two = lambda value: f"{value:.2f}"
     add("Extraction", "F1", r["extraction"]["zero_shot"]["micro"]["f1"], r["extraction"]["few_shot"]["micro"]["f1"],
-        "examples fix format and edge cases", "the rules carry it, examples add little", "examples mislead, trim them",
+        "small gain, mostly status updates", "the rules carry it, examples add little", "examples mislead, trim them",
         show=two)
     add("Dates", "accuracy", r["dates"]["dateparser_only"]["overall"]["accuracy"],
         r["dates"]["ours"]["overall"]["accuracy"], "rules add Urdu, anchors, weekdays", "rules add little",
@@ -385,7 +385,7 @@ def comparison(deck: Deck, r: dict, raw: dict):
         rows.append(["Screenshots", "all fields right", "pending", "pending", "waits for quota"])
     else:
         add("Screenshots", "all fields right", r["screenshots"]["ocr_llm"]["all_fields_right"]["rate"],
-            r["screenshots"]["vlm"]["all_fields_right"]["rate"], "layout helps the model pick fields",
+            r["screenshots"]["vlm"]["all_fields_right"]["rate"], "vision slightly ahead, OCR a close fallback",
             "OCR is a viable fallback", "OCR + LLM is better here")
     for row in rows:
         key = row[0].split(":")[0].lower().replace("q&a", "qa")
