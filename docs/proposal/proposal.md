@@ -73,7 +73,7 @@ Table 3 lists the features. Core features are required for the final product; ex
 
 The Assignment 3 target agreed with the supervisor is F1 to F6 complete and integrated, F8 basic and F9 mostly, which is roughly 65 to 70 percent of the product. Figure 1 shows the end-to-end workflow, with AI components, deterministic code, user actions and external systems in different colours.
 
-![Figure 1. End-to-end workflow of Recall. Purple: AI components. Blue: deterministic code. Green: user actions and approvals. Orange: external system. Grey: storage.](diagrams/workflow.png){width=78%}
+![Figure 1. End-to-end workflow of Recall. Purple: AI components. Blue: deterministic code. Green: user actions and approvals. Orange: external system. Grey: storage.](diagrams/workflow.png){width=52%}
 
 ## 4. System Components and Architecture
 
@@ -133,7 +133,7 @@ Recall uses six of the technique categories in the course menu, including agenti
 
 The agent's routing rule is stated in its system prompt and evaluated separately (Figure 3). Questions about when, last, first, how many, how often, before or after, the next birthday or what is due go to SQL tools. Descriptive or fuzzy questions go to `search_entries`. Mixed questions use both. The model passes the question's time phrase to `resolve_time_range`, which is code, and then calls the SQL tools with real dates. After the model answers, code checks that every cited entry came from a tool result, rewrites any weekday that does not match its date, appends both values when an answer touches an open conflict, and marks an answer as partial when part of the question has no evidence.
 
-![Figure 3. How the Ask box routes text: corrections become proposals, questions go to SQL tools, hybrid search or both, and code checks the answer.](diagrams/qa_routing.png){width=100%}
+![Figure 3. How the Ask box routes text: corrections become proposals, questions go to SQL tools, hybrid search or both, and code checks the answer.](diagrams/qa_routing.png){width=55%}
 
 ## 6. Technical Alternatives
 
