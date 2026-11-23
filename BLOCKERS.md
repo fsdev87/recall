@@ -47,16 +47,14 @@ removes the limit: the whole evaluation costs roughly one or two US dollars at l
 
 ## B3 Three final checks were not run (23 Nov 2026)
 
-**Status:** open, the owner decides.
+**Status:** item 1 done; items 2 and 3 open, the owner decides.
 
 Claude Code's permission classifier denied one combined command ("Undermining Oversight") without saying
 which part it objected to, so none of it was retried another way. It would have:
 
-1. changed one phrase on slide 7 from "examples fix format and edge cases" to "small gain, mostly status
-   updates". **The current phrase claims more than the data shows** (0.993 vs 0.981 F1). To change it, edit
-   that string in `eval/slides/make_slides.py` and run `python eval/slides/make_slides.py`;
-   since the 23 November run, slide 7 also says "layout helps the model pick fields" for screenshots, where
-   the vision model leads OCR by only 92% to 90%. That overclaims too and waits for the same decision;
+1. changed one phrase on slide 7 that claimed more than the data shows. **Done on 23 November** at the
+   owner's request: extraction now reads "small gain, mostly status updates" and screenshots "vision
+   slightly ahead, OCR a close fallback";
 2. run a schema validator on `eval_results.pptx`. The deck does open and export in PowerPoint;
 3. render the two Mermaid diagrams in `docs/UNDERSTAND.md` offline with a copy of Mermaid from npm.
    Open the file on GitHub to check that they render.

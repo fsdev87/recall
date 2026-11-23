@@ -116,9 +116,9 @@ Details are in [BLOCKERS.md](BLOCKERS.md).
   The owner runs `deploy_vercel.py deploy`, moves the project, pays for Pro, or makes the repo public.
 - **B2** Gemini's free tier allows 500 calls a day per model and the evaluation needs about 1,400. Rerun
   on later days (it resumes) or use a paid key (roughly one or two US dollars).
-- **B3** Three final checks were not run after a permission denial: a wording fix on slide 7 that currently
-  overclaims, deck schema validation, and rendering the guide's diagrams. The Docker image's contents
-  were also never inspected.
+- **B3** Two final checks were not run after a permission denial: deck schema validation and rendering
+  the guide's diagrams. The Docker image's contents were also never inspected. (The slide 7 wording is
+  fixed.)
 
 ## Decisions the team should look at
 
