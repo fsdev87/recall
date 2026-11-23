@@ -1,10 +1,10 @@
 """Setup, dataset loading, measurement and result files, shared by every component."""
 
 import datetime as dt
-import hashlib
 import json
 import logging
 import sys
+import time
 from collections import Counter
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from app import logs
 from app.config import get_settings
-from app.services import cache, calls, retry
+from app.services import calls, retry
 
 __all__ = ["DATA", "EVAL", "RESULTS", "ROOT"]
 QuotaExhausted = retry.QuotaExhausted
@@ -61,30 +61,6 @@ def personas() -> dict[str, dict]:
     return {p["key"]: {**p, "anchors": anchors[p["key"]]} for p in found if p["split"] == "test"}
 
 
-# ---------- Resuming across days ----------
-
-
-def row_key(component: str, *parts) -> str:
-    """A graded row stays valid while the model, the code, the prompts and the gold stay the same."""
-    app, digest = ROOT / "backend" / "app", hashlib.sha256()
-    files = [app / "services" / f"{name}.py" for name in ("agent", "corrections", "dates", "identity", "search")]
-    files += [app / "prompts" / f"{name}.md" for name in ("agent_v4", "intent_v1", "correct_v2")]
-    files += [EVAL / "judge_prompt.md", DATA / "extraction" / "test.jsonl", DATA / "anchors.json"]
-    for path in files:
-        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
-    return cache.key_of(component, get_settings().gemini_model, digest.hexdigest(), *parts)
-
-
-def saved_row(key: str) -> dict | None:
-    return cache.read(key)
-
-
-def keep_row(key: str, row: dict) -> None:
-    # Database ids change on every load, so agent prompts can't be cached. The graded row can.
-    if not row.get("error"):
-        cache.write(key, row)
-
-
 # ---------- Measuring ----------
 
 
@@ -121,7 +97,8 @@ def measure():
 
     def observe(kind, stats, latency_ms):
         measured.calls.append(
-            {"kind": kind, "model": stats.model, "latency_ms": latency_ms, "cost_usd": stats.cost_usd, "ok": stats.ok}
+            {"kind": kind, "model": stats.model, "latency_ms": latency_ms, "cost_usd": stats.cost_usd, "ok": stats.ok,
+             "cached": bool(getattr(stats, "cached", False))}
         )
 
     calls.observers.append(observe)
@@ -156,8 +133,14 @@ def performance(items: list[dict], requests: int | None = None) -> dict:
     }
 
 
-def attempt(work) -> tuple[object, dict]:
-    """(result, measurement). An exhausted daily quota stops the component; anything else is a failed request."""
+def attempt(work, wall: bool = False) -> tuple[object, dict]:
+    """(result, measurement). An exhausted daily quota stops the component; anything else is a failed request.
+
+    Latency is the sum of provider and tool times (D71), or with `wall` the request's wall-clock time (D78):
+    what a user waits for once calls overlap. Backoff sleeps are taken out, and a call served from the
+    evaluation cache counts with the time it took when it was really made.
+    """
+    started, slept = time.perf_counter(), retry.waited_s()
     with measure() as measured:
         try:
             result, error = work(), None
@@ -165,7 +148,13 @@ def attempt(work) -> tuple[object, dict]:
             raise
         except Exception as problem:
             result, error = None, type(problem).__name__  # the message could quote a key or an id
-    return result, {**measured.summary(), "error": error}
+    summary = {**measured.summary(), "error": error}
+    if wall:
+        elapsed = (time.perf_counter() - started - (retry.waited_s() - slept)) * 1000
+        replayed = sum(c["latency_ms"] or 0 for c in measured._provider() if c.get("cached"))
+        summary |= {"latency_ms": round(max(elapsed, 0) + replayed), "latency_kind": "wall",
+                    "provider_and_tool_ms": measured.latency_ms}
+    return result, summary
 
 
 # ---------- Scores ----------

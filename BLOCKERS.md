@@ -20,30 +20,26 @@ backend tests and preview all passed, and the second push made no git deployment
 
 ## B2 The Gemini free quota is smaller than the evaluation (22 Nov 2026)
 
-**Status:** open, finishes by rerunning on later days. Nothing in the app is blocked.
+**Status:** open by design: we stay on the free tier. It finishes by running once a day.
 
-The free tier allows 500 `generateContent` requests a day for each model (429
-`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, reset at midnight Pacific, 13:00 in Pakistan). A
-full evaluation needs about 1,400 on `gemini-3.5-flash-lite`, so about three days.
+The free tier allows 500 requests a day for each model, reset at midnight Pacific time (13:00 in Pakistan;
+12:00 while the US is on daylight time). The deployed app and the evaluation now use different keys
+(D74), so evaluating never starves the demo, and neither key falls back to the other.
 
-What was done:
+What was done (D76, D77):
 
-- the app falls back to `gemini-3.1-flash-lite` (its own quota) when the daily quota is gone (D68);
-- the evaluation saves incomplete results and resumes from its cache (D69);
-- numbers measured on the fallback model are labelled interim and kept apart.
+- every prediction is stored in `eval/predictions/` apart from its score, so nothing is paid for twice
+  and fixing labels costs no requests (`python eval/scripts/rescore.py`);
+- each run counts its own requests per model and stops cleanly at 450;
+- `eval/scripts/resume_daily.ps1` resumes in a fixed order and rebuilds results.md and the slides.
 
-To finish, after each reset until no section of `eval/results/results.md` says INCOMPLETE or interim:
+To finish, once a day after the reset, until results.md says neither INCOMPLETE nor interim:
 
-```bash
-python eval/scripts/run_eval.py all
+```powershell
+powershell -ExecutionPolicy Bypass -File eval/scripts/resume_daily.ps1
 ```
 
-```bash
-python eval/slides/make_slides.py
-```
-
-Running it uses up the shipped model's quota for that day, so don't do it just before a demo. A paid key
-removes the limit: the whole evaluation costs roughly one or two US dollars at list price.
+Then commit `eval/predictions/` and `eval/results/`. STATUS.md says how many days are left.
 
 ## B3 Three final checks were not run (23 Nov 2026)
 

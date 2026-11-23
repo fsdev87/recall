@@ -1,3 +1,5 @@
+import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -22,11 +24,32 @@ from app.routers import (
 )
 
 logs.configure()
+log = logging.getLogger("recall.main")
+WARM_CONNECTIONS = 2
+
+
+def warm_pool() -> None:
+    """Open a couple of database connections before the first request needs them (TLS to the pooler)."""
+    from sqlalchemy import text
+
+    from app.db import get_engine
+
+    try:
+        engine = get_engine()
+        held = [engine.connect() for _ in range(WARM_CONNECTIONS)]
+        for connection in held:
+            connection.execute(text("select 1"))
+        for connection in held:
+            connection.close()  # back to the pool, still open
+    except Exception as error:  # a cold first request is better than a failed start
+        log.warning("could not warm the database pool: %s", type(error).__name__)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     get_settings().upload_dir.mkdir(parents=True, exist_ok=True)
+    if get_settings().database_url:
+        threading.Thread(target=warm_pool, name="warm-pool", daemon=True).start()  # never delays /health
     yield
 
 

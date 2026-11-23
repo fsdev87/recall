@@ -18,6 +18,14 @@ PROMPTS_DIR = Path(__file__).resolve().parents[1] / "prompts"
 log = logging.getLogger("recall.llm")
 RECHECK_S = 15 * 60
 _exhausted_until: dict[str, float] = {}
+# Called with the model name before every real Gemini request, retries included. Empty in the app; the
+# evaluation installs its daily budget here (eval/scripts/evallib/budget.py).
+request_hooks: list = []
+
+
+def before_request(model: str) -> None:
+    for hook in request_hooks:
+        hook(model)
 
 
 @lru_cache
@@ -58,9 +66,14 @@ def _generate(stats: CallStats, contents, config: types.GenerateContentConfig) -
         response = types.GenerateContentResponse.model_validate(saved["response"])
         stats.latency_ms, stats.cached = saved["latency_ms"], True
     else:
-        response, stats.latency_ms = retry.with_backoff(
-            lambda: gemini().models.generate_content(model=stats.model, contents=contents, config=config)
-        )
+        try:
+            response, stats.latency_ms = retry.with_backoff(
+                lambda: before_request(stats.model)
+                or gemini().models.generate_content(model=stats.model, contents=contents, config=config)
+            )
+        except retry.QuotaExhausted as error:
+            error.model = getattr(error, "model", None) or stats.model  # which model's quota is gone
+            raise
         if key:
             body = response.model_dump(mode="json", exclude_none=True, exclude={"sdk_http_response", "parsed"})
             cache.write(key, {"response": body, "latency_ms": stats.latency_ms})

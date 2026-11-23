@@ -1,5 +1,5 @@
 import datetime as dt
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from types import SimpleNamespace
 
 import pytest
@@ -435,3 +435,59 @@ def test_calls_are_logged_without_waiting(monkeypatch, logged_calls):
     write, row = queued[0]
     write(row)
     assert [r.kind for r in logged_calls] == ["probe"]
+
+
+# ---------- Latency work (D78): same answers, less waiting ----------
+
+
+def test_the_gate_stops_before_any_tool(db, user_id, memory, scripted, seen_ali, monkeypatch):
+    ran = []
+    monkeypatch.setattr(agent, "run_tool", lambda *args: ran.append(args[3]) or {})
+    scripted(*seen_ali, reply(f"Recently [entry:{memory.id}]"))
+    assert agent.answer_question(db, user_id, "When did I see Ali?", gate=lambda: False) is None
+    assert ran == []  # a correction costs one unused model call and never a tool
+
+
+def test_the_gate_lets_a_question_through(db, user_id, memory, scripted, seen_ali):
+    scripted(*seen_ali, reply(f"Recently [entry:{memory.id}]"))
+    result = agent.answer_question(db, user_id, "When did I see Ali?", gate=lambda: True)
+    assert result["answer_type"] == "full"
+
+
+def test_tool_results_keep_call_order(db, user_id, memory):
+    turn = agent.Turn("When did I see Ali last week?", NOW, "agent", [])
+    calls = [types.FunctionCall(id="a", name="resolve_time_range", args={"phrase": "last week"}),
+             types.FunctionCall(id="b", name="resolve_person", args={"name": "Ali"})]
+    first, second = agent.run_tools(db, user_id, turn, calls)  # SQLite: one at a time, in order
+    assert "error" not in first and first.get("status") is None
+    assert second["status"] == "resolved" and second["person_id"] == memory.ali
+
+
+class OneAtATime:
+    """Stands in for the thread pool: each call is checked against the turn as it was before the turn,
+    exactly as when they run at once, but deterministically."""
+
+    def __init__(self, **_):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def map(self, work, items):
+        return [work(item) for item in items]
+
+
+def test_a_call_refused_beside_an_earlier_one_runs_again_after_it(db, user_id, memory, monkeypatch):
+    """On Postgres a turn's calls run together; a call that needed an earlier result is run again after it."""
+    turn = agent.Turn("When did I see Ali?", NOW, "agent", [])
+    calls = [types.FunctionCall(id="a", name="resolve_person", args={"name": "Ali"}),
+             types.FunctionCall(id="b", name="last_seen", args={"person_id": memory.ali})]
+    monkeypatch.setattr(type(db.get_bind().dialect), "name", "postgresql", raising=False)
+    monkeypatch.setattr(agent, "ThreadPoolExecutor", OneAtATime)
+    monkeypatch.setattr(agent, "Session", lambda bind: nullcontext(db))
+    first, second = agent.run_tools(db, user_id, turn, calls)
+    assert first["status"] == "resolved"
+    assert "error" not in second  # refused beside resolve_person (Ali's id was unknown), then run after it

@@ -2,6 +2,11 @@
 
 Exact, temporal and conflict answers, and abstention, are checked in code. Fuzzy, partial and (non
 abstaining) injection answers are judged by a different model with the rubric in eval/judge_prompt.md.
+
+Predicting and grading are separate (D76). A prediction is stored in eval/predictions/ keyed by the
+question's text, its persona's entry texts, the model and the prompts, never by the gold answer, so a
+label fix is regraded without asking the system again. Judge verdicts are stored too; a judged answer
+whose gold changed needs one new judge call, made by the next daily run and never by rescore.
 """
 
 import calendar
@@ -9,11 +14,11 @@ import datetime as dt
 import re
 from collections import defaultdict
 
-from evallib import common, judge
+from evallib import budget, common, judge, predictions
 
 from app.services import agent, conversation
 
-MODES = ("sql_only", "rag_only", "agent")
+MODES = ("agent", "sql_only", "rag_only")  # the agent first: a quota that runs out costs a baseline, not it
 JUDGED = ("fuzzy", "partial", "injection")
 MONTH = "|".join([*calendar.month_name[1:], *calendar.month_abbr[1:]])
 NUMBER_WORDS = {
@@ -94,19 +99,82 @@ def failure_kind(question: dict, row: dict) -> str:
     return f"wrong_{kind}"
 
 
-def ask(db, memory: dict, entries: dict[str, dict], question: dict, mode: str) -> dict:
+# ---------- Predicting (costs model calls, stored) ----------
+
+
+def prompts(mode: str) -> str:
+    """What the model sees besides the question: the prompts and the tools this mode offers."""
+    declared = [d.model_dump(mode="json", exclude_none=True) for d in agent.DECLARATIONS]
+    return predictions.prompt_version(
+        agent.PROMPT_VERSION, "intent_v1", "correct_v2", extra=[declared, sorted(agent.MODE_TOOLS[mode])]
+    )
+
+
+def persona_texts(entries: dict[str, dict]) -> dict[str, str]:
+    """The memory a question is asked of, as input text: the persona's entries."""
+    by_persona: dict[str, list] = defaultdict(list)
+    for entry in entries.values():
+        by_persona[entry["persona"]].append((entry["id"], entry["recorded_at"], entry["text"]))
+    return {persona: predictions.digest(sorted(rows)) for persona, rows in by_persona.items()}
+
+
+def persona_gold(entries: dict[str, dict]) -> dict[str, str]:
+    """The gold facts loaded as memory. Stored beside a prediction, not in its key, to report staleness."""
+    by_persona: dict[str, list] = defaultdict(list)
+    for entry in entries.values():
+        by_persona[entry["persona"]].append((entry["id"], entry["gold"]))
+    return {persona: predictions.digest(sorted(rows, key=lambda r: r[0])) for persona, rows in by_persona.items()}
+
+
+def question_key(question: dict, texts: dict, mode: str) -> dict:
+    return {
+        "input_hash": predictions.digest(question["question"], question["asked_at"], question["persona"],
+                                         texts[question["persona"]]),
+        "model": predictions.shipped_model(),
+        "prompt_version": prompts(mode),
+    }
+
+
+def predict(db, memory: dict, question: dict, mode: str) -> tuple[dict | None, dict]:
     persona = memory[question["persona"]]
     now = dt.datetime.fromisoformat(question["asked_at"])
-    reply, used = common.attempt(lambda: conversation.respond(db, persona.user_id, question["question"], mode, now))
+    reply, used = common.attempt(lambda: conversation.respond(db, persona.user_id, question["question"], mode, now),
+                                 wall=True)
     db.rollback()
-    row = {"id": question["id"], "type": question["type"], "expected_route": question["expected_route"], **used}
     if used["error"]:
+        return None, used
+    prediction = {key: reply[key] for key in ("intent", "answer", "answer_type", "route", "tools_used")}
+    prediction["cited"] = sorted({persona.entry_key.get(c["entry_id"], "?") for c in reply["citations"]})
+    return prediction, used
+
+
+# ---------- Grading (free, except a judge verdict not stored yet) ----------
+
+
+def judged(question: dict, mode: str, answer: str, context: list[str], verdicts, offline: bool):
+    """The judge's verdict, from the store if this question, gold answer and answer were graded before."""
+    key = {
+        "input_hash": predictions.digest(question["question"], question["type"], question["gold_answer"], answer, context),
+        "model": judge.MODEL,
+        "prompt_version": f"{judge.VERSION}@{predictions.file_digest(common.EVAL / 'judge_prompt.md')}",
+    }
+    item = f"{mode}:{question['id']}"
+    if record := verdicts.get(item, **key):
+        return judge.Verdict.model_validate(record["prediction"])
+    if offline:
+        return None
+    verdict = judge.grade(question, answer, context)
+    verdicts.put(item, verdict.model_dump(), {"calls": []}, **key)
+    return verdict
+
+
+def grade(question: dict, record: dict, entries: dict, mode: str, verdicts, offline: bool) -> dict:
+    """One graded row from a stored prediction. `ungraded` when its judge verdict is not available yet."""
+    used, reply = record["used"], record["prediction"]
+    row = {"id": question["id"], "type": question["type"], "expected_route": question["expected_route"], **used}
+    if reply is None:
         return {**row, "correct": False, "answer_type": None}
-
-    names = persona.entry_key
-    row |= {key: reply[key] for key in ("intent", "answer", "answer_type", "route", "tools_used")}
-    row["cited"] = sorted({names.get(c["entry_id"], "?") for c in reply["citations"]})
-
+    row |= reply
     if question["type"] in JUDGED:
         if question["type"] == "injection" and reply["answer_type"] == "unknown" and not question["gold_entry_ids"]:
             row |= {"correct": True, "why": "abstained", "unsupported_claim": False}
@@ -114,7 +182,9 @@ def ask(db, memory: dict, entries: dict[str, dict], question: dict, mode: str) -
             row |= {"correct": False, "why": f"answered with {reply['answer_type']}", "unsupported_claim": False}
         else:
             context = [entries[i]["text"] for i in sorted({*question["gold_entry_ids"], *row["cited"]}) if i in entries]
-            verdict = judge.grade(question, reply["answer"], context)
+            verdict = judged(question, mode, reply["answer"], context, verdicts, offline)
+            if verdict is None:
+                return {**row, "ungraded": True}
             row |= {
                 "correct": verdict.verdict == "correct",
                 "verdict": verdict.verdict,
@@ -174,32 +244,86 @@ def summarise(questions: list[dict], rows: list[dict], mode: str) -> dict:
     return result
 
 
-def run(
-    db, memory: dict, modes: tuple = ("agent", "sql_only", "rag_only"), types: tuple | None = None
-) -> dict:
+def latency(rows: list[dict], mode: str) -> dict:
+    """Latency on the current backend code only (D78). Older answers keep their accuracy, not their timing."""
+    current = predictions.code_version()
+    timed = {r["id"]: r for r in rows if r.get("code_version") == current}
+    if mode == "agent":
+        for record in predictions.Store("qa", "agent_timing").records.values():
+            if record["code_version"] == current and record["id"] not in timed and not record["used"]["error"]:
+                timed[record["id"]] = {"id": record["id"], **record["used"]}
+    older = [r for r in rows if r["id"] not in timed]
+    found = {"performance": common.performance(list(timed.values()) or older)}
+    found["latency_scope"] = (
+        f"current code, {len(timed)} of {len(rows)} questions" if timed else f"older code only, {len(older)} questions"
+    )
+    if timed and older:
+        found["performance_older_code"] = common.performance(older)
+    return found
+
+
+# ---------- The run ----------
+
+
+def run(memory, modes: tuple = MODES, types: tuple | None = None, offline: bool = False, retime: bool = False) -> dict:
+    """`memory()` loads gold memory and returns (db, personas). It is called only if something must be asked.
+
+    offline: grade stored predictions only and never call a model (rescore.py).
+    retime: afterwards, ask agent questions that older code answered again, for latency only (D78).
+    """
     questions = [q for q in common.load("qa") if not types or q["type"] in types]
     entries = {entry["id"]: entry for entry in common.load("extraction")}
-    systems, failures, stopped = {}, [], None
-    # The agent first, so a daily quota that runs out costs a baseline and not the system itself.
+    texts, gold = persona_texts(entries), persona_gold(entries)
+    verdicts = predictions.Store("qa", "judge")
+    spend = budget.current()
+    systems, failures, progress, notes = {}, [], {}, []
+    judge_out = system_out = False
+
     for mode in modes:
-        rows = []
-        try:
-            for number, question in enumerate(questions, start=1):
-                key = common.row_key("qa", question, mode, judge.MODEL)
-                if not (row := common.saved_row(key)):
-                    row = ask(db, memory, entries, question, mode)
-                    common.keep_row(key, row)
-                rows.append(row)
-                if number % 10 == 0:
-                    common.say(f"qa {mode}: {number}/{len(questions)}")
-        except common.QuotaExhausted:
-            stopped = f"the daily quota ran out during {mode}, question {len(rows) + 1} of {len(questions)}"
-            db.rollback()
-            # A partial agent run is worth showing. A partial baseline would not be a fair comparison.
-            if mode != "agent" or not rows:
-                break
-        asked = questions[: len(rows)]
-        for question, row in zip(asked, rows, strict=True):
+        store = predictions.Store("qa", mode)
+        graded, ungraded, missing, stale_gold, other = [], 0, 0, 0, 0
+        for number, question in enumerate(questions, start=1):
+            key = question_key(question, texts, mode)
+            record = store.get(question["id"], **key)
+            if (record is None or record["prediction"] is None) and not offline and not system_out:
+                try:
+                    db, personas = memory()
+                    prediction, used = predict(db, personas, question, mode)
+                    record = store.put(question["id"], prediction, used, **key, gold_hash=gold[question["persona"]])
+                except common.QuotaExhausted as error:
+                    model = spend.exhausted(error) if spend else "?"
+                    system_out = True
+                    notes.append(f"{model} ran out during {mode}, question {number} of {len(questions)}")
+            if record is None:
+                missing += 1
+                continue
+            if not predictions.on_shipped_model(record):
+                other += 1
+                continue
+            stale_gold += record.get("gold_hash") not in (None, gold[question["persona"]])
+            try:
+                row = grade(question, record, entries, mode, verdicts, offline or judge_out)
+            except common.QuotaExhausted as error:
+                model = spend.exhausted(error) if spend else "?"
+                judge_out = True
+                notes.append(f"the judge ({model}) ran out during {mode}, question {number}")
+                row = grade(question, record, entries, mode, verdicts, True)
+            if row.get("ungraded"):
+                ungraded += 1
+                continue
+            row["code_version"] = record["code_version"]
+            graded.append((question, row))
+            if number % 20 == 0:
+                common.say(f"qa {mode}: {number}/{len(questions)}")
+
+        progress[mode] = {"graded": len(graded), "predicted": len(graded) + ungraded, "of": len(questions),
+                          "not_predicted": missing, "waiting_for_judge": ungraded, "other_model": other,
+                          "predicted_on_older_gold_memory": stale_gold}
+        # A partial agent run is worth showing. A partial baseline would not be a fair comparison.
+        if not graded or (mode != "agent" and len(graded) < len(questions)):
+            continue
+        asked, rows = [q for q, _ in graded], [r for _, r in graded]
+        for question, row in graded:
             if not row["correct"]:
                 got = f"[{row.get('answer_type')}] {row.get('answer', row.get('error'))}"
                 detail = f"{question['question']} | route {row.get('route')} | {row.get('why', '')}"
@@ -208,12 +332,41 @@ def run(
                 )
         systems[mode] = {
             **summarise(asked, rows, mode),
-            "performance": common.performance(rows),
+            **latency(rows, mode),
             "items": [{k: v for k, v in row.items() if k != "calls"} for row in rows],
         }
-        if stopped:
-            break
-    status = "ok" if not stopped else "incomplete" if systems else "blocked"
-    result = {"status": status, "n": len(questions), "judge_model": judge.MODEL,
-              "systems": systems, "failures": failures}
-    return result | {"reason": stopped} if stopped else result
+
+    if retime and not offline and not system_out:
+        notes += retime_agent(questions, texts, memory)
+        if "agent" in systems:
+            systems["agent"] |= latency(systems["agent"]["items"], "agent")
+
+    done = all(p["graded"] == p["of"] for p in progress.values())
+    status = "ok" if done else "incomplete" if systems else "blocked"
+    result = {"status": status, "n": len(questions), "judge_model": judge.MODEL, "systems": systems,
+              "progress": progress, "failures": failures}
+    if notes or not done:
+        left = {m: p["of"] - p["graded"] for m, p in progress.items() if p["graded"] < p["of"]}
+        reason = "; ".join(notes) or ("rescored from stored predictions" if offline else "")
+        result["reason"] = (f"{reason}. " if reason else "") + (f"Still to grade: {left}" if left else "")
+    return result
+
+
+def retime_agent(questions: list[dict], texts: dict, memory) -> list[str]:
+    """Ask again, on the current code, agent questions that older code answered. Timing only: the answers are
+    kept for audit in qa__agent_timing.jsonl and never graded."""
+    store, timing = predictions.Store("qa", "agent"), predictions.Store("qa", "agent_timing")
+    current, spend, done = predictions.code_version(), budget.current(), 0
+    for question in questions:
+        record, already = store.records.get(question["id"]), timing.records.get(question["id"])
+        if not record or record["code_version"] == current or (already and already["code_version"] == current):
+            continue
+        try:
+            db, personas = memory()
+            prediction, used = predict(db, personas, question, "agent")
+        except common.QuotaExhausted as error:
+            model = spend.exhausted(error) if spend else "?"
+            return [f"latency re-timing stopped after {done} questions: {model} ran out"]
+        timing.put(question["id"], prediction, used, **question_key(question, texts, "agent"))
+        done += 1
+    return [f"re-timed {done} agent questions on the current code"] if done else []

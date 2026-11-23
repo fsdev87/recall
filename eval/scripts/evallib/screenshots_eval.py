@@ -3,7 +3,7 @@
 import datetime as dt
 import re
 
-from evallib import common
+from evallib import common, predictions
 from evallib.dates_eval import anchor_objects
 
 from rapidfuzz import fuzz
@@ -43,15 +43,35 @@ def stored(reading: vision.Reading, item: dict, anchors: list) -> dict:
     }
 
 
-def run() -> dict:
+def predicted(store, item: dict, engine: str, offline: bool) -> tuple[vision.Reading | None, dict]:
+    """The stored reading of these image bytes with this engine and prompt, or a new one (D76)."""
+    path = common.ROOT / item["image_path"]
+    prompt = vision.VLM_PROMPT if engine == "vlm" else vision.OCR_PROMPT
+    key = {"input_hash": predictions.file_digest(path), "model": predictions.shipped_model(),
+           "prompt_version": predictions.prompt_version(prompt, extra=engine)}
+    record = store.get(item["id"], **key)
+    if not record or (record["used"]["error"] and not offline):  # a failed request is asked again
+        if offline:
+            raise predictions.Missing(f"no stored reading for {item['id']}")
+        reading, used = common.attempt(lambda: vision.read(path, engine=engine))
+        output = None if reading is None else {"fields": reading.fields.model_dump(mode="json"), "text": reading.text,
+                                               "engine": reading.engine, "prompt_version": reading.prompt_version}
+        record = store.put(item["id"], output, used, **key)
+    if (output := record["prediction"]) is None:
+        return None, record["used"]
+    fields = vision.Screenshot.model_validate(output["fields"])
+    return vision.Reading(fields, output["text"], output["engine"], output["prompt_version"]), record["used"]
+
+
+def run(offline: bool = False) -> dict:
     items, anchors = common.load("screenshots"), anchor_objects()
     systems, failures, stopped = {}, [], []
     for system, engine in (("vlm", "vlm"), ("ocr_llm", "ocr")):
         rows, spent = [], []
+        store = predictions.Store("screenshots", system)
         for number, item in enumerate(items, start=1):
-            path = common.ROOT / item["image_path"]
             try:
-                reading, used = common.attempt(lambda: vision.read(path, engine=engine))
+                reading, used = predicted(store, item, engine, offline)
             except common.QuotaExhausted:
                 stopped.append(f"{system} stopped after {number - 1} of {len(items)}")
                 break
