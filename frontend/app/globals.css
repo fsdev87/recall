@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Thin scrollbars for the horizontal nav and tab rows. */
+nav,
+[role="tablist"] {
+  scrollbar-width: none;
+}
+nav::-webkit-scrollbar,
+[role="tablist"]::-webkit-scrollbar {
+  display: none;
+}
