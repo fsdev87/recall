@@ -1,4 +1,6 @@
 import math
+import threading
+from collections import OrderedDict
 from functools import lru_cache
 from typing import Protocol
 
@@ -17,8 +19,12 @@ class Embedder(Protocol):
 
 
 class GeminiEmbedder:
+    QUERY_CACHE = 512  # questions repeat ("when did I last see Ali?"), entries do not
+
     def __init__(self, model: str):
         self.model = model
+        self._queries: OrderedDict[str, list[float]] = OrderedDict()
+        self._lock = threading.Lock()
         # gemini-embedding-2 takes the task as a text prefix; older models take task_type.
         self.uses_prefix = model.startswith("gemini-embedding-2")
 
@@ -33,9 +39,14 @@ class GeminiEmbedder:
                 vector = saved["vector"]
                 stats.tokens_in, stats.latency_ms, stats.cached = saved["tokens_in"], saved["latency_ms"], True
             else:
-                response, stats.latency_ms = retry.with_backoff(
-                    lambda: llm.gemini().models.embed_content(model=self.model, contents=text, config=config)
-                )
+                try:
+                    response, stats.latency_ms = retry.with_backoff(
+                        lambda: llm.before_request(self.model)
+                        or llm.gemini().models.embed_content(model=self.model, contents=text, config=config)
+                    )
+                except retry.QuotaExhausted as error:
+                    error.model = getattr(error, "model", None) or self.model
+                    raise
                 if response.usage_metadata:
                     stats.tokens_in = response.usage_metadata.prompt_token_count
                 vector = response.embeddings[0].values
@@ -51,9 +62,18 @@ class GeminiEmbedder:
         return self._embed(text, "RETRIEVAL_DOCUMENT", entry_id)
 
     def embed_query(self, text: str) -> list[float]:
-        if self.uses_prefix:
-            text = f"task: search result | query: {text}"
-        return self._embed(text, "RETRIEVAL_QUERY")
+        """Remembered in memory, so asking the same thing again skips a provider call."""
+        with self._lock:
+            if (vector := self._queries.get(text)) is not None:
+                self._queries.move_to_end(text)
+                return vector
+        prefixed = f"task: search result | query: {text}" if self.uses_prefix else text
+        vector = self._embed(prefixed, "RETRIEVAL_QUERY")
+        with self._lock:
+            self._queries[text] = vector
+            while len(self._queries) > self.QUERY_CACHE:
+                self._queries.popitem(last=False)
+        return vector
 
 
 @lru_cache

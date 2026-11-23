@@ -11,7 +11,8 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
@@ -487,6 +488,41 @@ def _time_range(turn: Turn, phrase: str) -> dict:
     return {"resolved": True, "start": start, "end": end}
 
 
+def _one_tool(db: Session, user_id: uuid.UUID, turn: Turn, call) -> dict:
+    try:
+        with record_call(f"tool:{call.name}", prompt_version=PROMPT_VERSION):
+            return run_tool(db, user_id, turn, call.name, call.args or {})
+    except ValueError as error:
+        return {"error": str(error)}
+    except Exception:
+        log.exception("tool %s failed", call.name)
+        return {"error": "the tool failed"}
+    finally:
+        db.rollback()  # tools only read: release the connection before the next model call
+
+
+def run_tools(db: Session, user_id: uuid.UUID, turn: Turn, calls: list) -> list[dict]:
+    """Results in call order. Calls of one model turn cannot depend on each other (the model has not seen
+    any of their results yet), so on Postgres they run at once, each on its own read-only session."""
+    if len(calls) < 2 or db.get_bind().dialect.name != "postgresql":
+        return [_one_tool(db, user_id, turn, call) for call in calls]
+
+    def alone(call) -> dict:
+        with Session(db.get_bind()) as own:
+            return _one_tool(own, user_id, turn, call)
+
+    with ThreadPoolExecutor(max_workers=len(calls), thread_name_prefix="tool") as pool:
+        results = list(pool.map(alone, calls))
+    # A call checked before an earlier call's results were known (a person id or a date it unlocks) may
+    # have been refused. Run any failed call again after the earlier ones, as one at a time would have.
+    for index in range(1, len(calls)):
+        if results[index].get("error"):
+            for earlier in results[:index]:
+                turn.allowed_people.update(_values(earlier, "person_id"))
+            results[index] = _one_tool(db, user_id, turn, calls[index])
+    return results
+
+
 def run_tool(db: Session, user_id: uuid.UUID, turn: Turn, name: str, args: dict) -> dict:
     """Check the model's arguments, then call the tool."""
     if name not in MODE_TOOLS[turn.mode]:
@@ -664,8 +700,15 @@ def _summary(fact: dict) -> str:
 
 
 def answer_question(
-    db: Session, user_id: uuid.UUID, question: str, mode: str = "agent", *, now: dt.datetime | None = None
-) -> dict:
+    db: Session,
+    user_id: uuid.UUID,
+    question: str,
+    mode: str = "agent",
+    *,
+    now: dt.datetime | None = None,
+    gate: Callable[[], bool] | None = None,
+) -> dict | None:
+    """The answer, or None if `gate` (asked after the first model call, before any tool) says to stop."""
     started = time.perf_counter()
     model = get_settings().gemini_model
     anchors = [
@@ -698,6 +741,8 @@ def answer_question(
         calling = "ANY" if step == 0 else "NONE" if len(used) >= MAX_TOOL_CALLS else "AUTO"
         with record_call("agent", model=model, prompt_version=PROMPT_VERSION) as stats:
             response = llm.generate(stats, history, _config(mode, calling))
+        if step == 0 and gate is not None and not gate():
+            return None
         if not response.candidates or not response.candidates[0].content:
             break
         content = response.candidates[0].content
@@ -705,22 +750,14 @@ def answer_question(
 
         if calls := response.function_calls:
             replies = []
-            for call in calls:
-                if len(used) >= MAX_TOOL_CALLS:
-                    result = {"error": "tool limit reached, answer with what you have"}
-                else:
-                    used.append(call.name)
-                    try:
-                        with record_call(f"tool:{call.name}", prompt_version=PROMPT_VERSION):
-                            result = run_tool(db, user_id, turn, call.name, call.args or {})
-                    except ValueError as error:
-                        result = {"error": str(error)}
-                    except Exception:
-                        log.exception("tool %s failed", call.name)
-                        result = {"error": "the tool failed"}
-                    finally:
-                        db.rollback()  # tools only read: release the connection before the next model call
+            allowed = max(0, MAX_TOOL_CALLS - len(used))
+            before = len(used)
+            used.extend(call.name for call in calls[:allowed])
+            results = run_tools(db, user_id, turn, calls[:allowed])
+            results += [{"error": "tool limit reached, answer with what you have"}] * (len(calls) - allowed)
+            for index, (call, result) in enumerate(zip(calls, results, strict=True)):
                 if result.get("status") == "ambiguous":
+                    del used[before + index + 1 :]  # as if the later calls of this turn never ran
                     # R5: ask, whatever the model would have picked.
                     options = result["options"]
                     labels = [_label(option) for option in options]

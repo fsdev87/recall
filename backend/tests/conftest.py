@@ -111,6 +111,20 @@ def logged_calls(monkeypatch):
     return rows
 
 
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """Gemini fails at once unless a test fakes it: the agent's speculative first call (D78) must never
+    reach Google from a test. Not a transient error, so nothing waits on backoff."""
+
+    class Offline:
+        def __getattr__(self, name):
+            raise RuntimeError("no network in tests")
+
+    from app.services import llm
+
+    monkeypatch.setattr(llm, "gemini", lambda: SimpleNamespace(models=Offline()))
+
+
 @pytest.fixture
 def client(db):
     def override():

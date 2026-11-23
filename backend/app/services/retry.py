@@ -3,6 +3,7 @@
 import logging
 import random
 import re
+import threading
 import time
 from collections.abc import Callable
 from typing import TypeVar
@@ -12,6 +13,13 @@ from app.config import get_settings
 log = logging.getLogger("recall.retry")
 T = TypeVar("T")
 RETRYABLE = {408, 429, 500, 502, 503, 504}
+_waited = 0.0
+_waited_lock = threading.Lock()
+
+
+def waited_s() -> float:
+    """Seconds slept in backoff so far, in every thread. Evaluation subtracts it from wall time (D78)."""
+    return _waited
 
 
 class QuotaExhausted(RuntimeError):
@@ -58,5 +66,8 @@ def with_backoff(call: Callable[[], T]) -> tuple[T, int]:
             delay = max(2.0**attempt, _requested_delay(error) or 0)
             delay = min(delay, settings.llm_max_wait_s) + random.uniform(0, 1)
             log.warning("provider error %s, retrying in %.1fs (attempt %s)", _status(error), delay, attempt)
+            global _waited
+            with _waited_lock:
+                _waited += delay
             time.sleep(delay)
     raise AssertionError("unreachable")
