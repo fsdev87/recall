@@ -67,6 +67,7 @@ Render variables:
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | `/etc/secrets/service-account.json`, the path of the Secret File |
 | `FRONTEND_ORIGIN` | the Vercel production URL |
 | `RUN_MIGRATIONS` | `false` |
+| `GEMINI_EVAL_API_KEY` | **never sent**: `deploy_render.py` leaves it out. It is the evaluation's own key and stays in `backend/.env` on the laptop (D74) |
 | `GEMINI_FALLBACK_MODEL` | unset, so the default `gemini-3.1-flash-lite`: it answers only when the main model's 500 free daily requests are used up |
 
 Vercel variable: `NEXT_PUBLIC_API_URL` (production and preview) is the Render URL. Next.js builds it
