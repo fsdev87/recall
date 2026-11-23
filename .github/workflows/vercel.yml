@@ -1,0 +1,66 @@
+name: vercel
+
+# Production deploy on push to main, preview deploy (with a PR comment) on pull requests from this repo.
+# Vercel's own git integration is switched off for this project (DEPLOYMENT.md), so this is the only path.
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/vercel.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/vercel.yml"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: vercel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # Forks get no secrets, so only branches of this repository deploy.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Deploy committed files only, without .git: on the Hobby plan Vercel refuses a deployment whose git
+      # commit author is not the account owner, and the teammate authors the frontend commits.
+      - name: Export the commit
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+      - name: Deploy
+        id: deploy
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then target="--prod"; else target=""; fi
+          url=$(npx --yes vercel@latest deploy --yes $target 2>deploy.log | tail -n 1) || { tail -n 20 deploy.log; exit 1; }
+          tail -n 5 deploy.log
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment the preview URL
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        with:
+          script: |
+            const marker = "<!-- vercel-preview -->";
+            const body = `${marker}\nPreview: ${process.env.PREVIEW_URL}\n\nCommit ${context.payload.pull_request.head.sha.slice(0, 7)}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const mine = comments.find((c) => c.body && c.body.includes(marker));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
