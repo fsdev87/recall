@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type {
   Commitment,
+  EntryStatus,
   FactByType,
   FactEditByType,
   FactType,
@@ -14,9 +15,16 @@ import type {
   Wish,
 } from "@/lib/api";
 import { formatDate, formatMonthDay, formatTime, humanise, personName } from "@/lib/format";
-import { Badge, Button, CertaintyBadge, DateUnclear, Field, inputClass } from "./ui";
+import { Badge, Button, CertaintyBadge, DateUnclear, Field, inputClass, type Tone } from "./ui";
 
 export type AnyFact = FactByType[FactType];
+
+export const STATUS_TONES: Record<EntryStatus, Tone> = {
+  processing: "gray",
+  review: "amber",
+  committed: "green",
+  failed: "red",
+};
 
 export const FACT_LABELS: Record<FactType, string> = {
   event: "Event",
