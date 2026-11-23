@@ -4,19 +4,19 @@ Things that could not be finished or need a human. Newest last.
 
 ## B1 Vercel will not auto-deploy the teammate's commits (22 Nov 2026)
 
-**Status:** open, needs a decision by the team. Does not block the backend.
+**Status:** fixed on 23 Nov 2026.
 
-Vercel's Hobby plan does not support collaboration on private repositories: the commit author must be
-the owner of the Vercel account that holds the project
-([Vercel docs](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)). Frontend
-commits pushed by anyone else will show a blocked deployment.
+Vercel's Hobby plan refused deployments of private-repository commits whose author isn't the account
+owner ([Vercel docs](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)), so every
+frontend commit by Aleena showed a blocked deployment.
 
-Options, all for the account owner:
-
-1. Run `python scripts/deploy_vercel.py deploy` from `backend/` after the teammate pushes. Free.
-2. Move the Vercel project to the account of whoever writes the frontend.
-3. Upgrade to Vercel Pro and add the teammate. Paid.
-4. Make the repository public. This was not done, because visibility is the owners' decision.
+Fix: GitHub Actions now deploys (`.github/workflows/vercel.yml`). A push to `main` deploys to production;
+a pull request from a branch of this repository gets a preview and a comment with its URL. The workflow
+uploads a `git archive` with the owner's token, so the commit author no longer matters. Vercel's own Git
+connection is disconnected, because setting `gitProviderOptions.createDeployments` to `disabled` did not
+stop git deployments. Checked on a throwaway pull request (closed without merging): frontend build,
+backend tests and preview all passed, and the second push made no git deployment. See
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## B2 The Gemini free quota is smaller than the evaluation (22 Nov 2026)
 

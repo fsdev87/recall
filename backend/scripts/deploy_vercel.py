@@ -76,8 +76,8 @@ class Vercel:
 
     def project(self) -> dict | None:
         project = self.call("GET", f"/v9/projects/{NAME}", missing_ok=True)
-        if project:
-            link = project.get("link") or {}
+        # `ci` disconnects the git repository, so an unlinked project is ours too.
+        if project and (link := project.get("link")):
             if f"{link.get('org')}/{link.get('repo')}" != REPO:
                 sys.exit(f"a project named {NAME} exists for something else, not touching it")
         return project
@@ -138,9 +138,12 @@ class Vercel:
             if done.returncode:
                 sys.exit(f"gh secret set {name} failed: {self._mask(done.stderr)[:300]}")
             self.say(f"set repo secret {name}")
-        self.call("PATCH", f"/v9/projects/{project['id']}", {"gitProviderOptions": {"createDeployments": "disabled"}})
+        # gitProviderOptions.createDeployments=disabled did not stop git deployments (checked 23 Nov 2026), so
+        # the repository is disconnected: Vercel then deploys only what GitHub Actions or `deploy` uploads.
+        if project.get("link"):
+            self.call("DELETE", f"/v9/projects/{project['id']}/link")
         after = self.call("GET", f"/v9/projects/{project['id']}")
-        self.say(f"vercel git deployments: {(after.get('gitProviderOptions') or {}).get('createDeployments')}")
+        self.say(f"vercel git connection: {'still linked' if after.get('link') else 'disconnected'}")
 
     def _mask(self, text: str) -> str:
         for value in (self._token, self.team):
@@ -151,7 +154,8 @@ class Vercel:
         if not (project := self.project()):
             sys.exit("the project does not exist yet")
         link = project.get("link") or {}
-        self.say(f"root={project.get('rootDirectory')} git={link.get('org')}/{link.get('repo')} branch={link.get('productionBranch')}")
+        git = f"{link.get('org')}/{link.get('repo')}" if link else "disconnected (deploys come from GitHub Actions)"
+        self.say(f"root={project.get('rootDirectory')} git={git}")
         for domain in self.call("GET", f"/v9/projects/{project['id']}/domains")["domains"]:
             self.say(f"domain https://{domain['name']} verified={domain['verified']}")
         variables = self.call("GET", f"/v9/projects/{project['id']}/env")["envs"]
