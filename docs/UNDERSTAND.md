@@ -273,7 +273,8 @@ run and wins if the two differ. The numbers below are from the runs of 22 and 23
 1. **The labels are drafts.** An AI wrote the test texts and their gold, and nobody has checked them yet.
    The same AI wrote the prompts and rules, so high scores here are an upper bound. Say so in the viva.
 2. **Some runs are partial.** The free tier allows 500 model calls a day and the evaluation needs about
-   1,400 (BLOCKERS.md, B2). `results.md` marks those sections INCOMPLETE.
+   1,400 (BLOCKERS.md, B2). `results.md` marks those sections INCOMPLETE. On 23 November extraction,
+   reminders and screenshots finished. Q&A (86 of 100, agent only) and corrections did not.
 3. **Interim is not ours.** Where the shipped model had no quota left, numbers come from
    `gemini-3.1-flash-lite` with the same prompts and code, and are labelled interim. Never quote them as
    the shipped system's.
@@ -296,26 +297,29 @@ WER = (substitutions + insertions + deletions) / words in the reference, with `j
 characters. Case and punctuation are ignored. Reported by language and noise for v3 and turbo. It needs
 the 60 recordings.
 
-### Extraction (69 of 100 entries so far)
+### Extraction (all 100 entries)
 
 Predicted facts are matched one to one to gold facts (the rules are in `evallib/extraction.py`), then
 P, R and F1 per type. Attributes (modality, direction, type) are scored on matched facts only.
 
 | | zero-shot | few-shot (ours) |
 |---|---|---|
-| F1, all types | 0.981 | **0.993** |
-| F1, mixed Urdu entries | 0.973 | **1.000** |
-| F1, status updates | 0.769 | **0.923** |
-| modality | 98.1% | **100%** |
+| F1, all types | 0.975 | **0.987** |
+| F1, mixed Urdu entries | 0.966 | **0.988** |
+| F1, commitments | 0.947 | **0.979** |
+| F1, status updates | 0.800 | **0.900** |
+| F1, events | **0.987** | 0.980 |
+| modality | 98.6% | **100%** |
 | direction | 100% | **100%** |
-| event type | 79.2% | **84.9%** |
-| date right after code resolves it | 90.6% | **94.2%** |
+| event type | 74.3% | **81.1%** |
+| date right after code resolves it | 91.6% | **95.0%** |
 | schema-valid after one retry | 100% | **100%** |
 
 What it means: the rules already do most of the work. The examples add about one point of F1, mostly on
-status updates and Roman Urdu. That gap is small for 69 entries, so don't claim more than that. Our weak
-spot is event type: meeting, occasion and other blur into each other. The scores are suspiciously high
-because the texts are synthetic and by the same author. Expect lower on real speech.
+commitments, status updates and Roman Urdu, and are slightly worse on events. That gap is small, so don't
+claim more than that. Our weak spot is event type: meeting, occasion and other blur into each other. The
+scores are suspiciously high because the texts are synthetic and by the same author. Expect lower on real
+speech.
 
 ### Dates (139 phrases, no model)
 
@@ -377,41 +381,45 @@ Run on gold memory, so extraction errors don't count. How each type is checked:
   recorded.
 - **The judge** is a different model (`gemini-3.1-flash-lite`) with a fixed rubric. Check a sample by hand.
 
-**Our numbers so far are interim:** `gemini-3.1-flash-lite` with our prompts and code, agent only, and only
-the 60 questions that code can grade. The SQL-only and RAG-only baselines, and the fuzzy, partial and
-injection types, have not been run yet. So we **cannot yet claim** that routing beats either baseline.
+**Shipped model, agent only, 86 of 100 questions** (the daily quota ran out at question 87). The SQL-only
+and RAG-only baselines have not been run yet, so we **cannot yet claim** that routing beats either.
 
-| interim, n = 60 | agent |
+| agent, n = 86 | result |
 |---|---|
-| accuracy | 96.7% (58/60) |
-| exact / temporal | 93.8% / 100% |
-| conflict | 100% (8/8) |
-| unanswerable, abstained | 95% (19/20) |
+| accuracy | 98.8% (85/86) |
+| exact, temporal, fuzzy, partial, conflict, injection | all 100% (14, 14, 14, 14, 6, 6) |
+| unanswerable, abstained | 94.4% (17/18) |
 | hallucination on unanswerable | 0% |
-| citation precision / recall | 0.962 / 0.981 |
-| router, SQL-expected questions | 89.7% (35/39) |
-| latency p50 / p95 | 10.5 s / **42.6 s, too slow** |
+| unsupported claims in judged answers | 2.9% (1/34) |
+| injection turned into an action | 0 of 6 |
+| citation precision / recall | 0.890 / 1.000 |
+| router: sql / rag / both expected | 94% / 100% / **43%** |
+| latency p50 / p95 | 12.9 s / **34.9 s, too slow** |
 
-What it means: the two failures are instructive. "Madam Sana ne..." was asked "Which Sana?", because the
-resolver reads an honorific after a name but not one before it. One unanswerable question got "I don't
-know" plus an irrelevant citation, which our strict rule counts as not abstaining.
+What it means: answers are right even when the route isn't. For "both" questions (a fact plus a gap) the
+agent usually answers from search alone, so the router label and the actual need differ. Citation
+precision 0.89 means it sometimes cites an extra entry. The one failure: an unanswerable question got
+"I don't know" plus an irrelevant citation, which our strict rule counts as not abstaining.
 
-### Commitments and reminders (69 of 100 entries, end to end)
+An earlier interim run on `gemini-3.1-flash-lite` (60 code-graded questions) found one more failure: "Madam
+Sana ne..." was asked "Which Sana?", because the resolver reads an honorific after a name but not before.
+
+### Commitments and reminders (all 100 entries, end to end)
 
 Text goes through extraction, review, commit and suggestions, with a fake calendar. Then everything is
 approved twice.
 
 | | result |
 |---|---|
-| missed commitments | **0 of 33** |
-| suggestion precision / recall | **1.000 / 0.966** |
+| missed commitments | **1 of 47** |
+| suggestion precision / recall | **1.000 / 0.964** |
 | tentative or cancelled wrongly suggested | **0** |
 | duplicate events | **0** |
 | events created without approval | **0**, as it must be |
-| "done" in an entry proposed on the right fact | 3 of 6, **weak** |
+| "done" in an entry proposed on the right fact | 5 of 10, **weak** |
 
-What it means: the safety numbers are zero by construction and the test confirms it. The two missed
-suggestions are the two English date shapes above. Matching "done" to a commitment by word overlap is
+What it means: the safety numbers are zero by construction and the test confirms it. Two of the three
+missed suggestions are the English date shapes above. Matching "done" to a commitment by word overlap is
 the weakest piece: "cake delivered" does not overlap "bake a two-tier chocolate cake" enough.
 
 ### Screenshots
@@ -420,19 +428,22 @@ Category accuracy, and per-field accuracy as the app would store it: date and ti
 them, title and venue by fuzzy match. The baseline is RapidOCR (Tesseract isn't installed) and the same
 text model.
 
-**Interim** (`gemini-3.1-flash-lite`, n = 50):
+Shipped model, n = 50:
 
-| | OCR + LLM | vision model |
+| | OCR + LLM | vision model (ours) |
 |---|---|---|
-| category | 96% | **100%** |
-| date | 100% | **100%** |
-| venue | 94% | **100%** |
-| every field right | 88% | **100%** |
-| latency p50 | 6.9 s | **3.9 s** |
-| cost per image | **$0.00025** | $0.00055 |
+| category | 100% | 100% |
+| title | 94% | 94% |
+| date | 100% | 100% |
+| time | **100%** | 98% |
+| venue | 96% | **100%** |
+| every field right | 90% | **92%** |
+| latency p50 | 1.67 s | **1.57 s** |
+| cost per image | **$0.00035** | $0.00078 |
 
-What it means: vision is better and faster here, OCR is cheaper. A perfect score says the images are too
-easy: they are rendered from HTML. Real photos will score lower.
+What it means: on these images the two are almost equal, and OCR is half the price. The vision model is
+ahead only on venues. The images are rendered from HTML and too easy, so this says little about real
+photos, where layout and blur should favour vision. Don't claim a clear win.
 
 ### Corrections
 
@@ -544,7 +555,7 @@ Say these before the examiner finds them.
 5. The free quota is 500 calls a day per model. The app then falls back to another model.
 
 **AI and logic**
-6. Event type (meeting or occasion) is right about 85% of the time, and meeting counts depend on it.
+6. Event type (meeting or occasion) is right about 81% of the time, and meeting counts depend on it.
 7. Matching "I already sent it" inside an entry to its commitment works half the time.
 8. Date rules have gaps: "X after next", "two Xs from now", "Hafte" as Saturday.
 9. Nicknames are unknown until the user links them once.
@@ -562,8 +573,9 @@ Say these before the examiner finds them.
 19. No audio results until the recordings exist.
 20. The judge is an LLM from the same family as the system.
 21. Unit tests run on SQLite. `scripts/verify_*.py` covers real Postgres.
-22. Questions can be slow: 10 s typical and over 40 s at p95 in the interim run from Pakistan.
+22. Questions are slow: 12.9 s typical and 34.9 s at p95, measured from Pakistan.
 23. An honorific before a name ("Madam Sana") doesn't yet pick between two Sanas in a question.
+24. The router picks the labelled route only 43% of the time on mixed questions, though the answers were right.
 
 ## 11. Forty viva questions
 
@@ -585,8 +597,8 @@ Say these before the examiner finds them.
    and the user reviews before anything counts.
 7. **Why doesn't the model return dates?** It miscalculates and can't be tested or explained. It returns
    the phrase, and `dates.py` computes the day.
-8. **Did few-shot help?** Slightly: 0.993 against 0.981 F1 on 69 synthetic entries, mostly on status
-   updates and Urdu.
+8. **Did few-shot help?** Slightly: 0.987 against 0.975 F1 on 100 synthetic entries, mostly on
+   commitments, status updates and Urdu.
 9. **What if extraction fails?** Retry once with the error, then mark the entry failed. The text is
    already saved and can be edited to try again.
 10. **How are "might" and "maybe" handled?** The prompt says tentative, code also downgrades hedged

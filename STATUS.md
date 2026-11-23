@@ -1,4 +1,4 @@
-# Status (23 November 2026)
+# Status (23 November 2026, evening)
 
 **The backend is built, deployed and checked live. The evaluation is not finished, the labels are not
 human-verified, and the frontend is still a skeleton page.**
@@ -39,8 +39,8 @@ Never tried: a real human voice recording, and corrections on the deployed API.
 |---|---|---|---|
 | Backend and AI pipelines | 55% | about 95% | 52 |
 | Frontend screens (SPEC section 8) | 30% | about 2% (skeleton, typed client) | 1 |
-| Evaluation and verified data | 15% | about 55% | 8 |
-| **A3 overall** | | | **about 61%** |
+| Evaluation and verified data | 15% | about 65% | 10 |
+| **A3 overall** | | | **about 63%** |
 
 A3 is 65 to 70 percent of the whole product, so the whole product is at **about 40 to 45 percent**. The
 backend alone is close to complete for A3. What moves the number most is the frontend.
@@ -76,29 +76,32 @@ On the shipped model or on code alone:
 | Dates, accuracy | 54.7% dateparser | **96.4%** | 139 | complete |
 | Identity, F1 | **0.969** exact match | 0.865 (the baseline wins) | 129 | complete |
 | Identity, wrong merges | 2.3% | **0%** | 129 | complete |
-| Extraction, F1 | 0.981 zero-shot | **0.993** | 69 of 100 | incomplete |
-| Commitments missed | | **0 of 33** | 69 of 100 | incomplete |
-| Suggestions, precision / recall | | **1.000 / 0.966** | 69 of 100 | incomplete |
-| Events without approval, duplicate events | | **0, 0** | 69 of 100 | incomplete |
+| Extraction, F1 | 0.975 zero-shot | **0.987** | 100 | complete |
+| Commitments missed | | **1 of 47** | 100 | complete |
+| Suggestions, precision / recall | | **1.000 / 0.964** | 100 | complete |
+| Events without approval, duplicate events | | **0, 0** | 100 | complete |
+| Screenshots, every field right | 90% OCR + LLM | **92%** (nearly equal) | 50 | complete |
+| Q&A, agent accuracy, all types | not run | **98.8%** (85/86) | 86 of 100 | incomplete |
+| Q&A, hallucination on unanswerable | | **0%** | 18 | incomplete |
 
 Interim, on `gemini-3.1-flash-lite`, **not the shipped system**:
 
 | component | baseline | this model | n |
 |---|---|---|---|
-| Q&A, agent, code-graded types only | not run | 96.7% | 60 of 100 |
-| Screenshots, every field right | 88% OCR + LLM | 100% (images are too easy) | 50 |
 | Corrections, right fact and value | | 25 of 25, 0 duplicates | 25 |
 
-Not run at all:
+Not run yet:
 
 - transcription (no recordings yet);
-- Q&A SQL-only and RAG-only baselines, so **we cannot yet claim that the agent beats them**;
-- fuzzy, partial and injection questions. **The LLM judge has never been exercised.**
+- Q&A questions 87 to 100, and the SQL-only and RAG-only baselines, so **we cannot yet claim that the
+  agent beats them**;
+- corrections on the shipped model (the quota ran out first).
 
 Biggest problems found:
 
-- questions take 10.5 s at p50 and 42.6 s at p95 (interim, from Pakistan);
-- event type is right 85% of the time, and meeting counts depend on it;
+- questions take 12.9 s at p50 and 34.9 s at p95 (from Pakistan);
+- on mixed questions the router picks the labelled route 43% of the time (answers were still right);
+- event type is right 81% of the time, and meeting counts depend on it;
 - "done" inside an entry is matched to its commitment half the time;
 - date gaps: "X after next", "two Xs from now", "Hafte" as Saturday;
 - "Madam Sana" in a question doesn't pick between two Sanas.
@@ -145,7 +148,8 @@ Run commands from the repo root with the backend virtual environment active
    python eval/generate/build.py
    ```
 4. **Rerun the evaluation after the label fixes**, once after each quota reset (13:00 in Pakistan) until
-   `results.md` says neither INCOMPLETE nor interim. Expect about three days, up to two hours a run. It
+   `results.md` says neither INCOMPLETE nor interim. About two more days remain (Q&A baselines and
+   corrections), up to two hours a run. It
    spends that day's quota, so not just before a demo.
    ```bash
    python eval/scripts/run_eval.py all

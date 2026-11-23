@@ -49,7 +49,9 @@ def scope(component: str, raw: dict) -> str:
     if component in INTERIM:
         return f"interim: {record['models']['llm']}, n={record['n']}"
     if record.get("status") != "ok":
-        return f"partial: n={record['n']} of {SIZE.get(component, '?')}"
+        # Q&A's n is the question set. What was answered is in the first system's accuracy.
+        done = next(iter(record["systems"].values())).get("accuracy", {}).get("n", record["n"])
+        return f"partial: n={done} of {SIZE.get(component, '?')}"
     return f"n={record['n']}"
 
 
@@ -298,7 +300,10 @@ def qa(deck: Deck, r: dict, raw: dict):
         (pct(agent["hallucination_rate_unanswerable"]), "hallucination on unanswerable"),
     ]
     if not others:
-        deck.text(page, "SQL-only and RAG-only baselines and judged types (fuzzy, partial, injection) wait for quota.",
+        waiting = "SQL-only and RAG-only baselines wait for quota."
+        if "fuzzy" not in agent["accuracy_by_type"]:
+            waiting = "SQL-only and RAG-only baselines and judged types (fuzzy, partial, injection) wait for quota."
+        deck.text(page, waiting,
                   0.6, 6.75, 11.5, 0.4, 13, MUTED, italic=True)
     for index, (big, label) in enumerate(rows):
         deck.stat(page, big, label, 9.4, 1.95 + index * 1.6, 3.4, 1.4)

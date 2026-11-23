@@ -1,0 +1,802 @@
+{
+ "component": "dates",
+ "created_at": "2026-11-23T09:16:39+00:00",
+ "models": {
+  "llm": "gemini-3.5-flash-lite",
+  "embedding": "gemini-embedding-2"
+ },
+ "status": "ok",
+ "n": 139,
+ "systems": {
+  "dateparser_only": {
+   "overall": {
+    "n": 139,
+    "accuracy": 0.5467625899280576,
+    "accuracy_resolvable": 0.5078125,
+    "false_resolution_rate": 0.0,
+    "should_be_unclear": 11,
+    "wrong_date_rate": 0.0234375,
+    "left_unresolved_rate": 0.46875
+   },
+   "by_phrase_type": {
+    "anchor": {
+     "n": 9,
+     "accuracy": 0.5555555555555556,
+     "accuracy_resolvable": 0.0,
+     "false_resolution_rate": 0.0,
+     "should_be_unclear": 5,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 1.0
+    },
+    "explicit": {
+     "n": 24,
+     "accuracy": 1.0,
+     "accuracy_resolvable": 1.0,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.0
+    },
+    "month": {
+     "n": 7,
+     "accuracy": 0.2857142857142857,
+     "accuracy_resolvable": 0.2857142857142857,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.14285714285714285,
+     "left_unresolved_rate": 0.5714285714285714
+    },
+    "next_to_next": {
+     "n": 3,
+     "accuracy": 0.0,
+     "accuracy_resolvable": 0.0,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 1.0
+    },
+    "offset": {
+     "n": 5,
+     "accuracy": 0.4,
+     "accuracy_resolvable": 0.4,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.2,
+     "left_unresolved_rate": 0.4
+    },
+    "relative_day": {
+     "n": 43,
+     "accuracy": 0.4186046511627907,
+     "accuracy_resolvable": 0.4186046511627907,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.5813953488372093
+    },
+    "unresolvable": {
+     "n": 6,
+     "accuracy": 1.0,
+     "accuracy_resolvable": null,
+     "false_resolution_rate": 0.0,
+     "should_be_unclear": 6,
+     "wrong_date_rate": null,
+     "left_unresolved_rate": null
+    },
+    "week": {
+     "n": 7,
+     "accuracy": 0.0,
+     "accuracy_resolvable": 0.0,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.14285714285714285,
+     "left_unresolved_rate": 0.8571428571428571
+    },
+    "weekday": {
+     "n": 35,
+     "accuracy": 0.5428571428571428,
+     "accuracy_resolvable": 0.5428571428571428,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.45714285714285713
+    }
+   },
+   "by_language": {
+    "english": {
+     "n": 87,
+     "accuracy": 0.8160919540229885,
+     "accuracy_resolvable": 0.8024691358024691,
+     "false_resolution_rate": 0.0,
+     "should_be_unclear": 6,
+     "wrong_date_rate": 0.037037037037037035,
+     "left_unresolved_rate": 0.16049382716049382
+    },
+    "roman_urdu": {
+     "n": 52,
+     "accuracy": 0.09615384615384616,
+     "accuracy_resolvable": 0.0,
+     "false_resolution_rate": 0.0,
+     "should_be_unclear": 5,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 1.0
+    }
+   },
+   "performance": {
+    "requests": 139,
+    "latency_p50_ms": 0.5736999883083627,
+    "latency_p95_ms": 2.073750000272412,
+    "cost_per_request_usd": 0.0,
+    "failure_rate": 0.0,
+    "errors": {}
+   }
+  },
+  "ours": {
+   "overall": {
+    "n": 139,
+    "accuracy": 0.9640287769784173,
+    "accuracy_resolvable": 0.9609375,
+    "false_resolution_rate": 0.0,
+    "should_be_unclear": 11,
+    "wrong_date_rate": 0.0078125,
+    "left_unresolved_rate": 0.03125
+   },
+   "by_phrase_type": {
+    "anchor": {
+     "n": 9,
+     "accuracy": 1.0,
+     "accuracy_resolvable": 1.0,
+     "false_resolution_rate": 0.0,
+     "should_be_unclear": 5,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.0
+    },
+    "explicit": {
+     "n": 24,
+     "accuracy": 1.0,
+     "accuracy_resolvable": 1.0,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.0
+    },
+    "month": {
+     "n": 7,
+     "accuracy": 1.0,
+     "accuracy_resolvable": 1.0,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.0
+    },
+    "next_to_next": {
+     "n": 3,
+     "accuracy": 0.3333333333333333,
+     "accuracy_resolvable": 0.3333333333333333,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.6666666666666666
+    },
+    "offset": {
+     "n": 5,
+     "accuracy": 1.0,
+     "accuracy_resolvable": 1.0,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.0
+    },
+    "relative_day": {
+     "n": 43,
+     "accuracy": 0.9767441860465116,
+     "accuracy_resolvable": 0.9767441860465116,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.023255813953488372,
+     "left_unresolved_rate": 0.0
+    },
+    "unresolvable": {
+     "n": 6,
+     "accuracy": 1.0,
+     "accuracy_resolvable": null,
+     "false_resolution_rate": 0.0,
+     "should_be_unclear": 6,
+     "wrong_date_rate": null,
+     "left_unresolved_rate": null
+    },
+    "week": {
+     "n": 7,
+     "accuracy": 1.0,
+     "accuracy_resolvable": 1.0,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.0
+    },
+    "weekday": {
+     "n": 35,
+     "accuracy": 0.9428571428571428,
+     "accuracy_resolvable": 0.9428571428571428,
+     "false_resolution_rate": null,
+     "should_be_unclear": 0,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.05714285714285714
+    }
+   },
+   "by_language": {
+    "english": {
+     "n": 87,
+     "accuracy": 0.9770114942528736,
+     "accuracy_resolvable": 0.9753086419753086,
+     "false_resolution_rate": 0.0,
+     "should_be_unclear": 6,
+     "wrong_date_rate": 0.0,
+     "left_unresolved_rate": 0.024691358024691357
+    },
+    "roman_urdu": {
+     "n": 52,
+     "accuracy": 0.9423076923076923,
+     "accuracy_resolvable": 0.9361702127659575,
+     "false_resolution_rate": 0.0,
+     "should_be_unclear": 5,
+     "wrong_date_rate": 0.02127659574468085,
+     "left_unresolved_rate": 0.0425531914893617
+    }
+   },
+   "performance": {
+    "requests": 139,
+    "latency_p50_ms": 0.6657999911112711,
+    "latency_p95_ms": 1.7595899960724635,
+    "cost_per_request_usd": 0.0,
+    "failure_rate": 0.0,
+    "errors": {}
+   }
+  }
+ },
+ "failures": [
+  {
+   "id": "p1-03.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-25",
+   "got": "unclear",
+   "detail": "kal (said Mon 26 Oct, past, roman_urdu)"
+  },
+  {
+   "id": "p1-05.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_anchor",
+   "expected": "2026-12-19",
+   "got": "unclear",
+   "detail": "after exams (said Mon 02 Nov, future, english)"
+  },
+  {
+   "id": "p1-07.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-06",
+   "got": "unclear",
+   "detail": "aaj (said Fri 06 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p1-07.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-09",
+   "got": "unclear",
+   "detail": "Peer tak (said Fri 06 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p1-11.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-17",
+   "got": "unclear",
+   "detail": "aaj (said Tue 17 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p1-11.e2",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-18",
+   "got": "unclear",
+   "detail": "kal (said Tue 17 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p1-11.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-20",
+   "got": "unclear",
+   "detail": "agle Jumay tak (said Tue 17 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p1-12.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_next_to_next",
+   "expected": "2026-11-27",
+   "got": "unclear",
+   "detail": "next to next Friday (said Thu 19 Nov, future, english)"
+  },
+  {
+   "id": "p1-13.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-19",
+   "got": "unclear",
+   "detail": "parson (said Sat 21 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p2-01.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_week",
+   "expected": "2026-10-25",
+   "got": "unclear",
+   "detail": "by the end of the week (said Wed 21 Oct, future, english)"
+  },
+  {
+   "id": "p2-02.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-24",
+   "got": "unclear",
+   "detail": "aaj (said Sat 24 Oct, past, roman_urdu)"
+  },
+  {
+   "id": "p2-05.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-03",
+   "got": "unclear",
+   "detail": "do din mein (said Sun 01 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p2-08.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-08",
+   "got": "unclear",
+   "detail": "pichle Itwaar (said Tue 10 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p2-10.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-18",
+   "got": "unclear",
+   "detail": "Budh ko (said Sun 15 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p2-12.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-18",
+   "got": "unclear",
+   "detail": "kal (said Thu 19 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p3-03.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-30",
+   "got": "unclear",
+   "detail": "parson tak (said Wed 28 Oct, future, roman_urdu)"
+  },
+  {
+   "id": "p3-05.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-03",
+   "got": "unclear",
+   "detail": "aaj subah (said Tue 03 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p3-05.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-06",
+   "got": "unclear",
+   "detail": "Jumay tak (said Tue 03 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p3-08.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-08",
+   "got": "unclear",
+   "detail": "do din pehle (said Tue 10 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p3-08.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_month",
+   "expected": "2026-11-30",
+   "got": "unclear",
+   "detail": "mahine ke end tak (said Tue 10 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p3-09.e2",
+   "system": "dateparser_only",
+   "kind": "unresolved_next_to_next",
+   "expected": "2026-11-23",
+   "got": "unclear",
+   "detail": "Monday after next (said Thu 12 Nov, future, english)"
+  },
+  {
+   "id": "p3-11.e1",
+   "system": "dateparser_only",
+   "kind": "wrong_week",
+   "expected": "2026-11-23",
+   "got": "2026-11-24",
+   "detail": "next week (said Tue 17 Nov, future, english)"
+  },
+  {
+   "id": "p3-12.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-18",
+   "got": "unclear",
+   "detail": "kal raat (said Thu 19 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p3-12.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_anchor",
+   "expected": "2027-03-09",
+   "got": "unclear",
+   "detail": "Eid se pehle (said Thu 19 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p4-02.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-25",
+   "got": "unclear",
+   "detail": "aaj shaam (said Sun 25 Oct, past, roman_urdu)"
+  },
+  {
+   "id": "p4-05.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-03",
+   "got": "unclear",
+   "detail": "aaj (said Tue 03 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p4-05.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-10",
+   "got": "unclear",
+   "detail": "agle Mangal tak (said Tue 03 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p4-08.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_month",
+   "expected": "2026-11-25",
+   "got": "unclear",
+   "detail": "25 tareekh ko (said Wed 11 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p4-09.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_week",
+   "expected": "2026-11-07",
+   "got": "unclear",
+   "detail": "last weekend (said Fri 13 Nov, past, english)"
+  },
+  {
+   "id": "p4-10.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_month",
+   "expected": "2026-12-31",
+   "got": "unclear",
+   "detail": "end of next month (said Sun 15 Nov, future, english)"
+  },
+  {
+   "id": "p4-11.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-17",
+   "got": "unclear",
+   "detail": "kal (said Wed 18 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p4-12.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_offset",
+   "expected": "2026-11-30",
+   "got": "unclear",
+   "detail": "within 10 days (said Fri 20 Nov, future, english)"
+  },
+  {
+   "id": "p4-13.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_week",
+   "expected": "2026-11-27",
+   "got": "unclear",
+   "detail": "agle hafte Jumay ko (said Sun 22 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p5-02.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-24",
+   "got": "unclear",
+   "detail": "kal raat (said Sun 25 Oct, past, roman_urdu)"
+  },
+  {
+   "id": "p5-02.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_week",
+   "expected": "2026-10-26",
+   "got": "unclear",
+   "detail": "agle hafte (said Sun 25 Oct, future, roman_urdu)"
+  },
+  {
+   "id": "p5-05.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-06",
+   "got": "unclear",
+   "detail": "parson (said Wed 04 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p5-05.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-04",
+   "got": "unclear",
+   "detail": "aaj raat tak (said Wed 04 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p5-08.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-15",
+   "got": "unclear",
+   "detail": "Itwaar ko (said Wed 11 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p5-08.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-15",
+   "got": "unclear",
+   "detail": "Itwaar ko (said Wed 11 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p5-10.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_next_to_next",
+   "expected": "2026-11-28",
+   "got": "unclear",
+   "detail": "two Saturdays from now (said Tue 17 Nov, future, english)"
+  },
+  {
+   "id": "p5-11.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_week",
+   "expected": "2026-11-21",
+   "got": "unclear",
+   "detail": "weekend pe (said Thu 19 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p5-12.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-22",
+   "got": "unclear",
+   "detail": "aaj subah (said Sun 22 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p6-02.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-10-24",
+   "got": "unclear",
+   "detail": "pichle Hafte wale din (said Mon 26 Oct, past, roman_urdu)"
+  },
+  {
+   "id": "p6-07.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_anchor",
+   "expected": "2026-11-26",
+   "got": "unclear",
+   "detail": "before mids (said Tue 10 Nov, future, english)"
+  },
+  {
+   "id": "p6-09.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-16",
+   "got": "unclear",
+   "detail": "Peer tak (said Sun 15 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p6-11.e2",
+   "system": "dateparser_only",
+   "kind": "unresolved_week",
+   "expected": "2026-11-27",
+   "got": "unclear",
+   "detail": "Friday next week (said Thu 19 Nov, future, english)"
+  },
+  {
+   "id": "p6-12.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-26",
+   "got": "unclear",
+   "detail": "Jumeraat tak (said Sat 21 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p7-01.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-22",
+   "got": "unclear",
+   "detail": "within two days (said Tue 20 Oct, future, english)"
+  },
+  {
+   "id": "p7-02.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-25",
+   "got": "unclear",
+   "detail": "kal (said Sat 24 Oct, future, roman_urdu)"
+  },
+  {
+   "id": "p7-05.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-01",
+   "got": "unclear",
+   "detail": "pichle Itwaar (said Wed 04 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p7-09.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_month",
+   "expected": "2026-11-30",
+   "got": "unclear",
+   "detail": "end of the month (said Sat 14 Nov, future, english)"
+  },
+  {
+   "id": "p7-09.c2",
+   "system": "dateparser_only",
+   "kind": "wrong_month",
+   "expected": "2026-12-01",
+   "got": "2026-11-01",
+   "detail": "on the 1st (said Sat 14 Nov, future, english)"
+  },
+  {
+   "id": "p7-11.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-23",
+   "got": "unclear",
+   "detail": "this coming Monday (said Fri 20 Nov, future, english)"
+  },
+  {
+   "id": "p7-12.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-22",
+   "got": "unclear",
+   "detail": "aaj (said Sun 22 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p7-12.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_offset",
+   "expected": "2026-11-25",
+   "got": "unclear",
+   "detail": "teen din mein (said Sun 22 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p8-03.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-28",
+   "got": "unclear",
+   "detail": "aaj (said Wed 28 Oct, past, roman_urdu)"
+  },
+  {
+   "id": "p8-03.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-10-30",
+   "got": "unclear",
+   "detail": "parson (said Wed 28 Oct, future, roman_urdu)"
+  },
+  {
+   "id": "p8-05.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-07",
+   "got": "unclear",
+   "detail": "Hafte ko (said Thu 05 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p8-08.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-08",
+   "got": "unclear",
+   "detail": "pichle Itwaar (said Thu 12 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p8-08.c1",
+   "system": "dateparser_only",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-16",
+   "got": "unclear",
+   "detail": "Peer ko (said Thu 12 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p8-10.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_anchor",
+   "expected": "2027-03-10",
+   "got": "unclear",
+   "detail": "Eid pe (said Wed 18 Nov, future, roman_urdu)"
+  },
+  {
+   "id": "p8-11.e1",
+   "system": "dateparser_only",
+   "kind": "unresolved_relative_day",
+   "expected": "2026-11-19",
+   "got": "unclear",
+   "detail": "kal shaam (said Fri 20 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p8-12.e1",
+   "system": "dateparser_only",
+   "kind": "wrong_offset",
+   "expected": "2026-11-29",
+   "got": "2026-11-15",
+   "detail": "a week from today (said Sun 22 Nov, future, english)"
+  },
+  {
+   "id": "p1-11.e2",
+   "system": "ours",
+   "kind": "wrong_relative_day",
+   "expected": "2026-11-18",
+   "got": "2026-11-16",
+   "detail": "kal (said Tue 17 Nov, past, roman_urdu)"
+  },
+  {
+   "id": "p3-09.e2",
+   "system": "ours",
+   "kind": "unresolved_next_to_next",
+   "expected": "2026-11-23",
+   "got": "unclear",
+   "detail": "Monday after next (said Thu 12 Nov, future, english)"
+  },
+  {
+   "id": "p5-10.e1",
+   "system": "ours",
+   "kind": "unresolved_next_to_next",
+   "expected": "2026-11-28",
+   "got": "unclear",
+   "detail": "two Saturdays from now (said Tue 17 Nov, future, english)"
+  },
+  {
+   "id": "p6-02.e1",
+   "system": "ours",
+   "kind": "unresolved_weekday",
+   "expected": "2026-10-24",
+   "got": "unclear",
+   "detail": "pichle Hafte wale din (said Mon 26 Oct, past, roman_urdu)"
+  },
+  {
+   "id": "p8-05.e1",
+   "system": "ours",
+   "kind": "unresolved_weekday",
+   "expected": "2026-11-07",
+   "got": "unclear",
+   "detail": "Hafte ko (said Thu 05 Nov, future, roman_urdu)"
+  }
+ ]
+}
