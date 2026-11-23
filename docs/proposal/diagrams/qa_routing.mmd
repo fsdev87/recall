@@ -1,16 +1,16 @@
-%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}}}%%
-flowchart LR
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "15px"}}}%%
+flowchart TD
     IN([Text in the Ask box]):::human --> CLS{Intent classifier<br/>LLM, structured}:::ai
-    CLS -->|correction or<br/>status update| CORR[Find target fact with<br/>read-only tools, propose patch]:::ai
+    CLS -->|correction or<br/>status update| CORR[Find the target fact with<br/>read-only tools, propose a patch]:::ai
     CORR --> PC[(pending_corrections)]:::store --> APP([User applies or dismisses]):::human
-    CLS -->|question| ROUTE{Routing rule<br/>in system prompt}:::ai
-    ROUTE -->|when, last, how many,<br/>next birthday, what is due| SQL[SQL tools<br/>resolve_time_range, resolve_person,<br/>last_seen, count_meetings,<br/>next_occurrence, list_commitments]:::code
-    ROUTE -->|what did X say,<br/>which cafe| RAG[search_entries<br/>vector + full text, RRF]:::code
-    ROUTE -->|mixed| BOTH[both]:::code
+    CLS -->|question| ROUTE{Routing rule<br/>in the system prompt}:::ai
+    ROUTE -->|when, last, how many,<br/>next birthday, what is due| SQL[SQL tools: resolve_time_range,<br/>resolve_person, last_seen,<br/>count_meetings, next_occurrence,<br/>list_commitments]:::code
+    ROUTE -->|mixed| BOTH[SQL tools and search]:::code
+    ROUTE -->|what did X say,<br/>which cafe| RAG[search_entries:<br/>vector + full text, RRF]:::code
     SQL --> ANS[Answer composer<br/>Gemini]:::ai
-    RAG --> ANS
     BOTH --> ANS
-    ANS --> CHK[Code checks: citations must come<br/>from tool results, weekday fixed from calendar,<br/>conflict values appended, partial marked]:::code
+    RAG --> ANS
+    ANS --> CHK[Code checks: cited ids from tool results,<br/>weekday fixed from the calendar,<br/>conflict values appended, partial marked]:::code
     CHK --> OUT([full, partial, unknown,<br/>conflict or clarify]):::human
 
     classDef ai fill:#ede9fe,stroke:#6d28d9,color:#1e1b4b
