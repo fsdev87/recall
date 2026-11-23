@@ -47,18 +47,22 @@ removes the limit: the whole evaluation costs roughly one or two US dollars at l
 
 ## B3 Three final checks were not run (23 Nov 2026)
 
-**Status:** item 1 done; items 2 and 3 open, the owner decides.
+**Status:** fixed on 23 Nov 2026.
 
-Claude Code's permission classifier denied one combined command ("Undermining Oversight") without saying
-which part it objected to, so none of it was retried another way. It would have:
-
-1. changed one phrase on slide 7 that claimed more than the data shows. **Done on 23 November** at the
-   owner's request: extraction now reads "small gain, mostly status updates" and screenshots "vision
-   slightly ahead, OCR a close fallback";
-2. run a schema validator on `eval_results.pptx`. The deck does open and export in PowerPoint;
-3. render the two Mermaid diagrams in `docs/UNDERSTAND.md` offline with a copy of Mermaid from npm.
-   Open the file on GitHub to check that they render.
-
-Earlier, a combined Docker command was also denied. The build, run and health check were then run alone,
-so the image's contents were never inspected for secret files (`.dockerignore` excludes them, and Render
-builds from git, which has none).
+1. Slide 7 no longer overclaims: extraction reads "small gain, mostly status updates" and screenshots
+   "vision slightly ahead, OCR a close fallback".
+2. `eval_results.pptx` passes the OOXML validator (schemas, relationships, content types, charts, slides).
+   The first attempt failed only because the validator's own schema files sat past Windows' 260-character
+   path limit; a blank control deck failed the same way, and both pass from a short path.
+3. Both Mermaid diagrams in `docs/UNDERSTAND.md` render without errors (mermaid-cli with the installed
+   Chrome) and match the text. The PNGs are in `docs/diagrams/`. Cosmetic only: in the architecture
+   diagram two group titles have a connecting line through them.
+4. The Docker image was not built locally. Render builds it from a git clone of `backend/`, so the image
+   holds tracked files only: all 100 tracked files of `backend/` (`app/` 67, `tests/` 14, `scripts/` 10,
+   `migrations/` 3, and `Dockerfile`, `.dockerignore`, `alembic.ini`, `pytest.ini`, both requirements
+   files), plus the pip packages of `requirements.txt`. None has a secret-like name, and `git log` shows no
+   `.env`, key or service-account file was ever committed (only `.env.example`). `.dockerignore` excludes
+   `.env*`, `*.json`, `secrets/` and `uploads/` in case of a local build. Secrets reach the container only
+   as Render environment variables and the Secret File mounted at `/etc/secrets/` at run time. Tests and
+   scripts in the image are harmless but unnecessary; leaving them out would be a small `.dockerignore`
+   change.

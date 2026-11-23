@@ -89,6 +89,8 @@ flowchart TB
     SG -->|user approves| GC["Google Calendar<br/>test calendar"]
 ```
 
+The same diagram as an image, for slides or if Mermaid doesn't render: [diagrams/architecture.png](diagrams/architecture.png).
+
 Boxes that call a model: Whisper, extraction, vision, intent, agent, choose-the-fact, and embeddings
 (inside search and conflict checking). Everything else is plain code.
 
@@ -504,6 +506,8 @@ stateDiagram-v2
     pending --> superseded: edited at review
     confirmed --> superseded: edit, correction or conflict resolution
 ```
+
+The same diagram as an image: [diagrams/fact_lifecycle.png](diagrams/fact_lifecycle.png).
 
 ## 8. Deployment
 
