@@ -1,4 +1,4 @@
-// Typed client for every endpoint in SPEC section 9.
+// Typed client for every endpoint in SPEC section 9. (CI check, do not merge)
 //
 // The types mirror backend/app/schemas.py.
 
