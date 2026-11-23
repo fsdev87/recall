@@ -14,7 +14,7 @@ Attributes (modality, type, direction, phrase) are scored on matched facts only.
 
 import datetime as dt
 
-from evallib import common
+from evallib import common, predictions
 
 from rapidfuzz import fuzz
 
@@ -189,15 +189,34 @@ def _anchors(persona: str) -> list:
     return _ANCHORS[persona]
 
 
-def run() -> dict:
+def predicted(store, entry: dict, version: str, offline: bool) -> tuple[Extraction | None, dict]:
+    """The stored extraction for this text and prompt, or a new one (D76)."""
+    key = {"input_hash": predictions.digest(entry["text"]), "model": predictions.shipped_model(),
+           "prompt_version": f"{version}@{predictions.digest(extract.system_prompt(version))[:12]}"}
+    record = store.get(entry["id"], **key)
+    failed = record and record["used"]["error"] not in (None, "InvalidExtraction")  # a request error, not an answer
+    if not record or (failed and not offline):
+        if offline:
+            raise predictions.Missing(f"no stored extraction for {entry['id']}")
+        found, used = common.attempt(lambda: extract.extract(entry["text"], version=version))
+        output = found.model_dump(mode="json") if isinstance(found, Extraction) else None
+        record = store.put(entry["id"], output, used, **key)
+    if record["prediction"] is None:
+        return None, record["used"]
+    # The grounding checks need the text, as when the output was first validated.
+    return Extraction.model_validate(record["prediction"], context={"raw_text": entry["text"]}), record["used"]
+
+
+def run(offline: bool = False) -> dict:
     every = common.load("extraction")
     gathered, done = {}, len(every)
     for system, version in VERSIONS.items():
         outputs, spent = {}, []
         first_time = []
+        store = predictions.Store("extraction", system)
         for number, entry in enumerate(every, start=1):
             try:
-                found, used = common.attempt(lambda: extract.extract(entry["text"], version=version))
+                found, used = predicted(store, entry, version, offline)
             except common.QuotaExhausted:
                 done = min(done, number - 1)
                 break

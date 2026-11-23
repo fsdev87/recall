@@ -147,9 +147,13 @@ Groq Whisper. The transcript becomes `raw_text`. Silence gives `failed`.
 
 ### 3.5 Ask a question (F4)
 
-1. `POST /ask` calls `conversation.respond`. `intent.classify` says `question`.
-2. `agent.answer_question` gives Gemini the tool declarations and `agent_v4.md`.
-3. The first reply must be a tool call. For each call `run_tool` checks the arguments:
+1. `POST /ask` calls `conversation.respond`. `intent.classify` runs on a second thread **at the same time**
+   as the agent's first model call, because neither needs the other (D78).
+2. `agent.answer_question` gives Gemini the tool declarations and `agent_v4.md`. After its first reply it
+   waits for the label: a correction stops here, having cost one unused model call and no tool.
+3. The first reply must be a tool call. The calls of one reply run at once, each on its own read-only
+   database session; one refused because it needed an earlier call's result runs again after it, so the
+   outcome is the same as one at a time. For each call `run_tool` checks the arguments:
    - `resolve_time_range` only takes words copied from the question, and code returns the dates;
    - any date must be one that tool returned, any person id one a tool returned.
 4. An ambiguous name stops everything: code answers "Which Hamza: ...?" with options (R5).
@@ -396,7 +400,23 @@ and RAG-only baselines have not been run yet, so we **cannot yet claim** that ro
 | injection turned into an action | 0 of 6 |
 | citation precision / recall | 0.890 / 1.000 |
 | router: sql / rag / both expected | 94% / 100% / **43%** |
-| latency p50 / p95 | 12.9 s / **34.9 s, too slow** |
+| latency p50 / p95, code before 24 Nov | 12.9 s / **34.9 s, too slow** |
+
+Where that time went, from the calls stored with these 86 answers (from Pakistan, sum of call times):
+
+| part | share | typical |
+|---|---|---|
+| the agent's model calls (2 to 4 per question) | 58% | 1.3 s each, up to 19 s |
+| tools, mostly database round trips to Singapore | 21% | `search_entries` 3.4 s, `resolve_person` 0.6 s |
+| the intent classifier, before the agent | 19% | 1.2 s, up to 14 s |
+| embedding the search query | 2% | 0.5 s |
+
+So on 24 November (D78) the intent call was moved beside the agent's first call, a reply's tool calls run
+at once, and the query embedding is made while the full-text query runs. Replayed on the same timings,
+p50 drops to about **10.0 s** and p95 to about **28.4 s**: a projection, not a measurement. The test-set
+number comes from the next daily run, timed as wall-clock minus rate-limit waits on the new code. On
+Render the database is next door, so the tool share is far smaller for real users. What remains is mostly
+the agent's sequential model calls; cutting those would change answers, so it was left.
 
 What it means: answers are right even when the route isn't. For "both" questions (a fact plus a gap) the
 agent usually answers from search alone, so the router label and the actual need differ. Citation
@@ -457,7 +477,10 @@ duplicates **0**. The inputs are clear and short. Vaguer real ones will be harde
 
 ### System
 
-Latency is provider plus tool time, without rate-limit waits. Cost is logged tokens times list price.
+Latency was provider plus tool time, without rate-limit waits (D71). Since calls in `/ask` now overlap,
+Q&A latency is wall-clock time minus rate-limit waits, counted only for answers given by the current code
+(D78); older answers keep their accuracy and are re-timed when quota is left. Cost is logged tokens times
+list price.
 Failure rate is requests that raised an error. The functional pass rate is
 `eval/scripts/functional_pass_rate.py` over 41 API tests that cover every endpoint group and R1 to R9.
 
@@ -577,7 +600,8 @@ Say these before the examiner finds them.
 19. No audio results until the recordings exist.
 20. The judge is an LLM from the same family as the system.
 21. Unit tests run on SQLite. `scripts/verify_*.py` covers real Postgres.
-22. Questions are slow: 12.9 s typical and 34.9 s at p95, measured from Pakistan.
+22. Questions are slow: 12.9 s typical and 34.9 s at p95 from Pakistan on the old code. The 24 November
+    changes are projected to bring that to about 10 s and 28 s, not yet measured on the test set.
 23. An honorific before a name ("Madam Sana") doesn't yet pick between two Sanas in a question.
 24. The router picks the labelled route only 43% of the time on mixed questions, though the answers were right.
 

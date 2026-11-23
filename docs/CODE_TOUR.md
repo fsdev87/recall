@@ -141,7 +141,8 @@ new facts into added, changed and removed.
 
 ### 25. `app/services/search.py`
 `hybrid_search`: vector ranking and Postgres full-text ranking, joined by `reciprocal_rank_fusion`.
-Committed entries only.
+Committed entries only. The query embedding is made on a thread while the full-text query runs, and
+`embed.py` remembers recent query embeddings.
 
 ### 26. `app/prompts/agent_v4.md`
 The routing rule, the date rules and the evidence rules, as the model reads them.
@@ -151,11 +152,14 @@ The longest file, in four parts.
 1. The tools (`last_seen`, `count_meetings`, `list_commitments`, ...). All read-only, all SQL or search.
 2. `DECLARATIONS`: what the model sees. `MODE_TOOLS`: which tools each evaluation mode gets.
 3. `run_tool`: checks arguments. A date must come from `resolve_time_range`, a person id from a tool.
+   `run_tools` runs one reply's calls at once on Postgres, each on its own session, and runs again after
+   the others any call refused for want of an earlier result.
 4. `answer_question`: the loop. At most five tool calls, then `keep_valid_citations`, `fix_weekdays`,
    `admits_a_gap`, the conflict note and "I don't know" when there is no cited evidence.
 
 ### 28. `app/services/intent.py` and `app/services/conversation.py`
-`classify` labels the message. `respond` sends questions to the agent and corrections to
+`classify` labels the message. `respond` starts it on a thread and the agent at the same time; the agent
+waits for the label (its `gate`) before any tool. Questions get the agent's answer, corrections go to
 `corrections.propose`. If the classifier fails the label is `question`, which writes nothing.
 
 ### 29. `app/services/corrections.py`
@@ -228,3 +232,18 @@ locks the row, so a double click makes one event.
 | `test_deploy.py`, `test_embed.py`, `test_health.py` | startup, secret masking, 768 dimensions, CORS |
 
 Tests use in-memory SQLite and fake providers, so they need no keys and cost nothing.
+
+## Part 10: the evaluation harness (`eval/scripts/`)
+
+| file | what it is for |
+|---|---|
+| `run_eval.py` | every component; `daily` resumes in priority order and stops at the budget |
+| `rescore.py` | regrades from stored predictions; refuses every API request |
+| `resume_daily.ps1` | what a person runs once a day: `daily`, then `rescore.py`, then the slides |
+| `evallib/predictions.py` | the prediction store, keyed by input, model and prompt, never by gold (D76) |
+| `evallib/budget.py` | counts Gemini requests per model per day and stops at 450 (D77) |
+| `evallib/qa.py`, `corrections_eval.py` | predict (costs calls) and grade (free) are separate functions |
+| `profile_ask.py` | times one `/ask` call by call on the dev set |
+
+**Remember:** a prediction's key has no gold in it, so fixing a label never costs a request.
+

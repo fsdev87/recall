@@ -282,7 +282,7 @@ def search_sql(monkeypatch):
 
 
 def test_full_text_query_does_not_stem_twice(search_sql):
-    sql = search_sql()[1]
+    sql = next(q for q in search_sql() if "tsv" in q)  # the full-text query, whichever runs first
     assert " to_tsquery(" not in sql
     assert "AS TSQUERY)" in sql
 

@@ -44,6 +44,14 @@ python scripts/deploy_vercel.py ci
 
 Run it again if the Vercel token changes. To check a run: GitHub > Actions, or `gh run list`.
 
+### Keeping the free API awake
+
+Render's free instance sleeps after 15 minutes without traffic and takes about a minute to wake.
+`.github/workflows/keepalive.yml` pings `/health` every 10 minutes from 08:00 to 23:00 Pakistan time, until
+30 November 2026 (delete the file after the demo week). GitHub can start scheduled runs a few minutes
+late. On start the API also opens two database connections in the background, so the first question
+after a wake-up does not pay for them.
+
 ## Redeploy by hand
 
 Both scripts read their token from the git-ignored `deploy.env` in the repo root and mask secrets in

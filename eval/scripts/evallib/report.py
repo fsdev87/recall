@@ -2,7 +2,7 @@
 
 import csv
 
-from evallib import analysis, common
+from evallib import analysis, common, predictions
 
 INTERIM = ("qa", "screenshots", "corrections")
 COMPONENTS = ("transcription", "extraction", "dates", "identity", "qa", "reminders", "screenshots", "corrections")
@@ -190,14 +190,14 @@ NOTES = {
 }
 
 
-def performance_row(name: str, system: str, perf: dict) -> list[str]:
+def performance_row(name: str, system: str, perf: dict, scope: str | None = None) -> list[str]:
     def ms(value) -> str:
         if value is None:
             return "n/a"
         return f"{value:.2f} ms" if value < 10 else f"{value / 1000:.2f} s"
 
     return [name, system, ms(perf["latency_p50_ms"]), ms(perf["latency_p95_ms"]),
-            f"${perf['cost_per_request_usd']:.5f}", pct(perf["failure_rate"])]
+            f"${perf['cost_per_request_usd']:.5f}", pct(perf["failure_rate"]), scope or f"{perf['requests']} requests"]
 
 
 def write() -> None:
@@ -226,7 +226,18 @@ def write() -> None:
             if note := NOTES.get(name):
                 lines += [note, ""]
             lines += globals()[name](systems)
-            speed += [performance_row(name, system, v["performance"]) for system, v in systems.items()]
+            for system, v in systems.items():
+                speed.append(performance_row(name, system, v["performance"], v.get("latency_scope")))
+                if older := v.get("performance_older_code"):
+                    speed.append(performance_row(name, system, older, "older code, before the latency work"))
+        if progress := result.get("progress"):
+            lines += ["Progress, out of every question (a baseline is reported only once it is complete):", ""]
+            lines += table(
+                ["system", "graded", "answered, waiting for the judge", "not asked yet", "asked on older gold memory"],
+                [[mode, f"{p['graded']} of {p['of']}", p["waiting_for_judge"], p["not_predicted"],
+                  p["predicted_on_older_gold_memory"]] for mode, p in progress.items()],
+            )
+        if systems:
             write_failures(name, failures)
             if groups := analysis.grouped(name, failures):
                 lines += ["Main causes of failure in the system we ship:", ""]
@@ -240,7 +251,10 @@ def write() -> None:
         "the paid-tier price of the logged tokens, the same values as the `calls` table.",
         "",
     ]
-    lines += table(["component", "system", "p50", "p95", "cost / request", "failed requests"], speed)
+    lines += table(["component", "system", "p50", "p95", "cost / request", "failed requests", "measured on"], speed)
+    if others := predictions.other_models():
+        lines += ["## Stored predictions on other models (not in any number above)", ""]
+        lines += table(["component, system and model", "predictions"], [[k, v] for k, v in others.items()])
     if functional := common.latest("functional"):
         lines += [f"Functional test pass rate: **{counted(functional['pass_rate'])}** (`{functional['file']}`).", ""]
     (common.RESULTS / "results.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
