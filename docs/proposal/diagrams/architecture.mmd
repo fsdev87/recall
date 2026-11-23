@@ -1,0 +1,62 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}}}%%
+flowchart TB
+    subgraph PRES[Presentation layer: Vercel]
+        WEB[Next.js web app<br/>Capture, Review, Inbox, Ask, Commitments,<br/>People, Timeline, Reminders, Conflicts, Settings]
+    end
+
+    subgraph APP[Application layer: FastAPI on Render, Docker]
+        API[REST API<br/>routers per resource]
+        PIPE[Capture and extraction pipeline]
+        DATES[dates.py<br/>relative and anchor dates]
+        ID[identity.py<br/>alias, fuzzy, context score]
+        COMMIT[Commit service<br/>conflicts, status updates, suggestions]
+        CAL[Calendar service<br/>only called from approve]
+    end
+
+    subgraph AIL[AI layer]
+        STT[Groq Whisper large-v3]
+        LLM[Gemini Flash-Lite<br/>structured output, vision]
+        AGENT[Q&A agent<br/>Gemini function calling, read-only tools]
+        EMB[Gemini embeddings, 768 dims]
+    end
+
+    subgraph DATA[Data layer: Supabase, Singapore]
+        PG[(Postgres<br/>entries, facts with versions,<br/>people, mentions, conflicts,<br/>suggestions, audit_log, calls)]
+        VEC[(pgvector + tsvector<br/>hybrid search, RRF)]
+    end
+
+    subgraph EXT[External services]
+        GCAL[Google Calendar API<br/>service account, test calendar]
+    end
+
+    subgraph OPS[Build and monitoring]
+        GHA[GitHub Actions<br/>tests, build, Vercel deploy]
+        CALLS[calls table<br/>latency, tokens, cost per call]
+    end
+
+    WEB -->|HTTPS JSON| API
+    API --> PIPE
+    PIPE --> STT
+    PIPE --> LLM
+    PIPE --> DATES
+    PIPE --> ID
+    API --> COMMIT
+    API --> AGENT
+    AGENT -->|tool calls| PG
+    AGENT -->|search_entries| VEC
+    PIPE --> EMB --> VEC
+    COMMIT --> PG
+    ID --> PG
+    API -->|approve| CAL --> GCAL
+    API -.-> CALLS
+    GHA -.-> WEB
+    GHA -.-> API
+
+    classDef ai fill:#ede9fe,stroke:#6d28d9,color:#1e1b4b
+    classDef code fill:#e0f2fe,stroke:#0369a1,color:#082f49
+    classDef store fill:#f5f5f4,stroke:#57534e,color:#1c1917
+    classDef ext fill:#ffedd5,stroke:#c2410c,color:#431407
+    class STT,LLM,AGENT,EMB ai
+    class WEB,API,PIPE,DATES,ID,COMMIT,CAL,GHA,CALLS code
+    class PG,VEC store
+    class GCAL ext
