@@ -27,6 +27,8 @@ REPO = "https://github.com/fsdev87/recall"
 SECRET_FILE = "service-account.json"
 TERMINAL = {"live", "build_failed", "update_failed", "canceled", "pre_deploy_failed", "deactivated"}
 # Already public in render.yaml or .env.example, so masking them would only garble the output.
+# The evaluation's own key stays on the laptop (D74).
+LOCAL_ONLY = {"GEMINI_EVAL_API_KEY"}
 PUBLIC = {"FRONTEND_ORIGIN", "WHISPER_MODEL", "GEMINI_MODEL", "EMBEDDING_MODEL", "APP_TIMEZONE", "RUN_MIGRATIONS"}
 
 
@@ -80,10 +82,10 @@ class Render:
 
 
 def environment(render: Render, frontend_origin: str | None) -> tuple[list[dict], str]:
-    values = {key: value or "" for key, value in dotenv_values(BACKEND / ".env").items()}
+    values = {key: value or "" for key, value in dotenv_values(BACKEND / ".env").items() if key not in LOCAL_ONLY}
     key_file = ROOT / values["GOOGLE_SERVICE_ACCOUNT_JSON"]
     content = key_file.read_text(encoding="utf-8")
-    render.masked |= {value for key, value in values.items() if key not in PUBLIC}
+    render.masked |= {value for key, value in dotenv_values(BACKEND / ".env").items() if value and key not in PUBLIC}
     values |= {"GOOGLE_SERVICE_ACCOUNT_JSON": f"/etc/secrets/{SECRET_FILE}", "RUN_MIGRATIONS": "false"}
     if frontend_origin:
         values["FRONTEND_ORIGIN"] = frontend_origin.rstrip("/")

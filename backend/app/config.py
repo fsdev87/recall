@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     database_url: str = ""
     groq_api_key: str = ""
     gemini_api_key: str = ""
+    # The evaluation harness's own key (D74). The app never reads it; eval swaps it in at startup.
+    gemini_eval_api_key: str = ""
     google_service_account_json: str = ""
     google_calendar_id: str = ""
     frontend_origin: str = ""

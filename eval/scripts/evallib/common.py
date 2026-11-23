@@ -27,6 +27,13 @@ QuotaExhausted = retry.QuotaExhausted
 
 def setup() -> None:
     settings = get_settings()
+    # Evaluation spends its own key, never the deployed app's (D74). No failover between keys.
+    if not settings.gemini_eval_api_key:
+        sys.exit("GEMINI_EVAL_API_KEY is not set in backend/.env: the evaluation does not use the app's key")
+    settings.gemini_api_key = settings.gemini_eval_api_key
+    from app.services import llm
+
+    llm.gemini.cache_clear()
     settings.gemini_fallback_model = ""  # never mix two models in one set of numbers
     settings.llm_cache_dir = EVAL / ".cache"
     settings.llm_max_attempts, settings.llm_max_wait_s = 12, 65
