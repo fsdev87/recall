@@ -64,7 +64,8 @@ export default function InboxPage() {
                   <Card className="hover:border-indigo-300">
                     <Badge tone="red">Conflict</Badge>
                     <p className="mt-1 text-sm text-stone-800">
-                      Two {FACT_LABELS[conflict.fact_type].toLowerCase()}s disagree on the {humanise(conflict.field).toLowerCase()}.
+                      Two {FACT_LABELS[conflict.fact_type].toLowerCase()}s disagree on the{" "}
+                      {conflict.field === "month_day" ? "date" : humanise(conflict.field).toLowerCase()}.
                     </p>
                     <p className="mt-2 text-sm font-medium text-indigo-700">Resolve</p>
                   </Card>
