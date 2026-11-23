@@ -3,7 +3,7 @@
 | part | host | URL |
 |---|---|---|
 | API | Render (Docker, free plan, Singapore, root `backend/`) | https://recall-api-ojmv.onrender.com |
-| Frontend | Vercel (Hobby, root `frontend/`) | https://recall-six-pearl.vercel.app |
+| Frontend | Vercel (Hobby, root `frontend/`, deployed by GitHub Actions) | https://recall-six-pearl.vercel.app |
 | Database | Supabase Postgres + pgvector (Singapore) | configured through `DATABASE_URL` |
 
 API docs: https://recall-api-ojmv.onrender.com/docs
@@ -17,13 +17,32 @@ CORS only restricts browsers, it is not access control. Use synthetic data only 
 
 ## How deploys happen
 
-A push to `main` deploys:
+Mustafa works on `main`. Aleena works on feature branches and opens pull requests into `main`; Mustafa
+reviews and merges them. **Merge her pull requests with "Create a merge commit", not "Squash and merge"**,
+so her commits keep her name and the history shows what each pull request brought in.
 
-- **Render** when something under `backend/` changed. It waits for `/health` before switching traffic,
-  so a build that will not start leaves the previous version live.
-- **Vercel** on each push, **only if the commit author owns the Vercel account**. The Hobby plan does
-  not support collaboration on private repositories, so a teammate's commit is blocked
-  (see [BLOCKERS.md](BLOCKERS.md)).
+| event | what runs (`.github/workflows/`) |
+|---|---|
+| pull request touching `backend/` | `ci.yml`: `pytest` on Python 3.11 |
+| pull request touching `frontend/` | `frontend.yml`: `npm ci`, lint (once `package.json` has a `lint` script), typecheck, `npm run build` |
+| pull request touching `frontend/`, from a branch of this repository | `vercel.yml`: a Vercel **preview** deploy, and a comment on the pull request with its URL (updated on every push) |
+| push to `main` touching `backend/` | `ci.yml`, and **Render** deploys by itself. It waits for `/health` before switching traffic, so a build that won't start leaves the previous version live |
+| push to `main` touching `frontend/` | `frontend.yml`, and `vercel.yml` deploys to **production** (https://recall-six-pearl.vercel.app) |
+
+Vercel's own Git connection is **switched off** (the project is disconnected from the repository). The
+Hobby plan refuses deployments of private-repository commits whose author isn't the account owner, which
+blocked every frontend commit (B1). The workflow deploys a `git archive` of the commit, with no `.git`
+folder, using the account owner's token, so who wrote the commit no longer matters. Pull requests from
+forks get no secrets and are not deployed.
+
+The workflow uses three repository secrets, `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. They
+were set, and the Git connection was removed, by:
+
+```bash
+python scripts/deploy_vercel.py ci
+```
+
+Run it again if the Vercel token changes. To check a run: GitHub > Actions, or `gh run list`.
 
 ## Redeploy by hand
 
@@ -40,7 +59,7 @@ python scripts/deploy_render.py deploy
 python scripts/deploy_render.py status
 ```
 
-Frontend (deploys what is committed on `origin/main`, run by the account owner):
+Frontend, if a workflow run failed (deploys what is committed on `origin/main` to production):
 
 ```bash
 python scripts/deploy_vercel.py deploy
