@@ -1,0 +1,2 @@
+﻿cause,planned_fix,system,id,kind,expected,got,detail
+says it is not recorded but cites an unrelated entry,turn an answer that is only a gap into 'I don't know',agent,q-p7-10,gap_stated_instead_of_abstaining,I don't know based on your entries.,"[partial] The exact wedding date for Waqas is not in your entries, though a pre-wedding shoot with Sherry and Waqas took place on Sunday 25 October 2026 [entry:425].",When is Waqas getting married? | route both | must abstain
