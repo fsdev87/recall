@@ -1,7 +1,7 @@
 """Create, update and watch the Render service (SPEC P6).
 
     python scripts/deploy_render.py status
-    python scripts/deploy_render.py deploy [--frontend-origin https://recall.vercel.app]
+    python scripts/deploy_render.py deploy [--frontend-origin https://recall.vercel.app] [--demo-user-id UUID]
 
 `deploy` creates the service if needed, otherwise it updates only the settings listed below, then deploys
 main. It loads backend/.env, deploy.env and the service account key to send them to Render's API and
@@ -10,6 +10,7 @@ nowhere else. Every loaded value is masked in what it prints.
 
 import argparse
 import json
+import uuid
 import sys
 import time
 import urllib.error
@@ -81,7 +82,7 @@ class Render:
         return ours[0] if ours else None
 
 
-def environment(render: Render, frontend_origin: str | None) -> tuple[list[dict], str]:
+def environment(render: Render, frontend_origin: str | None, demo_user_id: str | None = None) -> tuple[list[dict], str]:
     values = {key: value or "" for key, value in dotenv_values(BACKEND / ".env").items() if key not in LOCAL_ONLY}
     key_file = ROOT / values["GOOGLE_SERVICE_ACCOUNT_JSON"]
     content = key_file.read_text(encoding="utf-8")
@@ -89,6 +90,8 @@ def environment(render: Render, frontend_origin: str | None) -> tuple[list[dict]
     values |= {"GOOGLE_SERVICE_ACCOUNT_JSON": f"/etc/secrets/{SECRET_FILE}", "RUN_MIGRATIONS": "false"}
     if frontend_origin:
         values["FRONTEND_ORIGIN"] = frontend_origin.rstrip("/")
+    if demo_user_id:
+        values["DEMO_USER_ID"] = str(uuid.UUID(demo_user_id))
     return [{"key": key, "value": value} for key, value in values.items()], content
 
 
@@ -121,14 +124,14 @@ def create(render: Render, env: list[dict], secret: str) -> tuple[dict, str | No
     return result["service"], result.get("deployId")
 
 
-def update(render: Render, service: dict, env: list[dict], secret: str, keep_origin: bool) -> str | None:
+def update(render: Render, service: dict, env: list[dict], secret: str, keep: set[str]) -> str | None:
     base = f"/services/{service['id']}"
-    if keep_origin:
-        # Without --frontend-origin, keep the one Render has, not the localhost one in backend/.env.
-        live = {row["envVar"]["key"]: row["envVar"]["value"] for row in render.call("GET", f"{base}/env-vars?limit=100")}
-        for item in env:
-            if item["key"] == "FRONTEND_ORIGIN" and live.get("FRONTEND_ORIGIN"):
-                item["value"] = live["FRONTEND_ORIGIN"]
+    # Without --frontend-origin or --demo-user-id, keep what Render has: backend/.env holds the localhost
+    # origin and the development user, and the deployed API serves the presentation user (DEMO.md).
+    live = {row["envVar"]["key"]: row["envVar"]["value"] for row in render.call("GET", f"{base}/env-vars?limit=100")}
+    for item in env:
+        if item["key"] in keep and live.get(item["key"]):
+            item["value"] = live[item["key"]]
     for item in env:
         render.call("PUT", f"{base}/env-vars/{item['key']}", {"value": item["value"]})
     render.call("PUT", f"{base}/secret-files/{SECRET_FILE}", {"content": secret})
@@ -168,15 +171,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("status", "deploy"))
     parser.add_argument("--frontend-origin")
+    parser.add_argument("--demo-user-id", help="the user the deployed API serves (scripts/demo_seed.py prints it)")
     parser.add_argument("--timeout", type=int, default=540, help="seconds to wait for the deploy")
     args = parser.parse_args()
 
     render = Render()
     service, deploy_id = render.find_service(), None
     if args.action == "deploy":
-        env, secret = environment(render, args.frontend_origin)
+        env, secret = environment(render, args.frontend_origin, args.demo_user_id)
+        keep = {key for key, given in (("FRONTEND_ORIGIN", args.frontend_origin), ("DEMO_USER_ID", args.demo_user_id)) if not given}
         if service:
-            deploy_id = update(render, service, env, secret, keep_origin=not args.frontend_origin)
+            deploy_id = update(render, service, env, secret, keep)
         else:
             service, deploy_id = create(render, env, secret)
             render.say(f"created {service['name']}")

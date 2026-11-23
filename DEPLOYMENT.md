@@ -89,11 +89,12 @@ Render variables:
 
 | variable | value on Render |
 |---|---|
-| `DATABASE_URL`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_CALENDAR_ID`, `DEMO_USER_ID` | copied from `backend/.env` |
+| `DATABASE_URL`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_CALENDAR_ID` | copied from `backend/.env` |
 | `WHISPER_MODEL`, `GEMINI_MODEL`, `EMBEDDING_MODEL`, `APP_TIMEZONE` | copied from `backend/.env` |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | `/etc/secrets/service-account.json`, the path of the Secret File |
 | `FRONTEND_ORIGIN` | the Vercel production URL |
 | `RUN_MIGRATIONS` | `false` |
+| `DEMO_USER_ID` | **the presentation user** (D81), not the one in `backend/.env`. `deploy_render.py` keeps Render's value unless `--demo-user-id` is given. To serve the development user again: `python scripts/deploy_render.py deploy --demo-user-id <id from backend/.env>` |
 | `GEMINI_EVAL_API_KEY` | **never sent**: `deploy_render.py` leaves it out. It is the evaluation's own key and stays in `backend/.env` on the laptop (D74) |
 | `GEMINI_FALLBACK_MODEL` | unset, so the default `gemini-3.1-flash-lite`: it answers only when the main model's 500 free daily requests are used up |
 
