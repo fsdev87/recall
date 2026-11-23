@@ -3,6 +3,10 @@
     python scripts/deploy_vercel.py setup --api-url https://recall-api.onrender.com
     python scripts/deploy_vercel.py deploy
     python scripts/deploy_vercel.py status
+    python scripts/deploy_vercel.py ci
+
+`ci` sets the GitHub Actions secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID (piped to `gh`, never
+printed) and switches off Vercel's own git deployments, so .github/workflows/vercel.yml is the only path.
 
 Never run `vercel deploy` in the working folder: it uploads whatever is there, including deploy.env and
 the service account key. `deploy` uploads a `git archive` of origin/main, so only committed files.
@@ -123,6 +127,26 @@ class Vercel:
         if done.returncode:
             sys.exit(done.returncode)
 
+    def ci(self) -> None:
+        if not (project := self.project()):
+            sys.exit("run setup first")
+        if not (gh := shutil.which("gh")):
+            sys.exit("the GitHub CLI (gh) is not installed")
+        values = {"VERCEL_TOKEN": self._token, "VERCEL_ORG_ID": self.team, "VERCEL_PROJECT_ID": project["id"]}
+        for name, value in values.items():
+            done = subprocess.run([gh, "secret", "set", name, "--repo", REPO], input=value, text=True, capture_output=True)
+            if done.returncode:
+                sys.exit(f"gh secret set {name} failed: {self._mask(done.stderr)[:300]}")
+            self.say(f"set repo secret {name}")
+        self.call("PATCH", f"/v9/projects/{project['id']}", {"gitProviderOptions": {"createDeployments": "disabled"}})
+        after = self.call("GET", f"/v9/projects/{project['id']}")
+        self.say(f"vercel git deployments: {(after.get('gitProviderOptions') or {}).get('createDeployments')}")
+
+    def _mask(self, text: str) -> str:
+        for value in (self._token, self.team):
+            text = text.replace(value, "***")
+        return text
+
     def status(self) -> None:
         if not (project := self.project()):
             sys.exit("the project does not exist yet")
@@ -140,7 +164,7 @@ class Vercel:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("setup", "deploy", "status"))
+    parser.add_argument("action", choices=("setup", "deploy", "status", "ci"))
     parser.add_argument("--api-url")
     args = parser.parse_args()
     sys.stdout.reconfigure(errors="replace")  # the CLI prints symbols cp1252 cannot encode
@@ -151,6 +175,8 @@ def main() -> None:
         vercel.setup(args.api_url)
     elif args.action == "deploy":
         vercel.deploy()
+    elif args.action == "ci":
+        vercel.ci()
     vercel.status()
 
 
