@@ -1,171 +1,152 @@
-# Status (23 November 2026, evening)
+# Status (24 November 2026, early morning)
 
-**The backend is built, deployed and checked live. The evaluation is not finished, the labels are not
-human-verified, and the frontend is still a skeleton page.**
+**All ten screens are merged and live against the deployed API, which now serves a clean presentation
+user built for the demo. The evaluation is not finished (about two more daily runs) and its labels are not
+yet human-verified.**
 
 ## URLs
 
 | | URL | state |
 |---|---|---|
-| API | https://recall-api-ojmv.onrender.com ([docs](https://recall-api-ojmv.onrender.com/docs)) | live and healthy on the latest backend commit, deploys on push |
-| Frontend | https://recall-six-pearl.vercel.app | live, shows only the skeleton page |
+| App | https://recall-six-pearl.vercel.app | all ten screens of SPEC section 8, deployed by GitHub Actions on every merge |
+| API | https://recall-api-ojmv.onrender.com ([docs](https://recall-api-ojmv.onrender.com/docs)) | live, serving the presentation user (D81); kept awake 08:00 to 23:00 this week |
 | Database | Supabase Postgres, Singapore | revision `0001_v2`, row-level security on every table |
 
-**The API has no login. Anyone with the URL can read, export and delete the demo data and approve writes
-to the test calendar. Use synthetic data only.**
+**The API has no login. Anyone with the URL can read and change the demo data. Use synthetic data only.**
+
+## What happened in this round
+
+| | result |
+|---|---|
+| Pull requests #8, #9, #10, #12 (frontend) and #13 (proposal) | all reviewed and merged with merge commits; no must-fix items. See [PR_REVIEW.md](PR_REVIEW.md) |
+| Production after each merge | checked on the live app; nothing broke, nothing reverted |
+| Preview links | the API now accepts this project's Vercel previews (D80); previews still need a Vercel login |
+| Demo kit | `backend/scripts/demo_seed.py` and `demo_reset.py`, [docs/DEMO.md](docs/DEMO.md), and a product and architecture slide at the start of the deck |
+| Viva | [docs/VIVA_SPLIT.md](docs/VIVA_SPLIT.md): who presents what, two crash courses, 40 cross-questions |
+| App-key requests used this round | about 25 of the 40 allowed (one test entry, one question with provider retries, demo embeddings, one poster) |
+| Eval-key requests | none, as asked: today's daily evaluation run was skipped |
 
 ## What works end to end, against SPEC section 3
 
-"Deployed" means checked on the live URL. "Live" means checked from a laptop on the real database, Gemini
-and test calendar. "Tests" means automated tests with fake providers.
-
-| id | feature | backend | how it was checked | screens |
+| id | feature | backend | screens | checked live |
 |---|---|---|---|---|
-| F1 | Capture: voice, text, edit with diff | done | deployed (text, synthetic voice), live (edit) | none |
-| F2 | Extraction, review, commit | done | deployed | none |
-| F3 | Identity, merge, split | done | deployed (seed with two Hamzas), live (merge, split) | none |
-| F4 | Source-grounded Q&A | done | deployed (4 question shapes), live (14 reference questions) | none |
-| F5 | Screenshots | done | deployed (upload and read), live (poster to approved event, recipe with none) | none |
-| F6 | Commitments, reminders, approvals | done | deployed (approve writes one event), live (update, delete) | none |
+| F1 | Capture: voice, text, edit with diff | done | done | text capture through the app; voice only by script |
+| F2 | Extraction, review, commit | done | done | yes |
+| F3 | Identity, merge, split | done | done | candidate cards for two Hamzas; merge and split not clicked live |
+| F4 | Source-grounded Q&A | done | done | yes, with citations |
+| F5 | Screenshots | done | done | the demo poster, through the API |
+| F6 | Commitments, reminders, approvals | done | done | approve wrote one test event |
 | F7 | Weekly reflection email | A4, not started | | |
-| F8 | Profiles and timeline | basic, done | live | none |
-| F9 | Corrections and conflicts | done. Matching "I sent it" inside an entry is weak (3 of 6) | live, tests | none |
+| F8 | Profiles and timeline | basic, done | done | yes |
+| F9 | Corrections and conflicts | done; matching "I sent it" inside an entry is weak | done | the conflict buttons not yet clicked live |
 
-Never tried: a real human voice recording, and corrections on the deployed API.
+Never tried through the app: a real voice recording, merge and split, and resolving a conflict. Do them
+once while rehearsing (DEMO.md).
 
-**Estimated completion** (a judgement):
+## Estimated completion (a judgement)
 
 | part of A3 | weight | done | contributes |
 |---|---|---|---|
-| Backend and AI pipelines | 55% | about 95% | 52 |
-| Frontend screens (SPEC section 8) | 30% | about 2% (skeleton, typed client) | 1 |
-| Evaluation and verified data | 15% | about 65% | 10 |
-| **A3 overall** | | | **about 63%** |
+| Backend and AI pipelines | 55% | about 97% | 53 |
+| Frontend screens (SPEC section 8) | 30% | about 90% (all screens merged; small fixes in PR_REVIEW.md) | 27 |
+| Evaluation and verified data | 15% | about 70% (harness and stored predictions done; 2 runs and the label checks left) | 10.5 |
+| **A3 overall** | | | **about 90%** |
 
-A3 is 65 to 70 percent of the whole product, so the whole product is at **about 40 to 45 percent**. The
-backend alone is close to complete for A3. What moves the number most is the frontend.
+A3 is 65 to 70 percent of the whole product, so the whole product is at **about 60 percent**.
 
-## Tests and live checks
+## Evaluation
 
-| check | result |
-|---|---|
-| Backend test suite (`pytest`) | 573 passed, and green in CI on Python 3.11 |
-| Functional API tests (every endpoint group, R1 to R9) | 41 of 41 |
-| `seed.py` on the deployed API | 17 of 17 |
-| `verify_p3.py` (conflicts, corrections, calendar) | 18 of 18 |
-| `verify_p4.py` (14 reference questions + no memory change) | 15 of 15 |
-| `verify_p5.py` (poster, ticket, recipe, both engines) | all passed |
-| `verify_postgres.py` (remaining endpoints) | 15 of 15 |
-| `e2e_live.py` (text, review, commit, ask, suggestion, approve) on the deployed URLs | 17 of 17 |
-| `smoke_voice.py` on the deployed API | 6 of 6 |
-| Frontend typecheck and build | passed |
-
-The two end-to-end runs on 22 and 23 November were answered by the fallback model, because the main
-model's daily quota was used up by the evaluation.
-
-## Evaluation summary
-
-Full tables are in [eval/results/results.md](eval/results/results.md), slides in
-[eval/slides/eval_results.pptx](eval/slides/eval_results.pptx). **All labels are AI-drafted and unverified,
-and the same AI wrote the rules and the texts, so treat every number as an upper bound.**
-
-On the shipped model or on code alone:
+The numbers are unchanged since 23 November. Full tables are in
+[eval/results/results.md](eval/results/results.md). **All labels are AI-drafted and unverified, so treat
+every number as an upper bound.**
 
 | component | baseline | ours | n | run |
 |---|---|---|---|---|
 | Dates, accuracy | 54.7% dateparser | **96.4%** | 139 | complete |
-| Identity, F1 | **0.969** exact match | 0.865 (the baseline wins) | 129 | complete |
-| Identity, wrong merges | 2.3% | **0%** | 129 | complete |
+| Identity, wrong merges | 2.3% | **0%** (F1 0.865 vs 0.969: ours asks instead of guessing) | 129 | complete |
 | Extraction, F1 | 0.975 zero-shot | **0.987** | 100 | complete |
-| Commitments missed | | **1 of 47** | 100 | complete |
-| Suggestions, precision / recall | | **1.000 / 0.964** | 100 | complete |
-| Events without approval, duplicate events | | **0, 0** | 100 | complete |
-| Screenshots, every field right | 90% OCR + LLM | **92%** (nearly equal) | 50 | complete |
-| Q&A, agent accuracy, all types | not run | **98.8%** (85/86) | 86 of 100 | incomplete |
-| Q&A, hallucination on unanswerable | | **0%** | 18 | incomplete |
+| Commitments missed / events without approval | | **1 of 47 / 0** | 100 | complete |
+| Screenshots, every field right | 90% OCR + LLM | **92%** | 50 | complete |
+| Q&A agent, all types | not run yet | **98.8%** (85/86) | 86 of 100 | incomplete |
 
-Interim, on `gemini-3.1-flash-lite`, **not the shipped system**:
+Q&A latency was 12.9 s at p50 and 34.9 s at p95 on the old code. The 24 November changes (D78) are
+projected to bring it to about 10 s and 28 s; the next daily runs measure it.
 
-| component | baseline | this model | n |
-|---|---|---|---|
-| Corrections, right fact and value | | 25 of 25, 0 duplicates | 25 |
+### Daily runs left
 
-Not run yet:
+Each run spends at most 450 requests per model on the eval key. Estimated from the requests the stored
+answers took:
 
-- transcription (no recordings yet);
-- Q&A questions 87 to 100, and the SQL-only and RAG-only baselines, so **we cannot yet claim that the
-  agent beats them**;
-- corrections on the shipped model (the quota ran out first).
+| run | covers | requests on `gemini-3.5-flash-lite` |
+|---|---|---|
+| 1 | Q&A questions 87 to 100 on the agent (about 55), then the SQL-only and RAG-only baselines as far as the budget goes (about 390, so roughly 110 of their 200 questions) | 450 |
+| 2 | the rest of the baselines (about 300), then corrections on the shipped model (about 90), then latency re-timing with what is left (about 60, so 15 questions) | 450 |
+| 3 (latency only) | re-time the remaining agent questions on the new code (about 280) | about 280 |
 
-Biggest problems found:
-
-- questions take 12.9 s at p50 and 34.9 s at p95 (from Pakistan);
-- on mixed questions the router picks the labelled route 43% of the time (answers were still right);
-- event type is right 81% of the time, and meeting counts depend on it;
-- "done" inside an entry is matched to its commitment half the time;
-- date gaps: "X after next", "two Xs from now", "Hafte" as Saturday;
-- "Madam Sana" in a question doesn't pick between two Sanas.
-
-These were left unfixed on purpose: fixing and rescoring on the same test set would be tuning on test.
+**Two runs complete every accuracy number; the third only finishes the latency measurement.**
+Transcription needs the 60 recordings first. Rescoring after label fixes costs no requests
+(`rescore.py`). A judged question whose gold answer changed needs one judge request, made by the next
+daily run.
 
 ## Blockers
 
 Details are in [BLOCKERS.md](BLOCKERS.md).
 
-- **B1** Vercel Hobby won't auto-deploy commits by anyone but the account owner from a private repo.
-  The owner runs `deploy_vercel.py deploy`, moves the project, pays for Pro, or makes the repo public.
-- **B2** Gemini's free tier allows 500 calls a day per model and the evaluation needs about 1,400. Rerun
-  on later days (it resumes) or use a paid key (roughly one or two US dollars).
-- **B3** Two final checks were not run after a permission denial: deck schema validation and rendering
-  the guide's diagrams. The Docker image's contents were also never inspected. (The slide 7 wording is
-  fixed.)
+- **B1** (Vercel blocking the teammate's commits): fixed, deploys go through GitHub Actions.
+- **B2** (free quota smaller than the evaluation): open by design; finishes with the daily runs above.
+- **B3** (skipped checks): fixed.
 
 ## Decisions the team should look at
 
-- **D38:** "my cousin Hamza" asks instead of auto-linking (differs from SPEC 6.4).
-- **D48:** two meetings each logged on their own day are not a conflict.
-- **D51:** an update suggestion creates the event if none exists yet.
-- **D55:** `list_meetings` lists every kind of event. Counts still use meetings only.
-- **D59:** RapidOCR stands in for Tesseract.
-- **D68:** the app falls back to `gemini-3.1-flash-lite` when the daily quota is gone. This changes which
-  model answers users on such days. Set `GEMINI_FALLBACK_MODEL` to the same value as `GEMINI_MODEL` to
-  switch it off.
+- **D38:** "my cousin Hamza" asks instead of auto-linking.
+- **D68:** the app falls back to `gemini-3.1-flash-lite` when the daily quota is gone.
+- **D74:** two Gemini keys, one per job, with no failover between them.
+- **D78:** `/ask` overlaps the intent check with the agent; a correction costs one unused model call.
+- **D81:** the deployed API serves the presentation user. To switch back:
+  `python scripts/deploy_render.py deploy --demo-user-id <the id in backend/.env>`.
 
 ## What people must do now
 
-Run commands from the repo root with the backend virtual environment active
-(`backend\.venv\Scripts\Activate.ps1` on Windows).
+Run commands from the repo root with the backend virtual environment active, except where it says `cd backend`.
 
-1. **Both: label the overlap blind first.** Follow `eval/datasets/verify/overlap_items.md` and fill your
-   own CSV in that folder. Don't read VERIFY.md's gold or each other's file before finishing.
-2. **Run kappa** and discuss disagreements:
-   ```bash
+**Aleena**
+
+1. Fix the small items in [PR_REVIEW.md](PR_REVIEW.md) on a new branch and open a pull request. The first
+   two matter for the demo: the slow-answer message on Ask, and checking the inbox after a network error on
+   Capture.
+2. Apply the four proposal updates in PR_REVIEW.md and rebuild the docx and pdf.
+3. Follow your crash course in [docs/VIVA_SPLIT.md](docs/VIVA_SPLIT.md) (about 2 hours).
+
+**Mustafa**
+
+1. **Every day after 13:00 (Pakistan):** run the evaluation, then commit `eval/predictions` and
+   `eval/results`:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File eval/scripts/resume_daily.ps1
+   ```
+2. Follow your crash course in docs/VIVA_SPLIT.md (about 1.5 hours).
+
+**Both**
+
+1. **Label the overlap blind first** (`eval/datasets/verify/overlap_items.md`), then compute kappa:
+   ```powershell
    python eval/scripts/kappa.py
    ```
-3. **Hand-verify labels** with [VERIFY.md](eval/datasets/VERIFY.md): Mustafa personas 1 to 4, Aleena 5
-   to 8. Fix the sources in `eval/generate/`, never the generated files, then:
-   ```bash
+2. **Hand-verify labels** with `eval/datasets/VERIFY.md`: Mustafa personas 1 to 4, Aleena 5 to 8. Fix the
+   sources in `eval/generate/`, then rebuild and regrade. Rescoring costs no API requests:
+   ```powershell
    python eval/generate/build.py
    ```
-4. **Rerun the evaluation after the label fixes**, once after each quota reset (13:00 in Pakistan) until
-   `results.md` says neither INCOMPLETE nor interim. About two more days remain (Q&A baselines and
-   corrections), up to two hours a run. It
-   spends that day's quota, so not just before a demo.
-   ```bash
-   python eval/scripts/run_eval.py all
+   ```powershell
+   python eval/scripts/rescore.py
    ```
-   ```bash
-   python eval/slides/make_slides.py
-   ```
-5. **Record the audio**, 30 notes each, following `eval/datasets/transcription/scripts_mustafa.md` and
-   `scripts_aleena.md`, into `eval/datasets/transcription/audio/`. Then run one of:
-   ```bash
-   bash eval/scripts/run_after_recordings.sh
-   ```
+3. **Record the audio** (30 notes each, `eval/datasets/transcription/scripts_*.md`), then:
    ```powershell
    powershell -File eval/scripts/run_after_recordings.ps1
    ```
-6. **Update the numbers** in section 6 of `docs/UNDERSTAND.md` from the new `results.md`.
-7. **Build the frontend** against `frontend/lib/api.ts` and [API_CHANGES.md](API_CHANGES.md), and decide B1.
-8. **Decide B3**, and read [docs/UNDERSTAND.md](docs/UNDERSTAND.md), then
-   [docs/CODE_TOUR.md](docs/CODE_TOUR.md), before the viva.
+4. **Rehearse the demo** with [docs/DEMO.md](docs/DEMO.md), record the backup video, then reset the demo data:
+   ```powershell
+   cd backend; python scripts/demo_reset.py
+   ```
+5. Before the viva: update section 6 of docs/UNDERSTAND.md and Table 10 of the proposal from the new
+   `results.md`.

@@ -159,7 +159,7 @@ def style(run, size, colour, bold=False, italic=False, font=BODY):
 def title_slide(deck: Deck, r: dict, raw: dict):
     page = deck.slide(dark=True)
     deck.text(page, "Recall", 0.8, 1.2, 8, 1.1, 66, WHITE, bold=True, font=HEAD)
-    deck.text(page, "Evaluation results, each component on its own", 0.8, 2.4, 11, 0.6, 26, PALE)
+    deck.text(page, "The product, the live demo and its evaluation", 0.8, 2.4, 11, 0.6, 26, PALE)
     deck.text(page, "AI proposes, code decides, the user confirms", 0.8, 3.05, 11, 0.5, 18, WHITE, italic=True)
     stats = [
         (f"{r['extraction']['few_shot']['micro']['f1']:.2f}", f"extraction F1 ({scope('extraction', raw)})"),
@@ -175,6 +175,32 @@ def title_slide(deck: Deck, r: dict, raw: dict):
     if INTERIM or any((raw.get(name) or {}).get("status") != "ok" for name in SIZE):
         warning += "  ·  some runs are partial or interim, each slide says which"
     deck.text(page, warning, 0.8, 6.75, 11.5, 0.4, 14, AMBER, bold=True)
+
+
+def product(deck: Deck):
+    """What Recall is and how it is built, so the deck also opens the live demo (docs/DEMO.md)."""
+    page = deck.slide("Recall: say it once, it remembers", "A personal memory that asks before it saves")
+    deck.text(page, [
+        ("Capture  ", "voice, text, or a screenshot of a poster"),
+        ("Review  ", "nothing is saved until you confirm"),
+        ("Remember  ", "people, events, promises, wishes, birthdays, each linked to its words"),
+        ("Ask  ", "answers from SQL tools or search, always with sources"),
+        ("Act  ", "calendar reminders only after you approve"),
+    ], 0.6, 1.8, 5.5, 3.0, 15, space=7)
+    rows = [("AI proposes", "transcribe, extract, read, route"),
+            ("Code decides", "dates, people, counts, conflicts, calendar"),
+            ("You confirm", "entries, names, corrections, reminders")]
+    for index, (head, detail) in enumerate(rows):
+        y = 4.75 + index * 0.68
+        deck.card(page, 0.6, y, 5.5, 0.58)
+        deck.text(page, [(f"{head}:  ", detail)], 0.78, y + 0.15, 5.2, 0.35, 14)
+    diagram = common.ROOT / "docs" / "proposal" / "diagrams" / "architecture.png"
+    deck.picture(page, diagram, 6.4, 1.8, 6.5, "Architecture: Next.js on Vercel calls the FastAPI backend on Render; "
+                 "capture and extraction, dates, identity and the commit service store versioned facts in Supabase "
+                 "Postgres; the Q&A agent uses read-only tools and hybrid search; the calendar is called only from approve")
+    deck.text(page, "Live: recall-six-pearl.vercel.app  ·  Next.js, FastAPI, Supabase Postgres + pgvector, Gemini, "
+              "Groq Whisper, Google Calendar", 0.6, 6.95, 11.5, 0.35, 12, MUTED, italic=True)
+    deck.notes(page, "Open the live app after this slide: docs/DEMO.md has the script.")
 
 
 def test_sets(deck: Deck, r: dict):
@@ -487,13 +513,14 @@ def main() -> int:
 
     deck = Deck()
     title_slide(deck, results, raw)
+    product(deck)
     test_sets(deck, results)
     for make in (extraction, dates_and_identity, qa, screenshots_and_actions, comparison):
         make(deck, results, raw)
     error_analysis(deck, raw)
     system(deck, results, raw)
     limitations(deck, results)
-    deck.file.core_properties.title = "Recall evaluation results"
+    deck.file.core_properties.title = "Recall: product, demo and evaluation"
     out = HERE / "eval_results.pptx"
     deck.file.save(out)
     print(f"wrote {out.name}: {deck.number} slides")
