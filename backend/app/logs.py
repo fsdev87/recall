@@ -17,7 +17,8 @@ FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 @lru_cache
 def secret_values() -> tuple[str, ...]:
     settings = get_settings()
-    found = {settings.database_url, settings.groq_api_key, settings.gemini_api_key, settings.google_calendar_id}
+    found = {settings.database_url, settings.groq_api_key, settings.gemini_api_key, settings.gemini_eval_api_key,
+             settings.google_calendar_id}
     try:
         url = urlsplit(settings.database_url)
         found |= {url.hostname or "", url.username or "", url.password or "", unquote(url.password or "")}
