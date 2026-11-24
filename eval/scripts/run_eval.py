@@ -141,10 +141,13 @@ def what_is_left() -> list[str]:
                 if left:
                     parts.append(f"{mode} {left} to go ({p['waiting_for_judge']} only need the judge)")
             lines.append(f"qa: {'; '.join(parts) or 'complete'}")
-            per = calls_per_item("qa", "sql_only") or calls_per_item("qa", "agent")
-            todo = sum(p["not_predicted"] for p in found["progress"].values())
-            if todo and per:
-                lines.append(f"    about {round(todo * per)} requests to {predictions.shipped_model()} for the questions left")
+            # The agent also asks the intent classifier; the baselines go straight to the agent loop.
+            agent_per = calls_per_item("qa", "agent")
+            estimate = sum(p["not_predicted"] * ((calls_per_item("qa", mode) or (agent_per - 1 if mode != "agent" else agent_per))
+                                                 if agent_per else 0)
+                           for mode, p in found["progress"].items())
+            if estimate:
+                lines.append(f"    about {round(estimate)} requests to {predictions.shipped_model()} for the questions left")
         elif status != "ok":
             lines.append(f"{name}: {status}" + (f" ({found['reason']})" if found.get("reason") else ""))
     timing = predictions.Store("qa", "agent_timing").records.values()
