@@ -12,7 +12,7 @@ Recall: A Personal Memory Assistant that Captures, Structures and Acts on Everyd
 |---|---|
 | Product name | Recall |
 | One-line description | A web app that turns voice notes, typed notes and screenshots into a reviewed, structured personal memory, answers questions about it with citations, and suggests calendar reminders that the user approves |
-| Project track | Pure Product (approved) |
+| Project track | Pure Product, approved by the TA (Sohaib Sulman) with feedback from the instructor |
 | Group members | Aleena Babar (23I-0628), Mustafa Faraz (23I-0631) |
 | Course | AI-4009 Generative AI, Assignment 3 (proposal and implementation), continued in Assignment 4 |
 | Repository | github.com/fsdev87/recall (private, instructor access on request) |
@@ -23,6 +23,8 @@ Recall: A Personal Memory Assistant that Captures, Structures and Acts on Everyd
 The proposed product is **Recall**, a personal memory assistant. A user captures a moment by speaking, typing or uploading a screenshot. Recall extracts the people, places, events, promises, wishes and important dates in it, shows them to the user for review, and only then stores them as structured facts linked to the exact words they came from. The user can later ask questions such as "When did I last see Hamza?" or "What do I owe people this week?" and get answers that cite the original entries. Dated promises, plans and birthdays become calendar suggestions that are written to Google Calendar only after the user approves them.
 
 The project follows the **Pure Product** track: the aim is a complete, well-engineered and evaluated product rather than a research question. Design choices are still justified by comparing alternatives for each AI task (Section 6). The team has two members. Both work on AI and on engineering, as described in Section 12.
+
+**Approval.** The idea and the Pure Product track were approved by the TA, Sohaib Sulman, with feedback from the instructor. The instructor set the Assignment 3 target at 60 to 75 percent of the final product and asked for a detailed schedule, team roles, costs, a business model and per-component evaluation; Sections 8 to 13 respond to that feedback. The approval emails are attached to the submission.
 
 ## 2. Problem and Motivation
 
@@ -47,7 +49,7 @@ Generative AI is needed because the input is unstructured: spoken and typed note
 
 ## 3. Product Overview and Features
 
-Recall is a mobile-friendly web application with ten screens: Capture, Review, Inbox, Ask, Commitments, People, Timeline, Reminders, Conflicts and Settings. A typical day looks like this. After a lecture the user records a 20-second voice note. Recall transcribes it, extracts a meeting with "Hamza", a promise to return a charger "by Sunday" and a tentative visit from Sara, and opens the Review screen. The original note is on the left and the extracted items are on the right, each with a badge (confirmed, planned, tentative, wish, commitment). Two people called Hamza are known, so Recall does not guess: it shows both as cards with their relation and the last time they were seen, and the user picks one. The user confirms, the facts become memory, and a reminder for Sunday waits in Reminders until the user approves it. Later the user asks "What do I owe Hamza?" and gets an answer with a link to the voice note.
+Recall is a mobile-friendly web application with ten screens: Capture, Review, Inbox, Ask, Commitments, People, Timeline, Reminders, Conflicts and Settings. A typical day looks like this. After a lecture the user records a 20-second voice note. Recall transcribes it, extracts a meeting with "Hamza", a promise to return a charger "by Sunday" and a tentative visit from Sara, and opens the Review screen. The original note is on the left and the extracted items are on the right, each with a badge (happened, planned, tentative, wish, commitment). Two people called Hamza are known, so Recall does not guess: it shows both as cards with their relation and the last time they were seen, and the user picks one. The user confirms, the facts become memory, and a reminder for Sunday waits in Reminders until the user approves it. Later the user asks "What do I owe Hamza?" and gets an answer with a link to the voice note.
 
 Nine rules (R1 to R9 in SPEC.md) govern the product. The most visible ones are: nothing becomes memory until the user confirms it (R2); no calendar write without approval, and tentative plans and wishes never produce suggestions (R3); every fact keeps its source span and a version history (R4); same-name people are never merged silently (R5); conflicts are shown, never resolved automatically (R6); answers cite entries or say "I don't know based on your entries" (R7); and text inside entries is data, never instructions (R8).
 
@@ -71,7 +73,7 @@ Table 3 lists the features. Core features are required for the final product; ex
 | X3 | Shared family memories | Extended | | If time permits |
 | X4 | Urdu-optimised speech and extraction models | Extended | | If time permits |
 
-The Assignment 3 target agreed with the supervisor is F1 to F6 complete and integrated, F8 basic and F9 mostly, which is roughly 65 to 70 percent of the product. Figure 1 shows the end-to-end workflow, with AI components, deterministic code, user actions and external systems in different colours.
+The instructor's target for Assignment 3 is 60 to 75 percent of the final product. Our A3 scope is F1 to F6 complete and integrated, F8 basic and F9 mostly, which is roughly 65 to 70 percent of the product and inside that range; F7 and the extended features follow in A4. Figure 1 shows the end-to-end workflow, with AI components, deterministic code, user actions and external systems in different colours.
 
 ![Figure 1. End-to-end workflow of Recall. Purple: AI components. Blue: deterministic code. Green: user actions and approvals. Orange: external system. Grey: storage.](diagrams/workflow.png){width=52%}
 
@@ -162,7 +164,7 @@ Recall needs three kinds of data: the user's own entries in production, evaluati
 | Component | Test set | Dev set | Notes |
 |---|---|---|---|
 | Extraction and dates | 100 text entries, 139 date phrases | 20 entries (a ninth persona) | English and mixed Roman Urdu; dev is never scored |
-| Transcription | 60 recordings of test entries | | Varied speakers, styles and background noise; recorded by both members |
+| Transcription | 60 recordings of test entries (to be recorded) | | Varied speakers, styles and background noise; recorded by both members |
 | Identity | 129 mentions in time order | | Same-name people, nicknames, honorifics, initials |
 | Questions | 100 questions | 10 | About one third unanswerable or partial, plus conflict and injection items |
 | Screenshots | 50 images | | Posters, invitations, tickets, recipes, notes, other; some made to look photographed |
@@ -175,7 +177,7 @@ Recall needs three kinds of data: the user's own entries in production, evaluati
 
 ## 8. Evaluation Plan
 
-Every component is evaluated on its own, so a failure can be traced to its cause, and then end to end. Table 9 lists the metrics and the initial targets agreed with the supervisor and TA.
+Every component is evaluated on its own, so a failure can be traced to its cause, and then end to end. Table 9 lists the metrics and the initial targets agreed with the TA, Sohaib Sulman, after the instructor's feedback.
 
 **Table 9.** Evaluation metrics and targets per component
 
@@ -199,6 +201,7 @@ The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_
 
 **Table 10.** Initial results on the shipped system (labels not yet verified)
 
+<!-- sync:table10 -->
 | Component | Baseline | Recall | n |
 |---|---|---|---|
 | Extraction, micro F1 | 0.975 (zero-shot) | 0.987 (few-shot) | 100 entries |
@@ -208,15 +211,16 @@ The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_
 | Identity, incorrect merges | 2.3% (exact match) | 0% | 129 mentions |
 | Identity, F1 of automatic links | 0.969 (exact match) | 0.865 (asks the user on 22.5% of mentions) | 129 mentions |
 | Q&A agent, accuracy over all types | not yet run | 98.8% (85 of 86) | 86 of 100 questions |
-| Q&A, hallucination on unanswerable; injection turned into action | | 0%; 0% | 18; 6 |
-| Q&A, router accuracy | | 83.9% (mixed questions 42.9%) | 62 answerable |
-| Commitments missed; suggestion precision and recall | | 1 of 47; 1.000 and 0.964 | 100 entries |
-| Calendar events created without approval | | 0 | 100 entries |
+| Q&A, hallucination on unanswerable; injection turned into action |  | 0%; 0% | 18; 6 |
+| Q&A, router accuracy |  | 83.9% (mixed questions 42.9%) | 62 answerable |
+| Commitments missed; suggestion precision and recall |  | 1 of 47; 1.000 and 0.964 | 100 entries |
+| Calendar events created without approval |  | 0 | 100 entries |
 | Screenshots, every field right | 90% (RapidOCR plus LLM) | 92% (vision) | 50 images |
-| Functional API tests | | 41 of 41 passed | 41 cases |
-| Q&A latency p50 and p95; cost per question | | 12.9 s and 34.9 s; US$0.0026 | 86 questions |
+| Functional API tests |  | 41 of 41 passed | 41 cases |
+| Q&A latency p50 and p95; cost per question |  | 12.9 s and 34.9 s; US$0.0026 | older code only, 86 questions |
+<!-- /sync:table10 -->
 
-Three results shape the next steps. First, our identity resolver has a lower F1 than exact matching because it asks the user instead of guessing; it is the only option with zero wrong merges, which is the property rule R5 requires. Second, the agent's latency is far above the 8-second target. It was measured from Pakistan against a database in Singapore, and the fixes planned are fewer sequential tool calls, a warm server and caching the person resolver. Third, the Q&A baselines (SQL only and RAG only), the last 14 questions, the corrections set on the shipped model and the transcription runs were not finished, because the free API quota of about 500 requests per day ran out and the recordings are still being made. These are scheduled in Section 12. Prompts and rules were not changed after seeing test results; the failures listed in `results.md` (for example "Hafte" meaning both Saturday and week, and "done" inside an entry matched to its commitment only half the time) become planned fixes for A4.
+Three results shape the next steps. First, our identity resolver has a lower F1 than exact matching because it asks the user instead of guessing; it is the only option with zero wrong merges, which is the property rule R5 requires. Second, the agent's latency is far above the 8-second target. It was measured from Pakistan against a database in Singapore. On 24 November four changes that keep the answers the same were shipped: the intent check runs at the same time as the agent's first model call, the tool calls of one model turn run in parallel, query embeddings are cached and computed while the full-text query runs, and the database connections are warmed at start; a keep-alive ping stops the free server from sleeping. Replayed on the recorded call timings they bring p50 to about 10 s and p95 to about 28 s. That is a projection, not a measurement: the next evaluation runs measure it on the test set. Most of the remaining time is the agent's two to four sequential model calls. Third, the Q&A baselines (SQL only and RAG only), the last 14 questions, the corrections set on the shipped model and the transcription runs were not finished, because the free API quota of about 500 requests per day ran out and the recordings are still being made. These are scheduled in Section 12. Prompts and rules were not changed after seeing test results; the failures listed in `results.md` (for example "Hafte" meaning both Saturday and week, and "done" inside an entry matched to its commitment only half the time) become planned fixes for A4.
 
 ## 9. Deployment Plan
 
@@ -232,7 +236,7 @@ Each part of Recall has a concrete host (Table 11). Everything runs on free tier
 | Speech to text | Groq API (Whisper large-v3) | Model name in configuration |
 | LLM, vision, embeddings | Google Gemini API | Model names in configuration; prompts are versioned files; a fallback model is used when the daily quota is gone |
 | Calendar | Google Calendar API with a service account and a shared test calendar | Secret file on Render, never in git |
-| CI | GitHub Actions | Backend test suite (573 tests, no keys or database needed) and frontend build on every pull request |
+| CI | GitHub Actions | Backend test suite (580 tests, no keys or database needed) and frontend build on every pull request |
 
 The team works on feature branches and merges through pull requests that must pass the checks. For A4 we add Supabase Auth with per-user row-level security policies, Supabase Storage for audio and images (Render's disk is wiped on each deploy), and paid instances so the API does not sleep.
 
@@ -267,9 +271,9 @@ Building the product costs nothing today: every service above has a free tier th
 
 | Source | What it offers | Eligibility and process | Fit for Recall |
 |---|---|---|---|
-| National Incubation Center (NIC) Islamabad [16] | Incubation programme with mentoring and office space; the cohort 6 call reported equity-free grants of up to PKR 5 million for selected startups | Any stage, solo or team, tech-enabled and scalable, at least one Pakistani founder; online application, screening and pitch; cohort 6 selected 36 startups from about 800 applications. Check nicislamabad.com for the cohort 7 date | Best first step: needs only a working MVP and the team |
+| National Incubation Center (NIC) Islamabad [16] | Incubation and acceleration programmes with mentoring and office space (official page); a news report on the cohort 6 call states equity-free grants of up to PKR 5 million for selected startups, to be confirmed in the next call | Any stage, solo or team, tech-enabled and scalable, at least one Pakistani founder; online application, screening and pitch; the same report gives 36 startups selected from about 800 applications. Check nicislamabad.com for the cohort 7 date | Best first step: needs only a working MVP and the team |
 | Microsoft for Startups [17] | Up to US$5,000 in Azure credits after business verification, and up to US$150,000 over time as usage grows | Early-stage startups building a software product; apply online, approval needed before credits can be used | Covers hosting and Azure-hosted models if we move compute |
-| Google for Startups Cloud Program [18] | Reported tiers: about US$2,000 (Start) for unfunded startups, up to US$200,000 for funded startups, up to US$350,000 for AI-first startups | Start tier open to early startups; higher tiers need institutional funding; apply on the programme page | Pays for Gemini usage, our largest cost |
+| Google for Startups Cloud Program [18] | Up to US$350,000 in credits for AI-first startups (official page, November 2026); secondary sources report about US$2,000 (Start) for unfunded startups and up to US$200,000 for funded ones | The official page says the Scale tier needs institutional funding (not grants or friends and family); the Start tier is open to early startups; apply on the programme page | Pays for Gemini usage, our largest cost |
 | Ignite Pakistan Startup Fund [19] | Non-equity grant of up to 30% of an investment round, US$50,000 to US$1,000,000 | Incorporated in Pakistan for at most 10 years, active tax filer, private investment secured or in advanced stages; rolling applications | A later step, after NIC and a first investor |
 
 **Minimum viable product.** The smallest version a funder or first customer could try is what Assignment 3 delivers: voice and text capture, review before saving, identity resolution, questions with citations, the commitments dashboard and calendar reminders with approval, on a public link.
@@ -322,10 +326,10 @@ The Assignment 3 deadline is 28 November 2026. Table 16 gives the day-by-day pla
 | 20 to 21 Nov | Scaffold, full schema, migrations, deployment on Render (P1, P6) | Personas and life plans, draft datasets with Mustafa (D1), API contract review |
 | 22 Nov | Capture, extraction, dates, identity, review and commit; commitments, conflicts, corrections, calendar; Q&A agent; screenshots (P2 to P5); evaluation harness (E1) | Dataset sources and gold checks; frontend design |
 | 23 Nov | First evaluation runs and error analysis, slides | All ten frontend screens in four pull requests; proposal and diagrams |
-| 24 Nov | Blind overlap labelling and kappa; verify personas 1 to 4; Q&A baselines after the quota reset | Blind overlap labelling; verify personas 5 to 8; live testing of Review and Ask on the preview links |
-| 25 Nov | Record 30 voice notes; corrections evaluation on the shipped model | Record 30 voice notes; transcription WER run; frontend fixes |
-| 26 Nov | Rerun the full evaluation on verified labels | Update the proposal's results section; usability check with two classmates |
-| 27 Nov | Update slides and results; demo rehearsal | AI tool declaration, submission package; demo rehearsal |
+| 24 Nov | Frontend fixes from the review, live tests of merge, split, conflicts, corrections and voice, demo data; first daily evaluation run (Q&A baselines); blind overlap labelling | Blind overlap labelling |
+| 25 Nov | Second daily evaluation run (baselines, corrections); kappa; verify personas 1 to 4; record 30 voice notes | Verify personas 5 to 8; record 30 voice notes |
+| 26 Nov | Third daily run (latency on the new code); transcription WER; regrade on verified labels | Read the backend crash course; demo rehearsal |
+| 27 Nov | Final numbers into the slides, guide and this proposal; demo rehearsal and backup video | Demo rehearsal; submission package check |
 | 28 Nov | Submission, live demonstration and viva (both) | Submission, live demonstration and viva (both) |
 
 **Table 17.** Weekly milestones for Assignment 4 (dates assume four weeks after A3)
