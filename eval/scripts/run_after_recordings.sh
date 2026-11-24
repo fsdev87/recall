@@ -12,7 +12,9 @@ done
 
 missing=0
 while IFS= read -r path; do
-  [ -f "$path" ] || missing=$((missing + 1))
+  stem="${path%.*}"; found=0
+  for ext in webm wav m4a mp3 ogg flac; do [ -f "$stem.$ext" ] && found=1; done
+  [ "$found" = 1 ] || missing=$((missing + 1))
 done < <(grep -o '"audio_path": *"[^"]*"' eval/datasets/transcription/test.jsonl | sed 's/.*: *"//; s/"$//')
 if [ "$missing" -gt 0 ]; then
   echo "$missing recordings are still missing. See eval/datasets/transcription/scripts_*.md"
