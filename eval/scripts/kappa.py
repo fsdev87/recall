@@ -1,6 +1,9 @@
 """Cohen's kappa for the 20% double-labelled set (SPEC 11).
 
-    python eval/scripts/kappa.py [labels_a.csv labels_b.csv]
+    python eval/scripts/kappa.py [first second]
+
+Reads verify/overlap_mustafa.xlsx and overlap_aleena.xlsx (make_verify_sheets.py) when they exist, otherwise
+verify/labels_mustafa.csv and labels_aleena.csv. Either file type can be passed by hand.
 """
 
 import csv
@@ -23,6 +26,17 @@ def kappa(pairs: list[tuple[str, str]]) -> float | None:
 
 
 def read(path: Path) -> dict[tuple[str, str], str]:
+    if path.suffix == ".xlsx":
+        from openpyxl import load_workbook
+
+        rows = load_workbook(path, read_only=True).active.iter_rows(values_only=True)
+        header = list(next(rows))
+        at = {name: header.index(name) for name in ("item_id", "field", "label")}
+        return {
+            (str(row[at["item_id"]]), str(row[at["field"]])): str(row[at["label"]]).strip().casefold()
+            for row in rows
+            if row and row[at["label"]] not in (None, "") and str(row[at["label"]]).strip()
+        }
     with path.open(encoding="utf-8-sig", newline="") as handle:
         return {
             (row["item_id"], row["field"]): row["label"].strip().casefold()
@@ -32,7 +46,9 @@ def read(path: Path) -> dict[tuple[str, str], str]:
 
 
 def main() -> int:
-    args = [Path(arg) for arg in sys.argv[1:]] or [FOLDER / "labels_mustafa.csv", FOLDER / "labels_aleena.csv"]
+    sheets = [FOLDER / "overlap_mustafa.xlsx", FOLDER / "overlap_aleena.xlsx"]
+    default = sheets if all(path.exists() for path in sheets) else [FOLDER / "labels_mustafa.csv", FOLDER / "labels_aleena.csv"]
+    args = [Path(arg) for arg in sys.argv[1:]] or default
     if len(args) != 2:
         print(__doc__)
         return 2

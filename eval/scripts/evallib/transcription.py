@@ -24,9 +24,18 @@ def scores(rows: list[dict]) -> dict:
     return {"n": len(rows), "wer": jiwer.wer(references, heard), "cer": jiwer.cer(references, heard)}
 
 
+SUFFIXES = (".webm", ".wav", ".m4a", ".mp3", ".ogg", ".flac")
+
+
+def audio_file(item: dict):
+    """The recording at audio_path, or the same name in another format (record_clips.py may save .wav)."""
+    path = common.ROOT / item["audio_path"]
+    return next((p for p in [path, *(path.with_suffix(s) for s in SUFFIXES)] if p.is_file()), None)
+
+
 def run() -> dict:
     items = common.load("transcription")
-    missing = [item["id"] for item in items if not (common.ROOT / item["audio_path"]).is_file()]
+    missing = [item["id"] for item in items if audio_file(item) is None]
     if missing:
         common.say(f"transcription skipped: {len(missing)} of {len(items)} recordings are not there yet")
         return {
@@ -41,7 +50,7 @@ def run() -> dict:
     for model in MODELS:
         rows, spent = [], []
         for item in items:
-            path = common.ROOT / item["audio_path"]
+            path = audio_file(item)
             text, used = common.attempt(lambda: transcribe.transcribe(path, model=model))
             spent.append(used)
             if used["error"]:

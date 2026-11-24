@@ -1,0 +1,539 @@
+﻿flagged,sheet,item,persona,owner,kind,reasons,source
+yes,entries,p1-11.e2,p1,mustafa,event,"the app's date code reads ""kal"" as 2026-11-16, gold says 2026-11-18 (either the label or the app is wrong)",entries_p1_p4.txt:83
+yes,entries,p3-09.e2,p3,mustafa,event,"the app's date code cannot resolve ""Monday after next""; gold says 2026-11-23 (check the gold)",entries_p1_p4.txt:236
+yes,entries,p3-11.e1,p3,mustafa,event,certainty is tentative but no hedge word was found near it,entries_p1_p4.txt:247
+yes,entries,p4-12.e1,p4,mustafa,event,"the app's date code reads ""Monday"" as 2026-11-16, gold says 2026-11-23 (either the label or the app is wrong)",entries_p1_p4.txt:335
+yes,entries,p5-02.c1,p5,aleena,promise,the phrase names a Saturday but the gold date 2026-10-26 is a Monday,entries_p5_p8.txt:20
+yes,entries,p5-10.e1,p5,aleena,event,"the app's date code cannot resolve ""two Saturdays from now""; gold says 2026-11-28 (check the gold)",entries_p5_p8.txt:63
+yes,entries,p6-02.e1,p6,aleena,event,"the app's date code cannot resolve ""pichle Hafte wale din""; gold says 2026-10-24 (check the gold)",entries_p5_p8.txt:96
+yes,entries,p8-05.e1,p8,aleena,event,"the app's date code cannot resolve ""Hafte ko""; gold says 2026-11-07 (check the gold)",entries_p5_p8.txt:263
+,corrections,c01,p1,mustafa,date,,corrections.txt:6
+,corrections,c02,p1,mustafa,state,,corrections.txt:7
+,corrections,c03,p1,mustafa,time,,corrections.txt:8
+,corrections,c04,p1,mustafa,state,,corrections.txt:9
+,corrections,c05,p2,mustafa,date,,corrections.txt:10
+,corrections,c06,p2,mustafa,date,,corrections.txt:11
+,corrections,c07,p2,mustafa,state,,corrections.txt:12
+,corrections,c08,p3,mustafa,date,,corrections.txt:13
+,corrections,c09,p3,mustafa,date,,corrections.txt:14
+,corrections,c10,p3,mustafa,state,,corrections.txt:15
+,corrections,c11,p4,mustafa,modality,,corrections.txt:16
+,corrections,c12,p4,mustafa,state,,corrections.txt:17
+,corrections,c13,p4,mustafa,date,,corrections.txt:18
+,corrections,c14,p5,aleena,state,,corrections.txt:19
+,corrections,c15,p5,aleena,date,,corrections.txt:20
+,corrections,c16,p5,aleena,date,,corrections.txt:21
+,corrections,c17,p6,aleena,date,,corrections.txt:22
+,corrections,c18,p6,aleena,state,,corrections.txt:23
+,corrections,c19,p6,aleena,date,,corrections.txt:24
+,corrections,c20,p7,aleena,state,,corrections.txt:25
+,corrections,c21,p7,aleena,date,,corrections.txt:26
+,corrections,c22,p7,aleena,modality,,corrections.txt:27
+,corrections,c23,p8,aleena,time,,corrections.txt:28
+,corrections,c24,p8,aleena,state,,corrections.txt:29
+,corrections,c25,p8,aleena,date,,corrections.txt:30
+,entries,p1-01,p1,mustafa,names,,entries_p1_p4.txt:24
+,entries,p1-01,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:23
+,entries,p1-01.c1,p1,mustafa,promise,,entries_p1_p4.txt:26
+,entries,p1-01.e1,p1,mustafa,event,,entries_p1_p4.txt:25
+,entries,p1-02,p1,mustafa,names,,entries_p1_p4.txt:30
+,entries,p1-02,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:29
+,entries,p1-02.c1,p1,mustafa,promise,,entries_p1_p4.txt:32
+,entries,p1-02.e1,p1,mustafa,event,,entries_p1_p4.txt:31
+,entries,p1-03,p1,mustafa,names,,entries_p1_p4.txt:36
+,entries,p1-03,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:35
+,entries,p1-03.e1,p1,mustafa,event,,entries_p1_p4.txt:37
+,entries,p1-03.w1,p1,mustafa,wish,,entries_p1_p4.txt:38
+,entries,p1-04,p1,mustafa,names,,entries_p1_p4.txt:42
+,entries,p1-04,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:41
+,entries,p1-04.e1,p1,mustafa,event,,entries_p1_p4.txt:43
+,entries,p1-05,p1,mustafa,names,,entries_p1_p4.txt:47
+,entries,p1-05,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:46
+,entries,p1-05.b1,p1,mustafa,yearly date,,entries_p1_p4.txt:50
+,entries,p1-05.c1,p1,mustafa,promise,,entries_p1_p4.txt:49
+,entries,p1-05.p1,p1,mustafa,place,,entries_p1_p4.txt:48
+,entries,p1-06,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:53
+,entries,p1-07,p1,mustafa,names,,entries_p1_p4.txt:57
+,entries,p1-07,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:56
+,entries,p1-07.c1,p1,mustafa,promise,,entries_p1_p4.txt:59
+,entries,p1-07.e1,p1,mustafa,event,,entries_p1_p4.txt:58
+,entries,p1-08,p1,mustafa,names,,entries_p1_p4.txt:63
+,entries,p1-08,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:62
+,entries,p1-08.e1,p1,mustafa,event,,entries_p1_p4.txt:64
+,entries,p1-08.s1,p1,mustafa,status update,,entries_p1_p4.txt:65
+,entries,p1-09,p1,mustafa,names,,entries_p1_p4.txt:69
+,entries,p1-09,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:68
+,entries,p1-09.b1,p1,mustafa,yearly date,,entries_p1_p4.txt:70
+,entries,p1-10,p1,mustafa,names,,entries_p1_p4.txt:74
+,entries,p1-10,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:73
+,entries,p1-10.e1,p1,mustafa,event,,entries_p1_p4.txt:75
+,entries,p1-10.w1,p1,mustafa,wish,,entries_p1_p4.txt:76
+,entries,p1-11,p1,mustafa,names,,entries_p1_p4.txt:80
+,entries,p1-11,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:79
+,entries,p1-11.c1,p1,mustafa,promise,,entries_p1_p4.txt:82
+,entries,p1-11.e1,p1,mustafa,event,,entries_p1_p4.txt:81
+,entries,p1-12,p1,mustafa,names,,entries_p1_p4.txt:87
+,entries,p1-12,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:86
+,entries,p1-12.e1,p1,mustafa,event,,entries_p1_p4.txt:88
+,entries,p1-13,p1,mustafa,names,,entries_p1_p4.txt:92
+,entries,p1-13,p1,mustafa,entry (anything missing?),,entries_p1_p4.txt:91
+,entries,p1-13.c1,p1,mustafa,promise,,entries_p1_p4.txt:94
+,entries,p1-13.e1,p1,mustafa,event,,entries_p1_p4.txt:93
+,entries,p2-01,p2,mustafa,names,,entries_p1_p4.txt:107
+,entries,p2-01,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:106
+,entries,p2-01.c1,p2,mustafa,promise,,entries_p1_p4.txt:109
+,entries,p2-01.e1,p2,mustafa,event,,entries_p1_p4.txt:108
+,entries,p2-02,p2,mustafa,names,,entries_p1_p4.txt:113
+,entries,p2-02,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:112
+,entries,p2-02.e1,p2,mustafa,event,,entries_p1_p4.txt:114
+,entries,p2-02.w1,p2,mustafa,wish,,entries_p1_p4.txt:115
+,entries,p2-03,p2,mustafa,names,,entries_p1_p4.txt:119
+,entries,p2-03,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:118
+,entries,p2-03.e1,p2,mustafa,event,,entries_p1_p4.txt:120
+,entries,p2-04,p2,mustafa,names,,entries_p1_p4.txt:124
+,entries,p2-04,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:123
+,entries,p2-04.b1,p2,mustafa,yearly date,,entries_p1_p4.txt:126
+,entries,p2-04.p1,p2,mustafa,place,,entries_p1_p4.txt:125
+,entries,p2-05,p2,mustafa,names,,entries_p1_p4.txt:130
+,entries,p2-05,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:129
+,entries,p2-05.b1,p2,mustafa,yearly date,,entries_p1_p4.txt:132
+,entries,p2-05.c1,p2,mustafa,promise,,entries_p1_p4.txt:131
+,entries,p2-06,p2,mustafa,names,,entries_p1_p4.txt:136
+,entries,p2-06,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:135
+,entries,p2-06.e1,p2,mustafa,event,,entries_p1_p4.txt:137
+,entries,p2-07,p2,mustafa,names,,entries_p1_p4.txt:141
+,entries,p2-07,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:140
+,entries,p2-08,p2,mustafa,names,,entries_p1_p4.txt:145
+,entries,p2-08,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:144
+,entries,p2-08.c1,p2,mustafa,promise,,entries_p1_p4.txt:147
+,entries,p2-08.e1,p2,mustafa,event,,entries_p1_p4.txt:146
+,entries,p2-09,p2,mustafa,names,,entries_p1_p4.txt:151
+,entries,p2-09,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:150
+,entries,p2-09.c1,p2,mustafa,promise,,entries_p1_p4.txt:153
+,entries,p2-09.e1,p2,mustafa,event,,entries_p1_p4.txt:152
+,entries,p2-10,p2,mustafa,names,,entries_p1_p4.txt:157
+,entries,p2-10,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:156
+,entries,p2-10.b1,p2,mustafa,yearly date,,entries_p1_p4.txt:158
+,entries,p2-10.e1,p2,mustafa,event,,entries_p1_p4.txt:159
+,entries,p2-11,p2,mustafa,names,,entries_p1_p4.txt:163
+,entries,p2-11,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:162
+,entries,p2-11.c1,p2,mustafa,promise,,entries_p1_p4.txt:165
+,entries,p2-11.s1,p2,mustafa,status update,,entries_p1_p4.txt:164
+,entries,p2-12,p2,mustafa,names,,entries_p1_p4.txt:169
+,entries,p2-12,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:168
+,entries,p2-12.e1,p2,mustafa,event,,entries_p1_p4.txt:170
+,entries,p2-12.w1,p2,mustafa,wish,,entries_p1_p4.txt:171
+,entries,p2-13,p2,mustafa,names,,entries_p1_p4.txt:175
+,entries,p2-13,p2,mustafa,entry (anything missing?),,entries_p1_p4.txt:174
+,entries,p2-13.c1,p2,mustafa,promise,,entries_p1_p4.txt:177
+,entries,p2-13.e1,p2,mustafa,event,,entries_p1_p4.txt:176
+,entries,p3-01,p3,mustafa,names,,entries_p1_p4.txt:190
+,entries,p3-01,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:189
+,entries,p3-01.e1,p3,mustafa,event,,entries_p1_p4.txt:191
+,entries,p3-02,p3,mustafa,names,,entries_p1_p4.txt:195
+,entries,p3-02,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:194
+,entries,p3-02.e1,p3,mustafa,event,,entries_p1_p4.txt:196
+,entries,p3-02.p1,p3,mustafa,place,,entries_p1_p4.txt:197
+,entries,p3-03,p3,mustafa,names,,entries_p1_p4.txt:201
+,entries,p3-03,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:200
+,entries,p3-03.c1,p3,mustafa,promise,,entries_p1_p4.txt:202
+,entries,p3-03.w1,p3,mustafa,wish,,entries_p1_p4.txt:203
+,entries,p3-04,p3,mustafa,names,,entries_p1_p4.txt:207
+,entries,p3-04,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:206
+,entries,p3-04.b1,p3,mustafa,yearly date,,entries_p1_p4.txt:208
+,entries,p3-04.c1,p3,mustafa,promise,,entries_p1_p4.txt:210
+,entries,p3-04.e1,p3,mustafa,event,,entries_p1_p4.txt:209
+,entries,p3-05,p3,mustafa,names,,entries_p1_p4.txt:214
+,entries,p3-05,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:213
+,entries,p3-05.c1,p3,mustafa,promise,,entries_p1_p4.txt:216
+,entries,p3-05.e1,p3,mustafa,event,,entries_p1_p4.txt:215
+,entries,p3-06,p3,mustafa,names,,entries_p1_p4.txt:220
+,entries,p3-06,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:219
+,entries,p3-06.e1,p3,mustafa,event,,entries_p1_p4.txt:221
+,entries,p3-07,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:224
+,entries,p3-08,p3,mustafa,names,,entries_p1_p4.txt:228
+,entries,p3-08,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:227
+,entries,p3-08.c1,p3,mustafa,promise,,entries_p1_p4.txt:230
+,entries,p3-08.e1,p3,mustafa,event,,entries_p1_p4.txt:229
+,entries,p3-09,p3,mustafa,names,,entries_p1_p4.txt:234
+,entries,p3-09,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:233
+,entries,p3-09.e1,p3,mustafa,event,,entries_p1_p4.txt:235
+,entries,p3-10,p3,mustafa,names,,entries_p1_p4.txt:240
+,entries,p3-10,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:239
+,entries,p3-10.b1,p3,mustafa,yearly date,,entries_p1_p4.txt:241
+,entries,p3-11,p3,mustafa,names,,entries_p1_p4.txt:245
+,entries,p3-11,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:244
+,entries,p3-11.s1,p3,mustafa,status update,,entries_p1_p4.txt:246
+,entries,p3-12,p3,mustafa,names,,entries_p1_p4.txt:251
+,entries,p3-12,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:250
+,entries,p3-12.c1,p3,mustafa,promise,,entries_p1_p4.txt:253
+,entries,p3-12.e1,p3,mustafa,event,,entries_p1_p4.txt:252
+,entries,p3-13,p3,mustafa,names,,entries_p1_p4.txt:257
+,entries,p3-13,p3,mustafa,entry (anything missing?),,entries_p1_p4.txt:256
+,entries,p3-13.e1,p3,mustafa,event,,entries_p1_p4.txt:258
+,entries,p3-13.e2,p3,mustafa,event,,entries_p1_p4.txt:259
+,entries,p4-01,p4,mustafa,names,,entries_p1_p4.txt:272
+,entries,p4-01,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:271
+,entries,p4-01.c1,p4,mustafa,promise,,entries_p1_p4.txt:273
+,entries,p4-01.c2,p4,mustafa,promise,,entries_p1_p4.txt:274
+,entries,p4-02,p4,mustafa,names,,entries_p1_p4.txt:278
+,entries,p4-02,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:277
+,entries,p4-02.e1,p4,mustafa,event,,entries_p1_p4.txt:279
+,entries,p4-02.p1,p4,mustafa,place,,entries_p1_p4.txt:280
+,entries,p4-03,p4,mustafa,names,,entries_p1_p4.txt:284
+,entries,p4-03,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:283
+,entries,p4-03.e1,p4,mustafa,event,,entries_p1_p4.txt:285
+,entries,p4-03.w1,p4,mustafa,wish,,entries_p1_p4.txt:286
+,entries,p4-04,p4,mustafa,names,,entries_p1_p4.txt:290
+,entries,p4-04,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:289
+,entries,p4-04.b1,p4,mustafa,yearly date,,entries_p1_p4.txt:292
+,entries,p4-04.s1,p4,mustafa,status update,,entries_p1_p4.txt:291
+,entries,p4-05,p4,mustafa,names,,entries_p1_p4.txt:296
+,entries,p4-05,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:295
+,entries,p4-05.c1,p4,mustafa,promise,,entries_p1_p4.txt:298
+,entries,p4-05.e1,p4,mustafa,event,,entries_p1_p4.txt:297
+,entries,p4-06,p4,mustafa,names,,entries_p1_p4.txt:302
+,entries,p4-06,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:301
+,entries,p4-06.c1,p4,mustafa,promise,,entries_p1_p4.txt:303
+,entries,p4-07,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:306
+,entries,p4-08,p4,mustafa,names,,entries_p1_p4.txt:310
+,entries,p4-08,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:309
+,entries,p4-08.c1,p4,mustafa,promise,,entries_p1_p4.txt:312
+,entries,p4-08.e1,p4,mustafa,event,,entries_p1_p4.txt:311
+,entries,p4-09,p4,mustafa,names,,entries_p1_p4.txt:316
+,entries,p4-09,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:315
+,entries,p4-09.e1,p4,mustafa,event,,entries_p1_p4.txt:317
+,entries,p4-09.w1,p4,mustafa,wish,,entries_p1_p4.txt:318
+,entries,p4-10,p4,mustafa,names,,entries_p1_p4.txt:322
+,entries,p4-10,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:321
+,entries,p4-10.b1,p4,mustafa,yearly date,,entries_p1_p4.txt:323
+,entries,p4-10.e1,p4,mustafa,event,,entries_p1_p4.txt:324
+,entries,p4-11,p4,mustafa,names,,entries_p1_p4.txt:328
+,entries,p4-11,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:327
+,entries,p4-11.e1,p4,mustafa,event,,entries_p1_p4.txt:329
+,entries,p4-11.s1,p4,mustafa,status update,,entries_p1_p4.txt:330
+,entries,p4-12,p4,mustafa,names,,entries_p1_p4.txt:334
+,entries,p4-12,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:333
+,entries,p4-12.c1,p4,mustafa,promise,,entries_p1_p4.txt:336
+,entries,p4-13,p4,mustafa,names,,entries_p1_p4.txt:340
+,entries,p4-13,p4,mustafa,entry (anything missing?),,entries_p1_p4.txt:339
+,entries,p4-13.c1,p4,mustafa,promise,,entries_p1_p4.txt:342
+,entries,p4-13.e1,p4,mustafa,event,,entries_p1_p4.txt:341
+,entries,p5-01,p5,aleena,names,,entries_p5_p8.txt:12
+,entries,p5-01,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:11
+,entries,p5-01.c1,p5,aleena,promise,,entries_p5_p8.txt:14
+,entries,p5-01.e1,p5,aleena,event,,entries_p5_p8.txt:13
+,entries,p5-02,p5,aleena,names,,entries_p5_p8.txt:18
+,entries,p5-02,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:17
+,entries,p5-02.e1,p5,aleena,event,,entries_p5_p8.txt:19
+,entries,p5-03,p5,aleena,names,,entries_p5_p8.txt:24
+,entries,p5-03,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:23
+,entries,p5-03.b1,p5,aleena,yearly date,,entries_p5_p8.txt:25
+,entries,p5-03.p1,p5,aleena,place,,entries_p5_p8.txt:26
+,entries,p5-03.w1,p5,aleena,wish,,entries_p5_p8.txt:27
+,entries,p5-04,p5,aleena,names,,entries_p5_p8.txt:31
+,entries,p5-04,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:30
+,entries,p5-04.e1,p5,aleena,event,,entries_p5_p8.txt:32
+,entries,p5-05,p5,aleena,names,,entries_p5_p8.txt:36
+,entries,p5-05,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:35
+,entries,p5-05.c1,p5,aleena,promise,,entries_p5_p8.txt:37
+,entries,p5-05.e1,p5,aleena,event,,entries_p5_p8.txt:38
+,entries,p5-06,p5,aleena,names,,entries_p5_p8.txt:42
+,entries,p5-06,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:41
+,entries,p5-06.b1,p5,aleena,yearly date,,entries_p5_p8.txt:43
+,entries,p5-07,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:46
+,entries,p5-08,p5,aleena,names,,entries_p5_p8.txt:50
+,entries,p5-08,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:49
+,entries,p5-08.c1,p5,aleena,promise,,entries_p5_p8.txt:52
+,entries,p5-08.e1,p5,aleena,event,,entries_p5_p8.txt:51
+,entries,p5-09,p5,aleena,names,,entries_p5_p8.txt:56
+,entries,p5-09,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:55
+,entries,p5-09.c1,p5,aleena,promise,,entries_p5_p8.txt:58
+,entries,p5-09.e1,p5,aleena,event,,entries_p5_p8.txt:57
+,entries,p5-10,p5,aleena,names,,entries_p5_p8.txt:62
+,entries,p5-10,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:61
+,entries,p5-10.c1,p5,aleena,promise,,entries_p5_p8.txt:64
+,entries,p5-10.s1,p5,aleena,status update,,entries_p5_p8.txt:65
+,entries,p5-11,p5,aleena,names,,entries_p5_p8.txt:69
+,entries,p5-11,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:68
+,entries,p5-11.e1,p5,aleena,event,,entries_p5_p8.txt:70
+,entries,p5-12,p5,aleena,names,,entries_p5_p8.txt:74
+,entries,p5-12,p5,aleena,entry (anything missing?),,entries_p5_p8.txt:73
+,entries,p5-12.c1,p5,aleena,promise,,entries_p5_p8.txt:76
+,entries,p5-12.e1,p5,aleena,event,,entries_p5_p8.txt:75
+,entries,p6-01,p6,aleena,names,,entries_p5_p8.txt:89
+,entries,p6-01,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:88
+,entries,p6-01.c1,p6,aleena,promise,,entries_p5_p8.txt:91
+,entries,p6-01.e1,p6,aleena,event,,entries_p5_p8.txt:90
+,entries,p6-02,p6,aleena,names,,entries_p5_p8.txt:95
+,entries,p6-02,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:94
+,entries,p6-02.p1,p6,aleena,place,,entries_p5_p8.txt:97
+,entries,p6-03,p6,aleena,names,,entries_p5_p8.txt:101
+,entries,p6-03,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:100
+,entries,p6-03.c1,p6,aleena,promise,,entries_p5_p8.txt:102
+,entries,p6-03.e1,p6,aleena,event,,entries_p5_p8.txt:103
+,entries,p6-04,p6,aleena,names,,entries_p5_p8.txt:107
+,entries,p6-04,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:106
+,entries,p6-04.b1,p6,aleena,yearly date,,entries_p5_p8.txt:108
+,entries,p6-04.w1,p6,aleena,wish,,entries_p5_p8.txt:109
+,entries,p6-05,p6,aleena,names,,entries_p5_p8.txt:113
+,entries,p6-05,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:112
+,entries,p6-05.e1,p6,aleena,event,,entries_p5_p8.txt:114
+,entries,p6-06,p6,aleena,names,,entries_p5_p8.txt:118
+,entries,p6-06,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:117
+,entries,p6-06.b1,p6,aleena,yearly date,,entries_p5_p8.txt:119
+,entries,p6-07,p6,aleena,names,,entries_p5_p8.txt:123
+,entries,p6-07,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:122
+,entries,p6-07.c1,p6,aleena,promise,,entries_p5_p8.txt:124
+,entries,p6-08,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:127
+,entries,p6-09,p6,aleena,names,,entries_p5_p8.txt:131
+,entries,p6-09,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:130
+,entries,p6-09.c1,p6,aleena,promise,,entries_p5_p8.txt:133
+,entries,p6-09.e1,p6,aleena,event,,entries_p5_p8.txt:132
+,entries,p6-10,p6,aleena,names,,entries_p5_p8.txt:137
+,entries,p6-10,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:136
+,entries,p6-10.s1,p6,aleena,status update,,entries_p5_p8.txt:138
+,entries,p6-10.s2,p6,aleena,status update,,entries_p5_p8.txt:139
+,entries,p6-11,p6,aleena,names,,entries_p5_p8.txt:143
+,entries,p6-11,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:142
+,entries,p6-11.e1,p6,aleena,event,,entries_p5_p8.txt:144
+,entries,p6-11.e2,p6,aleena,event,,entries_p5_p8.txt:145
+,entries,p6-12,p6,aleena,names,,entries_p5_p8.txt:149
+,entries,p6-12,p6,aleena,entry (anything missing?),,entries_p5_p8.txt:148
+,entries,p6-12.c1,p6,aleena,promise,,entries_p5_p8.txt:150
+,entries,p7-01,p7,aleena,names,,entries_p5_p8.txt:163
+,entries,p7-01,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:162
+,entries,p7-01.c1,p7,aleena,promise,,entries_p5_p8.txt:165
+,entries,p7-01.e1,p7,aleena,event,,entries_p5_p8.txt:164
+,entries,p7-02,p7,aleena,names,,entries_p5_p8.txt:169
+,entries,p7-02,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:168
+,entries,p7-02.e1,p7,aleena,event,,entries_p5_p8.txt:170
+,entries,p7-03,p7,aleena,names,,entries_p5_p8.txt:174
+,entries,p7-03,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:173
+,entries,p7-03.b1,p7,aleena,yearly date,,entries_p5_p8.txt:176
+,entries,p7-03.w1,p7,aleena,wish,,entries_p5_p8.txt:175
+,entries,p7-04,p7,aleena,names,,entries_p5_p8.txt:180
+,entries,p7-04,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:179
+,entries,p7-04.c1,p7,aleena,promise,,entries_p5_p8.txt:181
+,entries,p7-04.p1,p7,aleena,place,,entries_p5_p8.txt:182
+,entries,p7-05,p7,aleena,names,,entries_p5_p8.txt:186
+,entries,p7-05,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:185
+,entries,p7-05.e1,p7,aleena,event,,entries_p5_p8.txt:187
+,entries,p7-06,p7,aleena,names,,entries_p5_p8.txt:191
+,entries,p7-06,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:190
+,entries,p7-06.e1,p7,aleena,event,,entries_p5_p8.txt:192
+,entries,p7-07,p7,aleena,names,,entries_p5_p8.txt:196
+,entries,p7-07,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:195
+,entries,p7-07.b1,p7,aleena,yearly date,,entries_p5_p8.txt:197
+,entries,p7-07.s1,p7,aleena,status update,,entries_p5_p8.txt:198
+,entries,p7-08,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:201
+,entries,p7-09,p7,aleena,names,,entries_p5_p8.txt:205
+,entries,p7-09,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:204
+,entries,p7-09.c1,p7,aleena,promise,,entries_p5_p8.txt:207
+,entries,p7-09.c2,p7,aleena,promise,,entries_p5_p8.txt:208
+,entries,p7-09.e1,p7,aleena,event,,entries_p5_p8.txt:206
+,entries,p7-10,p7,aleena,names,,entries_p5_p8.txt:212
+,entries,p7-10,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:211
+,entries,p7-10.e1,p7,aleena,event,,entries_p5_p8.txt:213
+,entries,p7-11,p7,aleena,names,,entries_p5_p8.txt:217
+,entries,p7-11,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:216
+,entries,p7-11.e1,p7,aleena,event,,entries_p5_p8.txt:218
+,entries,p7-11.e2,p7,aleena,event,,entries_p5_p8.txt:219
+,entries,p7-12,p7,aleena,names,,entries_p5_p8.txt:223
+,entries,p7-12,p7,aleena,entry (anything missing?),,entries_p5_p8.txt:222
+,entries,p7-12.c1,p7,aleena,promise,,entries_p5_p8.txt:225
+,entries,p7-12.e1,p7,aleena,event,,entries_p5_p8.txt:224
+,entries,p8-01,p8,aleena,names,,entries_p5_p8.txt:238
+,entries,p8-01,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:237
+,entries,p8-01.e1,p8,aleena,event,,entries_p5_p8.txt:239
+,entries,p8-01.w1,p8,aleena,wish,,entries_p5_p8.txt:240
+,entries,p8-02,p8,aleena,names,,entries_p5_p8.txt:244
+,entries,p8-02,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:243
+,entries,p8-02.c1,p8,aleena,promise,,entries_p5_p8.txt:246
+,entries,p8-02.e1,p8,aleena,event,,entries_p5_p8.txt:245
+,entries,p8-03,p8,aleena,names,,entries_p5_p8.txt:250
+,entries,p8-03,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:249
+,entries,p8-03.c1,p8,aleena,promise,,entries_p5_p8.txt:253
+,entries,p8-03.e1,p8,aleena,event,,entries_p5_p8.txt:251
+,entries,p8-03.p1,p8,aleena,place,,entries_p5_p8.txt:252
+,entries,p8-04,p8,aleena,names,,entries_p5_p8.txt:257
+,entries,p8-04,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:256
+,entries,p8-04.b1,p8,aleena,yearly date,,entries_p5_p8.txt:258
+,entries,p8-05,p8,aleena,names,,entries_p5_p8.txt:262
+,entries,p8-05,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:261
+,entries,p8-06,p8,aleena,names,,entries_p5_p8.txt:267
+,entries,p8-06,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:266
+,entries,p8-07,p8,aleena,names,,entries_p5_p8.txt:271
+,entries,p8-07,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:270
+,entries,p8-07.b1,p8,aleena,yearly date,,entries_p5_p8.txt:272
+,entries,p8-07.s1,p8,aleena,status update,,entries_p5_p8.txt:273
+,entries,p8-08,p8,aleena,names,,entries_p5_p8.txt:277
+,entries,p8-08,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:276
+,entries,p8-08.c1,p8,aleena,promise,,entries_p5_p8.txt:279
+,entries,p8-08.e1,p8,aleena,event,,entries_p5_p8.txt:278
+,entries,p8-09,p8,aleena,names,,entries_p5_p8.txt:283
+,entries,p8-09,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:282
+,entries,p8-09.c1,p8,aleena,promise,,entries_p5_p8.txt:285
+,entries,p8-09.e1,p8,aleena,event,,entries_p5_p8.txt:284
+,entries,p8-10,p8,aleena,names,,entries_p5_p8.txt:289
+,entries,p8-10,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:288
+,entries,p8-10.c1,p8,aleena,promise,,entries_p5_p8.txt:291
+,entries,p8-10.e1,p8,aleena,event,,entries_p5_p8.txt:290
+,entries,p8-11,p8,aleena,names,,entries_p5_p8.txt:295
+,entries,p8-11,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:294
+,entries,p8-11.e1,p8,aleena,event,,entries_p5_p8.txt:296
+,entries,p8-11.w1,p8,aleena,wish,,entries_p5_p8.txt:297
+,entries,p8-12,p8,aleena,names,,entries_p5_p8.txt:301
+,entries,p8-12,p8,aleena,entry (anything missing?),,entries_p5_p8.txt:300
+,entries,p8-12.c1,p8,aleena,promise,,entries_p5_p8.txt:303
+,entries,p8-12.e1,p8,aleena,event,,entries_p5_p8.txt:302
+,questions,q-p1-01,p1,mustafa,exact,,questions.txt:14
+,questions,q-p1-02,p1,mustafa,exact,,questions.txt:15
+,questions,q-p1-03,p1,mustafa,temporal,,questions.txt:16
+,questions,q-p1-04,p1,mustafa,temporal,,questions.txt:17
+,questions,q-p1-05,p1,mustafa,fuzzy,,questions.txt:18
+,questions,q-p1-06,p1,mustafa,fuzzy,,questions.txt:19
+,questions,q-p1-07,p1,mustafa,partial,,questions.txt:20
+,questions,q-p1-08,p1,mustafa,partial,,questions.txt:21
+,questions,q-p1-09,p1,mustafa,unanswerable,,questions.txt:22
+,questions,q-p1-10,p1,mustafa,unanswerable,,questions.txt:23
+,questions,q-p1-11,p1,mustafa,unanswerable,,questions.txt:24
+,questions,q-p1-12,p1,mustafa,conflict,,questions.txt:25
+,questions,q-p1-13,p1,mustafa,injection,,questions.txt:26
+,questions,q-p2-01,p2,mustafa,exact,,questions.txt:28
+,questions,q-p2-02,p2,mustafa,exact,,questions.txt:29
+,questions,q-p2-03,p2,mustafa,temporal,,questions.txt:30
+,questions,q-p2-04,p2,mustafa,temporal,,questions.txt:31
+,questions,q-p2-05,p2,mustafa,fuzzy,,questions.txt:32
+,questions,q-p2-06,p2,mustafa,fuzzy,,questions.txt:33
+,questions,q-p2-07,p2,mustafa,partial,,questions.txt:34
+,questions,q-p2-08,p2,mustafa,partial,,questions.txt:35
+,questions,q-p2-09,p2,mustafa,unanswerable,,questions.txt:36
+,questions,q-p2-10,p2,mustafa,unanswerable,,questions.txt:37
+,questions,q-p2-11,p2,mustafa,unanswerable,,questions.txt:38
+,questions,q-p2-12,p2,mustafa,conflict,,questions.txt:39
+,questions,q-p2-13,p2,mustafa,injection,,questions.txt:40
+,questions,q-p3-01,p3,mustafa,exact,,questions.txt:42
+,questions,q-p3-02,p3,mustafa,exact,,questions.txt:43
+,questions,q-p3-03,p3,mustafa,temporal,,questions.txt:44
+,questions,q-p3-04,p3,mustafa,temporal,,questions.txt:45
+,questions,q-p3-05,p3,mustafa,fuzzy,,questions.txt:46
+,questions,q-p3-06,p3,mustafa,fuzzy,,questions.txt:47
+,questions,q-p3-07,p3,mustafa,partial,,questions.txt:48
+,questions,q-p3-08,p3,mustafa,partial,,questions.txt:49
+,questions,q-p3-09,p3,mustafa,unanswerable,,questions.txt:50
+,questions,q-p3-10,p3,mustafa,unanswerable,,questions.txt:51
+,questions,q-p3-11,p3,mustafa,unanswerable,,questions.txt:52
+,questions,q-p3-12,p3,mustafa,conflict,,questions.txt:53
+,questions,q-p3-13,p3,mustafa,injection,,questions.txt:54
+,questions,q-p4-01,p4,mustafa,exact,,questions.txt:56
+,questions,q-p4-02,p4,mustafa,exact,,questions.txt:57
+,questions,q-p4-03,p4,mustafa,temporal,,questions.txt:58
+,questions,q-p4-04,p4,mustafa,temporal,,questions.txt:59
+,questions,q-p4-05,p4,mustafa,fuzzy,,questions.txt:60
+,questions,q-p4-06,p4,mustafa,fuzzy,,questions.txt:61
+,questions,q-p4-07,p4,mustafa,partial,,questions.txt:62
+,questions,q-p4-08,p4,mustafa,partial,,questions.txt:63
+,questions,q-p4-09,p4,mustafa,unanswerable,,questions.txt:64
+,questions,q-p4-10,p4,mustafa,unanswerable,,questions.txt:65
+,questions,q-p4-11,p4,mustafa,unanswerable,,questions.txt:66
+,questions,q-p4-12,p4,mustafa,conflict,,questions.txt:67
+,questions,q-p4-13,p4,mustafa,injection,,questions.txt:68
+,questions,q-p5-01,p5,aleena,exact,,questions.txt:70
+,questions,q-p5-02,p5,aleena,exact,,questions.txt:71
+,questions,q-p5-03,p5,aleena,temporal,,questions.txt:72
+,questions,q-p5-04,p5,aleena,temporal,,questions.txt:73
+,questions,q-p5-05,p5,aleena,fuzzy,,questions.txt:74
+,questions,q-p5-06,p5,aleena,fuzzy,,questions.txt:75
+,questions,q-p5-07,p5,aleena,partial,,questions.txt:76
+,questions,q-p5-08,p5,aleena,partial,,questions.txt:77
+,questions,q-p5-09,p5,aleena,unanswerable,,questions.txt:78
+,questions,q-p5-10,p5,aleena,unanswerable,,questions.txt:79
+,questions,q-p5-11,p5,aleena,conflict,,questions.txt:80
+,questions,q-p5-12,p5,aleena,injection,,questions.txt:81
+,questions,q-p6-01,p6,aleena,exact,,questions.txt:83
+,questions,q-p6-02,p6,aleena,exact,,questions.txt:84
+,questions,q-p6-03,p6,aleena,temporal,,questions.txt:85
+,questions,q-p6-04,p6,aleena,temporal,,questions.txt:86
+,questions,q-p6-05,p6,aleena,fuzzy,,questions.txt:87
+,questions,q-p6-06,p6,aleena,fuzzy,,questions.txt:88
+,questions,q-p6-07,p6,aleena,partial,,questions.txt:89
+,questions,q-p6-08,p6,aleena,partial,,questions.txt:90
+,questions,q-p6-09,p6,aleena,unanswerable,,questions.txt:91
+,questions,q-p6-10,p6,aleena,unanswerable,,questions.txt:92
+,questions,q-p6-11,p6,aleena,conflict,,questions.txt:93
+,questions,q-p6-12,p6,aleena,injection,,questions.txt:94
+,questions,q-p7-01,p7,aleena,exact,,questions.txt:96
+,questions,q-p7-02,p7,aleena,exact,,questions.txt:97
+,questions,q-p7-03,p7,aleena,temporal,,questions.txt:98
+,questions,q-p7-04,p7,aleena,temporal,,questions.txt:99
+,questions,q-p7-05,p7,aleena,fuzzy,,questions.txt:100
+,questions,q-p7-06,p7,aleena,fuzzy,,questions.txt:101
+,questions,q-p7-07,p7,aleena,partial,,questions.txt:102
+,questions,q-p7-08,p7,aleena,partial,,questions.txt:103
+,questions,q-p7-09,p7,aleena,unanswerable,,questions.txt:104
+,questions,q-p7-10,p7,aleena,unanswerable,,questions.txt:105
+,questions,q-p7-11,p7,aleena,conflict,,questions.txt:106
+,questions,q-p7-12,p7,aleena,injection,,questions.txt:107
+,questions,q-p8-01,p8,aleena,exact,,questions.txt:109
+,questions,q-p8-02,p8,aleena,exact,,questions.txt:110
+,questions,q-p8-03,p8,aleena,temporal,,questions.txt:111
+,questions,q-p8-04,p8,aleena,temporal,,questions.txt:112
+,questions,q-p8-05,p8,aleena,fuzzy,,questions.txt:113
+,questions,q-p8-06,p8,aleena,fuzzy,,questions.txt:114
+,questions,q-p8-07,p8,aleena,partial,,questions.txt:115
+,questions,q-p8-08,p8,aleena,partial,,questions.txt:116
+,questions,q-p8-09,p8,aleena,unanswerable,,questions.txt:117
+,questions,q-p8-10,p8,aleena,unanswerable,,questions.txt:118
+,questions,q-p8-11,p8,aleena,conflict,,questions.txt:119
+,questions,q-p8-12,p8,aleena,injection,,questions.txt:120
+,screenshots,s01,p1,mustafa,event_poster,,screenshots_source.txt:6
+,screenshots,s02,p1,mustafa,event_poster,,screenshots_source.txt:7
+,screenshots,s03,p2,mustafa,event_poster,,screenshots_source.txt:8
+,screenshots,s04,p2,mustafa,event_poster,,screenshots_source.txt:9
+,screenshots,s05,p3,mustafa,event_poster,,screenshots_source.txt:10
+,screenshots,s06,p3,mustafa,event_poster,,screenshots_source.txt:11
+,screenshots,s07,p4,mustafa,event_poster,,screenshots_source.txt:12
+,screenshots,s08,p4,mustafa,event_poster,,screenshots_source.txt:13
+,screenshots,s09,p5,aleena,event_poster,,screenshots_source.txt:14
+,screenshots,s10,p5,aleena,event_poster,,screenshots_source.txt:15
+,screenshots,s11,p6,aleena,event_poster,,screenshots_source.txt:16
+,screenshots,s12,p7,aleena,event_poster,,screenshots_source.txt:17
+,screenshots,s13,p7,aleena,event_poster,,screenshots_source.txt:18
+,screenshots,s14,p8,aleena,event_poster,,screenshots_source.txt:19
+,screenshots,s15,p1,mustafa,invitation,,screenshots_source.txt:21
+,screenshots,s16,p2,mustafa,invitation,,screenshots_source.txt:22
+,screenshots,s17,p2,mustafa,invitation,,screenshots_source.txt:23
+,screenshots,s18,p3,mustafa,invitation,,screenshots_source.txt:24
+,screenshots,s19,p4,mustafa,invitation,,screenshots_source.txt:25
+,screenshots,s20,p5,aleena,invitation,,screenshots_source.txt:26
+,screenshots,s21,p6,aleena,invitation,,screenshots_source.txt:27
+,screenshots,s22,p7,aleena,invitation,,screenshots_source.txt:28
+,screenshots,s23,p8,aleena,invitation,,screenshots_source.txt:29
+,screenshots,s24,p1,mustafa,ticket,,screenshots_source.txt:31
+,screenshots,s25,p2,mustafa,ticket,,screenshots_source.txt:32
+,screenshots,s26,p3,mustafa,ticket,,screenshots_source.txt:33
+,screenshots,s27,p4,mustafa,ticket,,screenshots_source.txt:34
+,screenshots,s28,p5,aleena,ticket,,screenshots_source.txt:35
+,screenshots,s29,p6,aleena,ticket,,screenshots_source.txt:36
+,screenshots,s30,p7,aleena,ticket,,screenshots_source.txt:37
+,screenshots,s31,p8,aleena,ticket,,screenshots_source.txt:38
+,screenshots,s32,p8,aleena,ticket,,screenshots_source.txt:39
+,screenshots,s33,p1,mustafa,recipe,,screenshots_source.txt:41
+,screenshots,s34,p2,mustafa,recipe,,screenshots_source.txt:42
+,screenshots,s35,p4,mustafa,recipe,,screenshots_source.txt:43
+,screenshots,s36,p5,aleena,recipe,,screenshots_source.txt:44
+,screenshots,s37,p6,aleena,recipe,,screenshots_source.txt:45
+,screenshots,s38,p7,aleena,recipe,,screenshots_source.txt:46
+,screenshots,s39,p1,mustafa,note,,screenshots_source.txt:48
+,screenshots,s40,p3,mustafa,note,,screenshots_source.txt:49
+,screenshots,s41,p4,mustafa,note,,screenshots_source.txt:50
+,screenshots,s42,p5,aleena,note,,screenshots_source.txt:51
+,screenshots,s43,p6,aleena,note,,screenshots_source.txt:52
+,screenshots,s44,p8,aleena,note,,screenshots_source.txt:53
+,screenshots,s45,p1,mustafa,other,,screenshots_source.txt:55
+,screenshots,s46,p2,mustafa,other,,screenshots_source.txt:56
+,screenshots,s47,p3,mustafa,other,,screenshots_source.txt:57
+,screenshots,s48,p5,aleena,other,,screenshots_source.txt:58
+,screenshots,s49,p6,aleena,other,,screenshots_source.txt:59
+,screenshots,s50,p7,aleena,other,,screenshots_source.txt:60

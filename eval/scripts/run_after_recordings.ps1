@@ -11,7 +11,9 @@ $missing = 0
 foreach ($line in [System.IO.File]::ReadAllLines((Resolve-Path "eval\datasets\transcription\test.jsonl").Path)) {
     if (-not $line.Trim()) { continue }
     $item = $line | ConvertFrom-Json
-    if (-not (Test-Path $item.audio_path)) { $missing++ }
+    $stem = [System.IO.Path]::ChangeExtension($item.audio_path, $null).TrimEnd(".")
+    $found = @(".webm", ".wav", ".m4a", ".mp3", ".ogg", ".flac") | Where-Object { Test-Path "$stem$_" }
+    if (-not $found) { $missing++ }
 }
 if ($missing -gt 0) {
     Write-Host "$missing recordings are still missing. See eval/datasets/transcription/scripts_*.md"
