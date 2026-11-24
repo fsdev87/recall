@@ -1,4 +1,4 @@
-# Status (24 November 2026, early morning)
+# Status (24 November 2026, 10:00)
 
 **All ten screens are merged and live against the deployed API, which now serves a clean presentation
 user built for the demo. The evaluation is not finished (about two more daily runs) and its labels are not
@@ -105,48 +105,41 @@ Details are in [BLOCKERS.md](BLOCKERS.md).
 - **D81:** the deployed API serves the presentation user. To switch back:
   `python scripts/deploy_render.py deploy --demo-user-id <the id in backend/.env>`.
 
-## What people must do now
+## What ## Done on 24 November (morning)
 
-Run commands from the repo root with the backend virtual environment active, except where it says `cd backend`.
+- All 9 frontend review fixes, checked on production.
+- Live QA on a throwaway user, 28 of 28 checks: merge and split, all four conflict resolutions, the
+  Wednesday-not-Tuesday correction, "I already sent", a TTS voice note, and the same flows in the UI.
+  One bug found and fixed: split kept a relation that came only with a merge (two tests added). Demo data
+  reset afterwards (12 of 12 checks).
+- Proposal: TA approval (Sohaib Sulman) with the instructor's feedback, the 60 to 75% target, and the
+  review updates. Docx and pdf rebuilt.
+- Tools: record_clips.py, audit_labels.py (8 flags), verification spreadsheets, apply_verification.py,
+  kappa from the sheets, sync_numbers.py, the submission package, tag_submission.ps1 (not run), and a
+  one-command daily run (DAILY.md).
+- About 32 app-key requests used this round; none on the eval key. The daily run did **not** run: it was
+  before 13:00 PKT.
 
-**Aleena**
+## What people must do now (humans only)
 
-1. Fix the small items in [PR_REVIEW.md](PR_REVIEW.md) on a new branch and open a pull request. The first
-   two matter for the demo: the slow-answer message on Ask, and checking the inbox after a network error on
-   Capture.
-2. Apply the four proposal updates in PR_REVIEW.md and rebuild the docx and pdf.
-3. Follow your crash course in [docs/VIVA_SPLIT.md](docs/VIVA_SPLIT.md) (about 2 hours).
+| order | who | task | time |
+|---|---|---|---|
+| 1 | Mustafa | today after 13:00: `powershell -ExecutionPolicy Bypass -File eval/scripts/resume_daily.ps1` (DAILY.md), and again on 25 and 26 Nov | 2 min to start, 1 to 2 h unattended |
+| 2 | both | blind overlap sheet (`eval/datasets/verify/overlap_<name>.xlsx`), then `python eval/scripts/kappa.py` together | 45 min each + 20 min together |
+| 3 | both | main verification sheet (`verify/<name>.xlsx`, VERIFY_HOWTO.md); the daily run applies the fixes | 1.5 to 2 h each |
+| 4 | both | record 30 voice notes each: `python eval/scripts/record_clips.py --speaker <name>` (HOW_TO_RECORD.md), then `run_after_recordings.ps1` | 40 min each |
+| 5 | both | save the approval emails as PDFs in `docs/submission/`, fill the kappa line and sign `ai_tool_declaration.md` | 15 min |
+| 6 | Aleena | backend crash course (docs/VIVA_SPLIT.md) | 2 h |
+| 7 | Mustafa | frontend and business crash course (docs/VIVA_SPLIT.md) | 1.5 h |
+| 8 | both | rehearse docs/DEMO.md twice, record the backup video, then `cd backend; python scripts/demo_reset.py` | 1.5 h |
+| 9 | Mustafa | export the slides to PDF from PowerPoint; run `scripts/tag_submission.ps1`; submit (docs/submission/SUBMISSION.md) | 30 min |
 
-**Mustafa**
+## Day-by-day plan to Saturday
 
-1. **Every day after 13:00 (Pakistan):** run the evaluation, then commit `eval/predictions` and
-   `eval/results`:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File eval/scripts/resume_daily.ps1
-   ```
-2. Follow your crash course in docs/VIVA_SPLIT.md (about 1.5 hours).
-
-**Both**
-
-1. **Label the overlap blind first** (`eval/datasets/verify/overlap_items.md`), then compute kappa:
-   ```powershell
-   python eval/scripts/kappa.py
-   ```
-2. **Hand-verify labels** with `eval/datasets/VERIFY.md`: Mustafa personas 1 to 4, Aleena 5 to 8. Fix the
-   sources in `eval/generate/`, then rebuild and regrade. Rescoring costs no API requests:
-   ```powershell
-   python eval/generate/build.py
-   ```
-   ```powershell
-   python eval/scripts/rescore.py
-   ```
-3. **Record the audio** (30 notes each, `eval/datasets/transcription/scripts_*.md`), then:
-   ```powershell
-   powershell -File eval/scripts/run_after_recordings.ps1
-   ```
-4. **Rehearse the demo** with [docs/DEMO.md](docs/DEMO.md), record the backup video, then reset the demo data:
-   ```powershell
-   cd backend; python scripts/demo_reset.py
-   ```
-5. Before the viva: update section 6 of docs/UNDERSTAND.md and Table 10 of the proposal from the new
-   `results.md`.
+| day | what |
+|---|---|
+| Tue 24 | after 13:00: daily run 1 (Q&A 87 to 100, then baselines). Both: blind overlap sheets. |
+| Wed 25 | daily run 2 (rest of the baselines, corrections, some re-timing). kappa; main sheets; record voice notes. |
+| Thu 26 | daily run 3 (latency, applies label fixes and regrades everything); transcription run; crash courses. |
+| Fri 27 | rehearsals, backup video, approval PDFs, declaration, slides PDF, demo_reset; no pushes after. |
+| Sat 28 | tag, submit, demo, viva. Don't run the evaluation before the demo. |
