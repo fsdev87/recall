@@ -55,7 +55,7 @@ export default function RemindersPage() {
         </div>
       )}
       <p className="mt-6 text-xs text-stone-400">
-        During development every approved event goes to the shared &ldquo;Recall Demo&rdquo; test calendar.
+        During development every approved event goes to the shared test calendar, never to anyone&rsquo;s own calendar.
       </p>
     </div>
   );

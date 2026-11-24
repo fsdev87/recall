@@ -15,7 +15,7 @@ import {
   getFactHistory,
 } from "@/lib/api";
 import { formatDateTime, humanise } from "@/lib/format";
-import { notifyInboxChanged, useAction, useLoad } from "@/lib/hooks";
+import { DELETED_KEY, notifyInboxChanged, useAction, useLoad } from "@/lib/hooks";
 import { type AnyFact, FACT_GROUPS, FactBadges, FactEditForm, FactSummary, STATUS_TONES } from "@/components/facts";
 import { OriginalEntry } from "@/components/OriginalEntry";
 import {
@@ -147,6 +147,7 @@ function EntryView({ entry, reload }: { entry: Entry; reload: () => Promise<void
     });
     if (result) {
       notifyInboxChanged();
+      sessionStorage.setItem(DELETED_KEY, String(entry.id)); // the timeline says what happened next
       router.push("/entries");
     }
   }
