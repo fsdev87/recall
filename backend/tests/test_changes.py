@@ -620,3 +620,28 @@ def test_delete_everything(client, db, google, meeting, two_birthdays):
     assert (offer["action"], offer["title"]) == ("delete", "Calendar event created by Recall")
     assert google.writes == ["insert"]
     assert [a.action for a in rows(db, AuditLog)] == ["data.deleted"]
+
+
+def test_split_takes_back_a_relation_that_came_with_the_merge(client, db, remember):
+    """Found live on 24 Nov: after merge then split, the gym Ali was still labelled "cousin"."""
+    remember("Met Ali at the gym", events=[planned("Met Ali at the gym", "Ali", modality="happened")])
+    remember("My cousin Aly called", mentions=[{"surface_text": "Aly", "relation_hint": "cousin", "source_span": "Aly"}],
+             events=[planned("My cousin Aly called", "Aly", modality="happened")])
+    people = {p.display_name: p for p in rows(db, Person)}
+    assert (people["Ali"].relation, people["Aly"].relation) == (None, "cousin")
+    kept = people["Ali"].id
+    assert client.post(f"/people/{kept}/merge", json={"other_id": people["Aly"].id}).json()["relation"] == "cousin"
+    cousin = [m["id"] for m in client.get(f"/people/{kept}").json()["mentions"] if m["surface_text"] == "Aly"]
+    created = client.post(f"/people/{kept}/split", json={"mention_ids": cousin, "display_name": "Aly"}).json()
+    assert created["relation"] == "cousin"
+    assert client.get(f"/people/{kept}").json()["relation"] is None
+
+
+def test_split_keeps_a_relation_the_staying_mentions_support(client, db, remember):
+    for text in ("My cousin Ali came over", "My cousin Ali called"):
+        remember(text, mentions=[{"surface_text": "Ali", "relation_hint": "cousin", "source_span": "Ali"}],
+                 events=[planned(text, "Ali", modality="happened")])
+    person = rows(db, Person)[0].id
+    ids = [m["id"] for m in client.get(f"/people/{person}").json()["mentions"]]
+    client.post(f"/people/{person}/split", json={"mention_ids": ids[:1], "display_name": "Ali", "disambiguator": "other"})
+    assert client.get(f"/people/{person}").json()["relation"] == "cousin"
