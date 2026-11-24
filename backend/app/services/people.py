@@ -177,6 +177,12 @@ def split(db: Session, user_id: uuid.UUID, person_id: int, body: SplitIn) -> Per
     for mention in chosen:
         mention.person_id, mention.resolution = new.id, "user_confirmed"
 
+    # A merge copies the other person's relation; splitting their mentions off takes it back, unless a mention
+    # that stays also says it ("my cousin Ali" twice).
+    staying_hints = {(m.candidates or {}).get("relation_hint") for m in staying}
+    if source.relation and source.relation == new.relation and source.relation not in staying_hints:
+        source.relation = None
+
     keep = {identity.normalise_alias(source.display_name)} | {identity.normalise_alias(m.surface_text) for m in staying}
     left = {identity.normalise_alias(m.surface_text) for m in chosen} - keep
     source.aliases[:] = [a for a in source.aliases if a.alias_normalised not in left or a.source == "user"]
