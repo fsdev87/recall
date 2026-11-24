@@ -171,7 +171,8 @@ export function Badge({ tone = "gray", children, title }: { tone?: Tone; childre
 /** Certainty and type badges used on Review, profiles and answers (SPEC section 8). */
 export function CertaintyBadge({ kind }: { kind: "confirmed" | "tentative" | "wish" | "commitment" | "planned" | "cancelled" }) {
   const map = {
-    confirmed: { tone: "green", label: "Confirmed", title: "Something that happened" },
+    // Certainty, not review status: "Confirmed" read as "already saved" on the Review screen.
+    confirmed: { tone: "green", label: "Happened", title: "Something that happened (certainty, not whether it is saved)" },
     planned: { tone: "indigo", label: "Planned", title: "A plan that was stated firmly" },
     tentative: { tone: "amber", label: "Tentative", title: "Might happen. Never sent to the calendar." },
     wish: { tone: "violet", label: "Wish", title: "Something someone wants. Not a promise." },

@@ -47,13 +47,24 @@ export default function PeoplePage() {
                 <Link href={`/people/${person.id}`} className="block h-full">
                   <Card className="h-full hover:border-indigo-300">
                     <p className="font-medium text-stone-900">{personName(person)}</p>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {person.relation && <Badge tone="indigo">{person.relation}</Badge>}
-                      {person.aliases
-                        .filter((alias) => alias !== person.display_name.toLowerCase())
-                        .map((alias) => (
-                          <Badge key={alias}>{alias}</Badge>
-                        ))}
+                    <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-stone-500">
+                      {person.relation && (
+                        <>
+                          <span>relation</span>
+                          <Badge tone="indigo">{person.relation}</Badge>
+                        </>
+                      )}
+                      {(() => {
+                        const nicknames = person.aliases.filter((alias) => alias !== person.display_name.toLowerCase());
+                        return nicknames.length > 0 ? (
+                          <>
+                            <span className={person.relation ? "ml-2" : ""}>also called</span>
+                            {nicknames.map((alias) => (
+                              <Badge key={alias}>{alias}</Badge>
+                            ))}
+                          </>
+                        ) : null;
+                      })()}
                     </div>
                   </Card>
                 </Link>

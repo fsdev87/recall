@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { type Answer, type AnswerType, ask, type AskMode, type PersonRef } from "@/lib/api";
+import { type Answer, type AnswerType, ask, type AskMode, type Correction, type PersonRef } from "@/lib/api";
 import { formatDateTime, personName } from "@/lib/format";
 import { CorrectionCard } from "@/components/cards";
 import { Badge, Button, Card, ErrorState, PageHeader, Spinner, type Tone, inputClass } from "@/components/ui";
@@ -61,17 +61,45 @@ function clarified(question: string, option: PersonRef): string {
   return `${question} (I mean ${label})`;
 }
 
-function AnswerCard({ turn, onClarify }: { turn: Turn; onClarify: (text: string) => void }) {
+const SLOW_AFTER_MS = 25_000;
+
+/** The free AI tier sometimes retries for a minute or more. Say so, so nobody resends the question. */
+function Waiting() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div
+      className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm ${slow ? "border-amber-200 bg-amber-50 text-amber-900" : "border-stone-200 bg-white text-stone-500"}`}
+      role="status"
+    >
+      <Spinner />
+      {slow
+        ? "The AI service is slow right now, still working. Please don't send it again."
+        : "Looking through your memory. This usually takes 5 to 20 seconds."}
+    </div>
+  );
+}
+
+const CORRECTION_LABELS: Record<string, string> = { applied: "Correction applied", dismissed: "Correction dismissed" };
+
+function AnswerCard({
+  turn,
+  onClarify,
+  onCorrection,
+}: {
+  turn: Turn;
+  onClarify: (text: string) => void;
+  onCorrection: (correction: Correction) => void;
+}) {
   const answer = turn.answer;
   if (turn.error) return <ErrorState error={turn.error} />;
-  if (!answer) {
-    return (
-      <div className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-500">
-        <Spinner /> Looking through your memory. This usually takes 5 to 20 seconds.
-      </div>
-    );
-  }
-  const style = STYLES[answer.answer_type];
+  if (!answer) return <Waiting />;
+  const base = STYLES[answer.answer_type];
+  const decided = answer.correction ? CORRECTION_LABELS[answer.correction.status] : undefined;
+  const style = decided ? { ...base, label: decided, tone: (answer.correction?.status === "applied" ? "green" : "gray") as Tone } : base;
 
   return (
     <div className={`rounded-xl border bg-white p-4 shadow-sm ${style.border}`}>
@@ -94,7 +122,7 @@ function AnswerCard({ turn, onClarify }: { turn: Turn; onClarify: (text: string)
 
       {answer.answer_type === "correction_proposed" && answer.correction && (
         <div className="mt-3">
-          <CorrectionCard correction={answer.correction} onChange={() => undefined} />
+          <CorrectionCard correction={answer.correction} onChange={onCorrection} />
         </div>
       )}
 
@@ -180,7 +208,15 @@ export default function AskPage() {
                 {turn.question}
               </p>
             </div>
-            <AnswerCard turn={turn} onClarify={(question) => void send(question)} />
+            <AnswerCard
+              turn={turn}
+              onClarify={(question) => void send(question)}
+              onCorrection={(correction) =>
+                setTurns((all) =>
+                  all.map((t) => (t.id === turn.id && t.answer ? { ...t, answer: { ...t.answer, correction } } : t)),
+                )
+              }
+            />
           </div>
         ))}
         <div ref={bottom} />

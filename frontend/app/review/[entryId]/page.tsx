@@ -356,7 +356,13 @@ function ReviewForm({ review }: { review: Review }) {
 
           <div className="sticky bottom-0 -mx-4 border-t border-stone-200 bg-stone-50/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0">
             <div className="flex flex-wrap items-center gap-3">
-              <Button variant="primary" onClick={confirm} busy={busy === "commit"} disabled={editing !== null}>
+              <Button
+                variant="primary"
+                onClick={confirm}
+                busy={busy === "commit"}
+                disabled={editing !== null || unanswered.length > 0}
+                title={unanswered.length > 0 ? "Choose who each highlighted name is first" : undefined}
+              >
                 {Object.keys(edits).length || rejected.size || review.mentions.some((m) => choices[m.id]?.action !== "keep")
                   ? `Confirm ${plural(activeCount, "item")}`
                   : "Confirm all"}

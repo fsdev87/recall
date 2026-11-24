@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type Entry, type EntryStatus, listEntries } from "@/lib/api";
 import { formatDateTime, humanise, plural } from "@/lib/format";
-import { useAction, useLoad } from "@/lib/hooks";
+import { DELETED_KEY, useAction, useLoad } from "@/lib/hooks";
 import { STATUS_TONES } from "@/components/facts";
 import { Badge, Button, Card, Empty, ErrorState, InlineError, Loading, PageHeader } from "@/components/ui";
 
@@ -34,6 +34,15 @@ export default function TimelinePage() {
   const [more, setMore] = useState<Entry[]>([]);
   const [finished, setFinished] = useState(false);
   const { busy, error, run } = useAction();
+  const [deleted, setDeleted] = useState<string | null>(null);
+
+  useEffect(() => {
+    const id = sessionStorage.getItem(DELETED_KEY);
+    if (id) {
+      sessionStorage.removeItem(DELETED_KEY);
+      setDeleted(id);
+    }
+  }, []);
 
   if (first.loading && !first.data) return <Loading label="Loading your timeline" />;
   if (first.error) return <ErrorState error={first.error} onRetry={first.reload} />;
@@ -65,6 +74,12 @@ export default function TimelinePage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Timeline" subtitle="Every entry, newest first. Open one to see what was remembered from it." />
+      {deleted && (
+        <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">
+          Entry #{deleted} was deleted with everything that came only from it. Any calendar event it created is
+          offered for removal in <Link href="/reminders" className="font-medium underline">Reminders</Link>.
+        </p>
+      )}
       {entries.length === 0 ? (
         <Empty title="No entries yet">
           <Link href="/" className="text-indigo-700 hover:underline">
