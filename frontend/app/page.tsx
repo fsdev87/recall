@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { createScreenshotEntry, createTextEntry, createVoiceEntry, type Entry, getInbox } from "@/lib/api";
+import { ApiError, createScreenshotEntry, createTextEntry, createVoiceEntry, type Entry, getInbox } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { notifyInboxChanged, useAction } from "@/lib/hooks";
 import { type Recording, VoiceRecorder } from "@/components/VoiceRecorder";
@@ -25,12 +25,17 @@ export default function CapturePage() {
   const [recordedAt, setRecordedAt] = useState("");
   const [failed, setFailed] = useState<Entry | null>(null);
   const [waiting, setWaiting] = useState<Entry[]>([]);
+  const [maybeSaved, setMaybeSaved] = useState(false);
   const { busy, error, run, clearError } = useAction();
 
-  useEffect(() => {
-    getInbox()
+  function loadWaiting() {
+    return getInbox()
       .then((inbox) => setWaiting(inbox.entries))
       .catch(() => setWaiting([]));
+  }
+
+  useEffect(() => {
+    void loadWaiting();
   }, []);
 
   useEffect(() => {
@@ -65,15 +70,30 @@ export default function CapturePage() {
   async function submit() {
     if (!ready) return;
     setFailed(null);
-    const entry = await run("submit", () => {
-      if (mode === "text") return createTextEntry(text.trim(), when);
-      if (mode === "voice" && recording) {
-        const file = new File([recording.blob], recording.fileName, { type: recording.blob.type });
-        return createVoiceEntry(file, when);
+    setMaybeSaved(false);
+    let problem: unknown;
+    const entry = await run("submit", async () => {
+      try {
+        if (mode === "text") return await createTextEntry(text.trim(), when);
+        if (mode === "voice" && recording) {
+          const file = new File([recording.blob], recording.fileName, { type: recording.blob.type });
+          return await createVoiceEntry(file, when);
+        }
+        return await createScreenshotEntry(image as File, when);
+      } catch (err) {
+        problem = err;
+        throw err;
       }
-      return createScreenshotEntry(image as File, when);
     });
-    if (!entry) return;
+    if (!entry) {
+      // A timeout or a server restart can lose the reply although the entry was saved. Show what arrived.
+      if (problem instanceof TypeError || (problem instanceof ApiError && problem.status >= 500)) {
+        await loadWaiting();
+        setMaybeSaved(true);
+        notifyInboxChanged();
+      }
+      return;
+    }
     notifyInboxChanged();
     if (entry.status === "review") {
       router.push(`/review/${entry.id}`);
@@ -170,6 +190,11 @@ export default function CapturePage() {
           )}
         </div>
         <InlineError error={error} />
+        {maybeSaved && (
+          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+            The server may have saved it anyway. Check &ldquo;Waiting for your review&rdquo; below before sending it again.
+          </p>
+        )}
 
         {failed && (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">

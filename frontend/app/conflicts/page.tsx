@@ -56,7 +56,7 @@ function ConflictCard({ conflict, onResolved }: { conflict: Conflict; onResolved
     <Card>
       <div id={`conflict-${conflict.id}`} className="mb-3 flex flex-wrap items-center gap-2">
         <Badge tone={conflict.status === "open" ? "red" : "green"}>
-          {conflict.status === "open" ? "Open" : RESOLUTION_LABELS[conflict.resolution ?? "a"]}
+          {conflict.status === "open" ? "Open" : conflict.resolution ? RESOLUTION_LABELS[conflict.resolution] : "Resolved"}
         </Badge>
         <span className="text-sm text-stone-700">
           Two {label}s disagree on the{" "}

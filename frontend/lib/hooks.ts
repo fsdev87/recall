@@ -61,6 +61,9 @@ export function useAction() {
   return { busy, error, run, clearError: () => setError(undefined) };
 }
 
+/** Set by the entry page after a delete, read once by the timeline to say what happened. */
+export const DELETED_KEY = "recall:deleted-entry";
+
 /** Tells the nav to refresh the inbox count after something changed. */
 export function notifyInboxChanged() {
   if (typeof window !== "undefined") window.dispatchEvent(new Event("recall:inbox-changed"));
