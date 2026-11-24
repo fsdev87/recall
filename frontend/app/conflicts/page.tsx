@@ -86,6 +86,7 @@ function ConflictCard({ conflict, onResolved }: { conflict: Conflict; onResolved
             disabled={busy !== null}
             onClick={() => resolve({ resolution: "both_valid" }, "both")}
             title="For example, two different meetings"
+            aria-label="Both are right"
           >
             Both are right
           </Button>
