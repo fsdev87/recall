@@ -1,0 +1,7744 @@
+{
+ "component": "extraction",
+ "created_at": "2026-11-24T04:59:15+00:00",
+ "models": {
+  "llm": "gemini-3.5-flash-lite",
+  "embedding": "gemini-embedding-2"
+ },
+ "status": "ok",
+ "n": 100,
+ "systems": {
+  "zero_shot": {
+   "prompt_version": "extract_v3_zero",
+   "by_type": {
+    "mentions": {
+     "tp": 128,
+     "fp": 3,
+     "fn": 1,
+     "precision": 0.9770992366412213,
+     "recall": 0.9922480620155039,
+     "f1": 0.9846153846153847
+    },
+    "events": {
+     "tp": 74,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.9866666666666667,
+     "recall": 0.9866666666666667,
+     "f1": 0.9866666666666667
+    },
+    "places": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "commitments": {
+     "tp": 45,
+     "fp": 3,
+     "fn": 2,
+     "precision": 0.9375,
+     "recall": 0.9574468085106383,
+     "f1": 0.9473684210526315
+    },
+    "wishes": {
+     "tp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "important_dates": {
+     "tp": 17,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "status_updates": {
+     "tp": 8,
+     "fp": 2,
+     "fn": 2,
+     "precision": 0.8,
+     "recall": 0.8,
+     "f1": 0.8
+    }
+   },
+   "micro": {
+    "tp": 292,
+    "fp": 9,
+    "fn": 6,
+    "precision": 0.9700996677740864,
+    "recall": 0.9798657718120806,
+    "f1": 0.9749582637729549
+   },
+   "micro_facts_only": {
+    "tp": 164,
+    "fp": 6,
+    "fn": 5,
+    "precision": 0.9647058823529412,
+    "recall": 0.9704142011834319,
+    "f1": 0.967551622418879
+   },
+   "modality_accuracy_llm_alone": {
+    "correct": 73,
+    "n": 74,
+    "rate": 0.9864864864864865
+   },
+   "modality_accuracy": {
+    "correct": 73,
+    "n": 74,
+    "rate": 0.9864864864864865
+   },
+   "event_type_accuracy": {
+    "correct": 55,
+    "n": 74,
+    "rate": 0.7432432432432432
+   },
+   "event_people_accuracy": {
+    "correct": 72,
+    "n": 74,
+    "rate": 0.972972972972973
+   },
+   "date_phrase_exact": {
+    "correct": 114,
+    "n": 136,
+    "rate": 0.8382352941176471
+   },
+   "date_end_to_end": {
+    "correct": 109,
+    "n": 119,
+    "rate": 0.9159663865546218
+   },
+   "direction_accuracy": {
+    "correct": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "zero_fact_entries_left_empty": {
+    "correct": 7,
+    "n": 8,
+    "rate": 0.875
+   },
+   "entries_fully_correct": {
+    "correct": 55,
+    "n": 100,
+    "rate": 0.55
+   },
+   "macro_f1": 0.9598072103335261,
+   "schema_valid_first_try": {
+    "correct": 99,
+    "n": 100,
+    "rate": 0.99
+   },
+   "schema_valid_after_retry": {
+    "correct": 100,
+    "n": 100,
+    "rate": 1.0
+   },
+   "by_language": {
+    "en": {
+     "tp": 166,
+     "fp": 3,
+     "fn": 3,
+     "precision": 0.9822485207100592,
+     "recall": 0.9822485207100592,
+     "f1": 0.9822485207100592
+    },
+    "mixed": {
+     "tp": 126,
+     "fp": 6,
+     "fn": 3,
+     "precision": 0.9545454545454546,
+     "recall": 0.9767441860465116,
+     "f1": 0.9655172413793104
+    }
+   },
+   "performance": {
+    "requests": 100,
+    "latency_p50_ms": 1668.0,
+    "latency_p95_ms": 8076.599999999999,
+    "cost_per_request_usd": 0.0009651379999999999,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "outputs": {
+    "p1-01": {
+     "mentions": [
+      {
+       "source_span": "Hamza bhai",
+       "surface_text": "Hamza bhai",
+       "relation_hint": "uni senior"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "ran into my uni senior Hamza bhai and we ended up having chai at Chai Dhaba for ages.",
+       "description": "Had chai with Hamza bhai",
+       "event_type": "meeting",
+       "people": [
+        "Hamza bhai"
+       ],
+       "place": "Chai Dhaba",
+       "date_phrase": null,
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "He promised he'll share his old FYP report by Saturday.",
+       "description": "Share his old FYP report",
+       "direction": "owed_to_me",
+       "counterpart": "Hamza bhai",
+       "date_phrase": "Saturday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-02": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "viva practice run day after tomorrow 11am.",
+       "description": "viva practice run",
+       "event_type": "other",
+       "people": [],
+       "place": null,
+       "date_phrase": "day after tomorrow",
+       "time_phrase": "11am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "send Ali the lab manual tonight.",
+       "description": "Send the lab manual",
+       "direction": "i_owe",
+       "counterpart": "Ali",
+       "date_phrase": "tonight"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-03": {
+     "mentions": [
+      {
+       "source_span": "Hamza",
+       "surface_text": "Hamza",
+       "relation_hint": "cousin"
+      },
+      {
+       "source_span": "Rubina",
+       "surface_text": "Rubina",
+       "relation_hint": "khala"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal mera cousin Hamza aur Rubina khala aaye thay dinner pe",
+       "description": "Dinner get-together with Hamza and Rubina",
+       "event_type": "meeting",
+       "people": [
+        "Hamza",
+        "Rubina"
+       ],
+       "place": null,
+       "date_phrase": "Kal",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "khala keh rahi thin unhein Murree se ek shawl chahiye",
+       "person": "Rubina",
+       "item": "shawl from Murree"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-04": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Study session with Ali and Sara at the library on Friday, no wait, Saturday at 2pm. Yeah Saturday.",
+       "description": "Study session",
+       "event_type": "meeting",
+       "people": [
+        "Ali",
+        "Sara"
+       ],
+       "place": "library",
+       "date_phrase": "Saturday",
+       "time_phrase": "2pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-05": {
+     "mentions": [
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [
+      {
+       "source_span": "Loafology",
+       "name": "Loafology",
+       "place_type": null,
+       "recommended_by": "Sara",
+       "note": "best spot for sourdough"
+      }
+     ],
+     "commitments": [
+      {
+       "source_span": "Bilal will return my headphones after exams.",
+       "description": "return headphones",
+       "direction": "owed_to_me",
+       "counterpart": "Bilal",
+       "date_phrase": "after exams"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Sara's birthday is on 14 December.",
+       "person": "Sara",
+       "kind": "birthday",
+       "date_phrase": "14 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p1-06": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-07": {
+     "mentions": [
+      {
+       "source_span": "Hamza bhai",
+       "surface_text": "Hamza bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj Hamza bhai aur Ali se mila proposal ke liye",
+       "description": "Met to discuss proposal",
+       "event_type": "meeting",
+       "people": [
+        "Hamza bhai",
+        "Ali"
+       ],
+       "place": null,
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "mujhe Hamza bhai ko proposal draft bhejna hai Peer tak",
+       "description": "Send proposal draft",
+       "direction": "i_owe",
+       "counterpart": "Hamza bhai",
+       "date_phrase": "Peer tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-08": {
+     "mentions": [
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Shayad Eid ke baad Sara ke saath Murree trip ho.",
+       "description": "Murree trip",
+       "event_type": "occasion",
+       "people": [
+        "Sara"
+       ],
+       "place": "Murree",
+       "date_phrase": "Eid ke baad",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "Proposal draft bhej diya finally.",
+       "description": "Proposal draft bhej diya",
+       "refers_to": null
+      }
+     ]
+    },
+    "p1-09": {
+     "mentions": [
+      {
+       "source_span": "Sara's",
+       "surface_text": "Sara",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Sara's birthday is 15 December",
+       "person": "Sara",
+       "kind": "birthday",
+       "date_phrase": "15 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p1-10": {
+     "mentions": [
+      {
+       "source_span": "Hamza",
+       "surface_text": "Hamza",
+       "relation_hint": "cousin"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Went to a walima in G-11 last night with my cousin Hamza",
+       "description": "Attended a walima",
+       "event_type": "occasion",
+       "people": [
+        "Hamza"
+       ],
+       "place": "G-11",
+       "date_phrase": "last night",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "he wants a mechanical keyboard now",
+       "person": "Hamza",
+       "item": "mechanical keyboard"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-11": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Ali ke saath lunch kiya",
+       "description": "Lunch with Ali",
+       "event_type": "meeting",
+       "people": [
+        "Ali"
+       ],
+       "place": null,
+       "date_phrase": null,
+       "time_phrase": null,
+       "modality": "happened"
+      },
+      {
+       "source_span": "Kal wala gym session trainer ke saath cancel ho gaya",
+       "description": "Gym session with trainer",
+       "event_type": "other",
+       "people": [],
+       "place": "gym",
+       "date_phrase": "Kal",
+       "time_phrase": null,
+       "modality": "cancelled"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Ali 1200 rupay wapis karega agle Jumay tak",
+       "description": "Return 1200 rupees",
+       "direction": "owed_to_me",
+       "counterpart": "Ali",
+       "date_phrase": "agle Jumay tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "Kal wala gym session trainer ke saath cancel ho gaya",
+       "description": "Gym session cancelled",
+       "refers_to": "event"
+      }
+     ]
+    },
+    "p1-12": {
+     "mentions": [
+      {
+       "source_span": "Hamza bhai",
+       "surface_text": "Hamza bhai",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Rehearsing the project demo with Hamza bhai next to next Friday 4pm.",
+       "description": "Rehearsing the project demo",
+       "event_type": "meeting",
+       "people": [
+        "Hamza bhai"
+       ],
+       "place": null,
+       "date_phrase": "next to next Friday",
+       "time_phrase": "4pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-13": {
+     "mentions": [
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Parson Sara se coffee pe mila",
+       "description": "Coffee with Sara",
+       "event_type": "meeting",
+       "people": [
+        "Sara"
+       ],
+       "place": null,
+       "date_phrase": "Parson",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "mujhe usay calculus book wapis karni hai before mids.",
+       "description": "Return calculus book",
+       "direction": "i_owe",
+       "counterpart": "Sara",
+       "date_phrase": "before mids"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-01": {
+     "mentions": [
+      {
+       "source_span": "Ayesha",
+       "surface_text": "Ayesha",
+       "relation_hint": "colleague"
+      },
+      {
+       "source_span": "Umer",
+       "surface_text": "Umer",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "design review at the office this morning with my colleague Ayesha and Umer",
+       "description": "Design review",
+       "event_type": "meeting",
+       "people": [
+        "Ayesha",
+        "Umer"
+       ],
+       "place": "office",
+       "date_phrase": null,
+       "time_phrase": "this morning",
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "share the revised wireframes with Umer by the end of the week",
+       "description": "Share the revised wireframes",
+       "direction": "i_owe",
+       "counterpart": "Umer",
+       "date_phrase": "by the end of the week"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-02": {
+     "mentions": [
+      {
+       "source_span": "Ayesha baji",
+       "surface_text": "Ayesha baji",
+       "relation_hint": "sister"
+      },
+      {
+       "source_span": "Daniyal",
+       "surface_text": "Daniyal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj meri sister Ayesha baji ghar aayin, hum ne Daniyal ke saath baith ke biryani khayi aur purani albums dekhi.",
+       "description": "Ate biryani and looked at old albums together",
+       "event_type": "meeting",
+       "people": [
+        "Ayesha baji",
+        "Daniyal"
+       ],
+       "place": "ghar",
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Daniyal ka ab bhi dil hai PS5 ka",
+       "person": "Daniyal",
+       "item": "PS5"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-03": {
+     "mentions": [
+      {
+       "source_span": "Hira",
+       "surface_text": "Hira",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "might do breakfast with Hira this Sunday",
+       "description": "Breakfast with Hira",
+       "event_type": "meeting",
+       "people": [
+        "Hira"
+       ],
+       "place": null,
+       "date_phrase": "this Sunday",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-04": {
+     "mentions": [
+      {
+       "source_span": "Farah khala",
+       "surface_text": "Farah khala",
+       "relation_hint": "khala"
+      }
+     ],
+     "events": [],
+     "places": [
+      {
+       "source_span": "Tea Trunk",
+       "name": "Tea Trunk",
+       "place_type": null,
+       "recommended_by": "Farah khala",
+       "note": "lovely for high tea"
+      }
+     ],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "her anniversary is 3 January",
+       "person": "Farah khala",
+       "kind": "anniversary",
+       "date_phrase": "3 January"
+      }
+     ],
+     "status_updates": []
+    },
+    "p2-05": {
+     "mentions": [
+      {
+       "source_span": "Hira",
+       "surface_text": "Hira",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Hira do din mein shaadi ki photos bhejegi.",
+       "description": "Send wedding photos",
+       "direction": "owed_to_me",
+       "counterpart": "Hira",
+       "date_phrase": "do din mein"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Hira ki birthday 7 December ko hai.",
+       "person": "Hira",
+       "kind": "birthday",
+       "date_phrase": "7 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p2-06": {
+     "mentions": [
+      {
+       "source_span": "Ayesha",
+       "surface_text": "Ayesha",
+       "relation_hint": "work"
+      },
+      {
+       "source_span": "Umer",
+       "surface_text": "Umer",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Client workshop prep with Ayesha from work and Umer is Wednesday... sorry, no, it's Thursday at 10:30 am.",
+       "description": "Client workshop prep",
+       "event_type": "other",
+       "people": [
+        "Ayesha",
+        "Umer"
+       ],
+       "place": null,
+       "date_phrase": "Thursday",
+       "time_phrase": "10:30 am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-07": {
+     "mentions": [
+      {
+       "source_span": "Umer",
+       "surface_text": "Umer",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-08": {
+     "mentions": [
+      {
+       "source_span": "Ayesha baji",
+       "surface_text": "Ayesha baji",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Pichle Itwaar Ayesha baji ke saath Itwaar Bazaar gayi thi",
+       "description": "Visited Itwaar Bazaar",
+       "event_type": "other",
+       "people": [
+        "Ayesha baji"
+       ],
+       "place": "Itwaar Bazaar",
+       "date_phrase": "Pichle Itwaar",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "mujhe baji ka dress tailor se uthana hai 14 November ko",
+       "description": "Pick up dress from the tailor",
+       "direction": "i_owe",
+       "counterpart": null,
+       "date_phrase": "14 November ko"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-09": {
+     "mentions": [
+      {
+       "source_span": "Ayesha",
+       "surface_text": "Ayesha",
+       "relation_hint": "work"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "usability conference at NUST on the 28th",
+       "description": "usability conference",
+       "event_type": "other",
+       "people": [],
+       "place": "NUST",
+       "date_phrase": "the 28th",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Ayesha from work will book the conference tickets by tomorrow",
+       "description": "book the conference tickets",
+       "direction": "owed_to_me",
+       "counterpart": "Ayesha",
+       "date_phrase": "tomorrow"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-10": {
+     "mentions": [
+      {
+       "source_span": "Hira",
+       "surface_text": "Hira",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "chai Mangal ko, nahi Budh ko, shaam 5 baje",
+       "description": "Have tea with Hira",
+       "event_type": "meeting",
+       "people": [
+        "Hira"
+       ],
+       "place": null,
+       "date_phrase": "Budh ko",
+       "time_phrase": "shaam 5 baje",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Hira ki birthday 17 December ko hai",
+       "person": "Hira",
+       "kind": "birthday",
+       "date_phrase": "17 December ko"
+      }
+     ],
+     "status_updates": []
+    },
+    "p2-11": {
+     "mentions": [
+      {
+       "source_span": "Umer",
+       "surface_text": "Umer",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I owe Umer the research summary by next Tuesday.",
+       "description": "Send the research summary",
+       "direction": "i_owe",
+       "counterpart": "Umer",
+       "date_phrase": "next Tuesday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "already shared those wireframes btw.",
+       "description": "Shared the wireframes",
+       "refers_to": "commitment"
+      }
+     ]
+    },
+    "p2-12": {
+     "mentions": [
+      {
+       "source_span": "Ayesha",
+       "surface_text": "Ayesha",
+       "relation_hint": "office wali"
+      },
+      {
+       "source_span": "Farah khala",
+       "surface_text": "Farah khala",
+       "relation_hint": "khala"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal office wali Ayesha ke saath lunch",
+       "description": "Lunch with Ayesha",
+       "event_type": "meeting",
+       "people": [
+        "Ayesha"
+       ],
+       "place": null,
+       "date_phrase": "Kal",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Farah khala ko silver photo frame chahiye",
+       "person": "Farah khala",
+       "item": "silver photo frame"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-13": {
+     "mentions": [
+      {
+       "source_span": "Daniyal",
+       "surface_text": "Daniyal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "drove around the Margalla road with no plan",
+       "description": "drove around Margalla road",
+       "event_type": "other",
+       "people": [
+        "Daniyal"
+       ],
+       "place": "Margalla road",
+       "date_phrase": "Two days ago",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "he'll fix my laptop hinge sometime next month",
+       "description": "fix laptop hinge",
+       "direction": "owed_to_me",
+       "counterpart": "Daniyal",
+       "date_phrase": "next month"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-01": {
+     "mentions": [
+      {
+       "source_span": "Dr. Asad",
+       "surface_text": "Dr. Asad",
+       "relation_hint": "supervisor"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "case presentation review with my supervisor Dr. Asad tomorrow at 9am.",
+       "description": "case presentation review",
+       "event_type": "meeting",
+       "people": [
+        "Dr. Asad"
+       ],
+       "place": null,
+       "date_phrase": "tomorrow",
+       "time_phrase": "9am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-02": {
+     "mentions": [
+      {
+       "source_span": "Taha",
+       "surface_text": "Taha",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Asad",
+       "surface_text": "Asad",
+       "relation_hint": "gym buddy"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "We had the funniest football game at F-9 Park this evening, me, Taha and my gym buddy Asad.",
+       "description": "Played football game",
+       "event_type": "other",
+       "people": [
+        "Taha",
+        "Asad"
+       ],
+       "place": "F-9 Park",
+       "date_phrase": "this evening",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [
+      {
+       "source_span": "Savour Foods",
+       "name": "Savour Foods",
+       "place_type": null,
+       "recommended_by": "Asad",
+       "note": "has the best pulao in the city"
+      }
+     ],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-03": {
+     "mentions": [
+      {
+       "source_span": "Maryam",
+       "surface_text": "Maryam",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "ward se aa ke bas leta raha",
+       "description": "Came from ward and rested",
+       "event_type": "other",
+       "people": [],
+       "place": "ward",
+       "date_phrase": null,
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Maryam ne kaha woh pathology notes parson tak bhej degi.",
+       "description": "Send pathology notes",
+       "direction": "owed_to_me",
+       "counterpart": "Maryam",
+       "date_phrase": "parson tak"
+      }
+     ],
+     "wishes": [
+      {
+       "source_span": "usay stethoscope case chahiye",
+       "person": "Maryam",
+       "item": "stethoscope case"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-04": {
+     "mentions": [
+      {
+       "source_span": "Noor",
+       "surface_text": "Noor",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Tariq chacha",
+       "surface_text": "Tariq chacha",
+       "relation_hint": "chacha"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Family lunch with Tariq chacha next Sunday",
+       "description": "Family lunch",
+       "event_type": "meeting",
+       "people": [
+        "Tariq chacha"
+       ],
+       "place": null,
+       "date_phrase": "next Sunday",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I promised Tariq chacha I'll explain his blood test report sometime.",
+       "description": "Explain blood test report",
+       "direction": "i_owe",
+       "counterpart": "Tariq chacha",
+       "date_phrase": null
+      }
+     ],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Noor's birthday is 25 November",
+       "person": "Noor",
+       "kind": "birthday",
+       "date_phrase": "25 November"
+      }
+     ],
+     "status_updates": []
+    },
+    "p3-05": {
+     "mentions": [
+      {
+       "source_span": "Dr. Asad",
+       "surface_text": "Dr. Asad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj subah Dr. Asad ke saath ward round debrief hua.",
+       "description": "Ward round debrief",
+       "event_type": "meeting",
+       "people": [
+        "Dr. Asad"
+       ],
+       "place": null,
+       "date_phrase": "Aaj subah",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Case log submit karna hai unhein Jumay tak.",
+       "description": "Submit case log",
+       "direction": "i_owe",
+       "counterpart": "Dr. Asad",
+       "date_phrase": "Jumay tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-06": {
+     "mentions": [
+      {
+       "source_span": "Taha",
+       "surface_text": "Taha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Movie with Taha at Centaurus on Sunday, actually no, Saturday, the 8:15 pm show.",
+       "description": "Watch a movie",
+       "event_type": "occasion",
+       "people": [
+        "Taha"
+       ],
+       "place": "Centaurus",
+       "date_phrase": "Saturday",
+       "time_phrase": "8:15 pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-07": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-08": {
+     "mentions": [
+      {
+       "source_span": "Asad",
+       "surface_text": "Asad",
+       "relation_hint": "gym wale"
+      },
+      {
+       "source_span": "Taha",
+       "surface_text": "Taha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Do din pehle gym wale Asad ke saath leg day kiya",
+       "description": "Leg day workout",
+       "event_type": "meeting",
+       "people": [
+        "Asad"
+       ],
+       "place": "gym",
+       "date_phrase": "Do din pehle",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Taha bijli ke bill ka apna share mahine ke end tak de ga.",
+       "description": "Give electricity bill share",
+       "direction": "owed_to_me",
+       "counterpart": "Taha",
+       "date_phrase": "mahine ke end tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-09": {
+     "mentions": [
+      {
+       "source_span": "Maryam",
+       "surface_text": "Maryam",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "pharmacology exam 8 December.",
+       "description": "pharmacology exam",
+       "event_type": "occasion",
+       "people": [],
+       "place": null,
+       "date_phrase": "8 December",
+       "time_phrase": null,
+       "modality": "planned"
+      },
+      {
+       "source_span": "Revision with Maryam Monday after next.",
+       "description": "Revision",
+       "event_type": "meeting",
+       "people": [
+        "Maryam"
+       ],
+       "place": null,
+       "date_phrase": "Monday after next",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-10": {
+     "mentions": [
+      {
+       "source_span": "Ammi",
+       "surface_text": "Ammi",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Noor",
+       "surface_text": "Noor",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Noor ki birthday 25 nahi, 26 November ko hoti hai",
+       "person": "Noor",
+       "kind": "birthday",
+       "date_phrase": "26 November"
+      }
+     ],
+     "status_updates": []
+    },
+    "p3-11": {
+     "mentions": [
+      {
+       "source_span": "Dr. Asad",
+       "surface_text": "Dr. Asad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "research meeting with Dr. Asad next week",
+       "description": "research meeting",
+       "event_type": "meeting",
+       "people": [
+        "Dr. Asad"
+       ],
+       "place": null,
+       "date_phrase": "next week",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-12": {
+     "mentions": [
+      {
+       "source_span": "Asad",
+       "surface_text": "Asad",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Taha",
+       "surface_text": "Taha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal raat Asad aur Taha ke saath karahi.",
+       "description": "Have karahi with Asad and Taha",
+       "event_type": "meeting",
+       "people": [
+        "Asad",
+        "Taha"
+       ],
+       "place": null,
+       "date_phrase": "kal raat",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Asad ko resistance bands dene hain Eid se pehle.",
+       "description": "Give resistance bands",
+       "direction": "i_owe",
+       "counterpart": "Asad",
+       "date_phrase": "Eid se pehle"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-13": {
+     "mentions": [
+      {
+       "source_span": "Maryam",
+       "surface_text": "Maryam",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Had a long coffee with Maryam at Coffee Lab the day before yesterday",
+       "description": "Had coffee with Maryam",
+       "event_type": "meeting",
+       "people": [
+        "Maryam"
+       ],
+       "place": "Coffee Lab",
+       "date_phrase": "the day before yesterday",
+       "time_phrase": null,
+       "modality": "happened"
+      },
+      {
+       "source_span": "volunteering at a free medical camp after mids, maybe",
+       "description": "Volunteering at a free medical camp",
+       "event_type": "other",
+       "people": [],
+       "place": null,
+       "date_phrase": "after mids",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-01": {
+     "mentions": [
+      {
+       "source_span": "Meher",
+       "surface_text": "Meher",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": "flour supplier"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I'm baking Meher a two-tier chocolate cake, due by Monday.",
+       "description": "Bake a two-tier chocolate cake for Meher",
+       "direction": "i_owe",
+       "counterpart": "Meher",
+       "date_phrase": "Monday"
+      },
+      {
+       "source_span": "Bilal will deliver 20 kg flour tomorrow.",
+       "description": "Deliver 20 kg flour",
+       "direction": "owed_to_me",
+       "counterpart": "Bilal",
+       "date_phrase": "tomorrow"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-02": {
+     "mentions": [
+      {
+       "source_span": "Bilal bhai",
+       "surface_text": "Bilal bhai",
+       "relation_hint": "brother"
+      },
+      {
+       "source_span": "Sania api",
+       "surface_text": "Sania api",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj shaam mere brother Bilal bhai aur Sania api chai pe aaye",
+       "description": "Had tea together",
+       "event_type": "meeting",
+       "people": [
+        "Bilal bhai",
+        "Sania api"
+       ],
+       "place": null,
+       "date_phrase": "Aaj shaam",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [
+      {
+       "source_span": "Fresh Basket",
+       "name": "Fresh Basket",
+       "place_type": null,
+       "recommended_by": "Sania api",
+       "note": "Good for butter and cheap"
+      }
+     ],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-03": {
+     "mentions": [
+      {
+       "source_span": "Komal",
+       "surface_text": "Komal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "case study meeting with Komal on Friday 6pm",
+       "description": "case study meeting",
+       "event_type": "meeting",
+       "people": [
+        "Komal"
+       ],
+       "place": null,
+       "date_phrase": "Friday",
+       "time_phrase": "6pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "she'd love baking lessons from me",
+       "person": "Komal",
+       "item": "baking lessons"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-04": {
+     "mentions": [
+      {
+       "source_span": "Meher",
+       "surface_text": "Meher",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "her birthday is 30 November",
+       "person": "Meher",
+       "kind": "birthday",
+       "date_phrase": "30 November"
+      }
+     ],
+     "status_updates": [
+      {
+       "source_span": "cake delivered to Meher",
+       "description": "cake delivered",
+       "refers_to": null
+      }
+     ]
+    },
+    "p4-05": {
+     "mentions": [
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": "supplier"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj supplier Bilal se Raja Bazaar mein mili",
+       "description": "Met Bilal",
+       "event_type": "meeting",
+       "people": [
+        "Bilal"
+       ],
+       "place": "Raja Bazaar",
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Woh nayi price list agle Mangal tak bhejega",
+       "description": "Send new price list",
+       "direction": "owed_to_me",
+       "counterpart": "Bilal",
+       "date_phrase": "agle Mangal tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-06": {
+     "mentions": [
+      {
+       "source_span": "Komal",
+       "surface_text": "Komal",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I'd send the finance slides by Saturday. Sorry, by Sunday.",
+       "description": "Send the finance slides",
+       "direction": "i_owe",
+       "counterpart": "Komal",
+       "date_phrase": "Sunday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-07": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-08": {
+     "mentions": [
+      {
+       "source_span": "Rida",
+       "surface_text": "Rida",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Sania api",
+       "surface_text": "Sania api",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Rida ke school ki bake sale 25 tareekh ko, main aur Sania api jayenge Rida ke saath.",
+       "description": "Attend bake sale at school",
+       "event_type": "occasion",
+       "people": [
+        "Sania api",
+        "Rida"
+       ],
+       "place": "school",
+       "date_phrase": "25 tareekh",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Sania api ke liye 30 cupcakes banane hain 24 November tak.",
+       "description": "Bake 30 cupcakes",
+       "direction": "i_owe",
+       "counterpart": "Sania api",
+       "date_phrase": "24 November"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-09": {
+     "mentions": [
+      {
+       "source_span": "Bilal bhai",
+       "surface_text": "Bilal bhai",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Last weekend Bilal bhai drove me to Lahore to look at ovens and we got lost twice.",
+       "description": "drove to Lahore to look at ovens",
+       "event_type": "other",
+       "people": [
+        "Bilal bhai"
+       ],
+       "place": "Lahore",
+       "date_phrase": "Last weekend",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "he wants a wrist watch.",
+       "person": "Bilal bhai",
+       "item": "wrist watch"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-10": {
+     "mentions": [
+      {
+       "source_span": "Meher",
+       "surface_text": "Meher",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Possibly a stall at the winter food festival end of next month.",
+       "description": "Stall at the winter food festival",
+       "event_type": "other",
+       "people": [],
+       "place": "winter food festival",
+       "date_phrase": "end of next month",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Meher says her birthday is 13 November",
+       "person": "Meher",
+       "kind": "birthday",
+       "date_phrase": "13 November"
+      }
+     ],
+     "status_updates": []
+    },
+    "p4-11": {
+     "mentions": [
+      {
+       "source_span": "Komal",
+       "surface_text": "Komal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal Komal ke saath presentation practice ki",
+       "description": "Presentation practice",
+       "event_type": "meeting",
+       "people": [
+        "Komal"
+       ],
+       "place": null,
+       "date_phrase": "kal",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "Finance slides bhi bhej chuki hoon.",
+       "description": "Finance slides sent",
+       "refers_to": "commitment"
+      }
+     ]
+    },
+    "p4-12": {
+     "mentions": [
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": "supplier"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "he'll refund 3000 rupees for the stale flour within 10 days.",
+       "description": "refund 3000 rupees for the stale flour",
+       "direction": "owed_to_me",
+       "counterpart": "Bilal",
+       "date_phrase": "within 10 days"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "supplier meeting with Bilal on Monday is off.",
+       "description": "supplier meeting with Bilal is off",
+       "refers_to": "event"
+      }
+     ]
+    },
+    "p4-13": {
+     "mentions": [
+      {
+       "source_span": "Sania api",
+       "surface_text": "Sania api",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Sania api ne itne pyaar se bulaya hai, agle hafte Jumay ko un ke ghar lunch hai.",
+       "description": "Lunch at Sania api's house",
+       "event_type": "meeting",
+       "people": [
+        "Sania api"
+       ],
+       "place": null,
+       "date_phrase": "agle hafte Jumay ko",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Maine wada kiya hai semester start ke baad unki beti ko piping sikhaungi.",
+       "description": "Teach piping to Sania api's daughter",
+       "direction": "i_owe",
+       "counterpart": "Sania api",
+       "date_phrase": "semester start ke baad"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-01": {
+     "mentions": [
+      {
+       "source_span": "Usman sb",
+       "surface_text": "Usman sb",
+       "relation_hint": "CTO"
+      },
+      {
+       "source_span": "Imran",
+       "surface_text": "Imran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "sprint planning today w our CTO Usman sb and Imran.",
+       "description": "Sprint planning",
+       "event_type": "meeting",
+       "people": [
+        "Usman sb",
+        "Imran"
+       ],
+       "place": null,
+       "date_phrase": "today",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I'm writing the migration plan for Usman sb by Friday.",
+       "description": "Write migration plan",
+       "direction": "i_owe",
+       "counterpart": "Usman sb",
+       "date_phrase": "by Friday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-02": {
+     "mentions": [
+      {
+       "source_span": "Usman",
+       "surface_text": "Usman",
+       "relation_hint": "school friend"
+      },
+      {
+       "source_span": "Sa'ad",
+       "surface_text": "Sa'ad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal raat school friend Usman achanak aa gaya, phir main, woh aur Sa'ad shawarma khane nikle aur fajar tak baatein.",
+       "description": "Went out for shawarma and talked until fajar",
+       "event_type": "meeting",
+       "people": [
+        "Usman",
+        "Sa'ad"
+       ],
+       "place": null,
+       "date_phrase": "Kal raat",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Usman ne kaha mera power bank agle hafte wapis kar de ga.",
+       "description": "Return power bank",
+       "direction": "owed_to_me",
+       "counterpart": "Usman",
+       "date_phrase": "agle hafte"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-03": {
+     "mentions": [
+      {
+       "source_span": "Zara",
+       "surface_text": "Zara",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Nasreen aunty",
+       "surface_text": "Nasreen aunty",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [
+      {
+       "source_span": "Street 1 Cafe",
+       "name": "Street 1 Cafe",
+       "place_type": null,
+       "recommended_by": "Zara",
+       "note": null
+      }
+     ],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Nasreen aunty wants a pressure cooker.",
+       "person": "Nasreen aunty",
+       "item": "pressure cooker"
+      }
+     ],
+     "important_dates": [
+      {
+       "source_span": "Zara's birthday is 9 December.",
+       "person": "Zara",
+       "kind": "birthday",
+       "date_phrase": "9 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p5-04": {
+     "mentions": [
+      {
+       "source_span": "Zara",
+       "surface_text": "Zara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "we're doing the venue visit at Serena Hotel on Tuesday 5:30 pm, me and Zara.",
+       "description": "Venue visit",
+       "event_type": "meeting",
+       "people": [
+        "Zara"
+       ],
+       "place": "Serena Hotel",
+       "date_phrase": "Tuesday",
+       "time_phrase": "5:30 pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-05": {
+     "mentions": [
+      {
+       "source_span": "Imran",
+       "surface_text": "Imran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Shayad parson meri on-call shift ho.",
+       "description": "On-call shift",
+       "event_type": "other",
+       "people": [],
+       "place": null,
+       "date_phrase": "parson",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Imran aaj raat tak PR review karega.",
+       "description": "Review PR",
+       "direction": "owed_to_me",
+       "counterpart": "Imran",
+       "date_phrase": "aaj raat tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-06": {
+     "mentions": [
+      {
+       "source_span": "Zara",
+       "surface_text": "Zara",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "19 December",
+       "person": "Zara",
+       "kind": "birthday",
+       "date_phrase": "19 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p5-07": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-08": {
+     "mentions": [
+      {
+       "source_span": "Nasreen aunty",
+       "surface_text": "Nasreen aunty",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Zara",
+       "surface_text": "Zara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "dinner Hafte ko, nahi, Itwaar ko hai Zara ke saath",
+       "description": "Dinner with Zara",
+       "event_type": "occasion",
+       "people": [
+        "Zara"
+       ],
+       "place": null,
+       "date_phrase": "Itwaar ko",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Guest list bhi le ke jani hai aunty ke liye Itwaar ko",
+       "description": "Bring guest list for aunty",
+       "direction": "i_owe",
+       "counterpart": "Nasreen aunty",
+       "date_phrase": "Itwaar ko"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-09": {
+     "mentions": [
+      {
+       "source_span": "Usman sb",
+       "surface_text": "Usman sb",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "My one-on-one with Usman sb three days ago",
+       "description": "One-on-one meeting",
+       "event_type": "meeting",
+       "people": [
+        "Usman sb"
+       ],
+       "place": null,
+       "date_phrase": "three days ago",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "He'll confirm it in writing by the 30th",
+       "description": "Confirm promotion in writing",
+       "direction": "owed_to_me",
+       "counterpart": "Usman sb",
+       "date_phrase": "by the 30th"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-10": {
+     "mentions": [
+      {
+       "source_span": "Sa'ad",
+       "surface_text": "Sa'ad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Sa'ad's convocation two Saturdays from now, I'm going with him.",
+       "description": "Attend convocation",
+       "event_type": "occasion",
+       "people": [
+        "Sa'ad"
+       ],
+       "place": null,
+       "date_phrase": "two Saturdays from now",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Pay Sa'ad's robe rental tomorrow.",
+       "description": "Pay robe rental",
+       "direction": "i_owe",
+       "counterpart": "Sa'ad",
+       "date_phrase": "tomorrow"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "migration plan is done",
+       "description": "Migration plan is done",
+       "refers_to": null
+      }
+     ]
+    },
+    "p5-11": {
+     "mentions": [
+      {
+       "source_span": "Usman",
+       "surface_text": "Usman",
+       "relation_hint": "school wale"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "school wale Usman ke saath weekend pe shayad cricket ho jaye",
+       "description": "play cricket",
+       "event_type": "meeting",
+       "people": [
+        "Usman"
+       ],
+       "place": null,
+       "date_phrase": "weekend",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-12": {
+     "mentions": [
+      {
+       "source_span": "Imran",
+       "surface_text": "Imran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj subah Imran ke saath nihari ka nashta",
+       "description": "Breakfast with Imran",
+       "event_type": "meeting",
+       "people": [
+        "Imran"
+       ],
+       "place": null,
+       "date_phrase": "Aaj subah",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Us ko interview questions bhejne hain kuch dinon mein.",
+       "description": "Send interview questions",
+       "direction": "i_owe",
+       "counterpart": "Imran",
+       "date_phrase": "kuch dinon mein"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-01": {
+     "mentions": [
+      {
+       "source_span": "Madam Sana",
+       "surface_text": "Madam Sana",
+       "relation_hint": "principal"
+      },
+      {
+       "source_span": "Amna",
+       "surface_text": "Amna",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Staff meeting today with our principal Madam Sana, and Amna",
+       "description": "Staff meeting",
+       "event_type": "meeting",
+       "people": [
+        "Madam Sana",
+        "Amna"
+       ],
+       "place": null,
+       "date_phrase": "today",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I am to submit the exam paper to Madam Sana by next Wednesday",
+       "description": "Submit the exam paper",
+       "direction": "i_owe",
+       "counterpart": "Madam Sana",
+       "date_phrase": "next Wednesday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-02": {
+     "mentions": [
+      {
+       "source_span": "Sana",
+       "surface_text": "Sana",
+       "relation_hint": "college friend"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Pichle Hafte wale din meri college friend Sana mili, saalon baad, pehchana hi nahi usne pehle. Sana ne kaha Himalayan Momos zaroor try karo, phir hum ne momos khaye.",
+       "description": "Met college friend",
+       "event_type": "meeting",
+       "people": [
+        "Sana"
+       ],
+       "place": null,
+       "date_phrase": "Pichle Hafte",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [
+      {
+       "source_span": "Himalayan Momos",
+       "name": "Himalayan Momos",
+       "place_type": null,
+       "recommended_by": "Sana",
+       "note": null
+      }
+     ],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-03": {
+     "mentions": [
+      {
+       "source_span": "Haji sb",
+       "surface_text": "Haji sb",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "parent-teacher day 12 November 9:00 am",
+       "description": "parent-teacher day",
+       "event_type": "other",
+       "people": [],
+       "place": null,
+       "date_phrase": "12 November",
+       "time_phrase": "9:00 am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Haji sb will fix the van seat belt by Saturday",
+       "description": "fix the van seat belt",
+       "direction": "owed_to_me",
+       "counterpart": "Haji sb",
+       "date_phrase": "Saturday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-04": {
+     "mentions": [
+      {
+       "source_span": "Asma apa",
+       "surface_text": "Asma apa",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "unko air fryer chahiye",
+       "person": "Asma apa",
+       "item": "air fryer"
+      }
+     ],
+     "important_dates": [
+      {
+       "source_span": "Asma apa ki birthday 2 January ko hai",
+       "person": "Asma apa",
+       "kind": "birthday",
+       "date_phrase": "2 January"
+      }
+     ],
+     "status_updates": []
+    },
+    "p6-05": {
+     "mentions": [
+      {
+       "source_span": "Amna",
+       "surface_text": "Amna",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Lesson planning with Amna tomorrow... no, not tomorrow, Monday, in the staff room.",
+       "description": "Lesson planning",
+       "event_type": "meeting",
+       "people": [
+        "Amna"
+       ],
+       "place": "staff room",
+       "date_phrase": "Monday",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-06": {
+     "mentions": [
+      {
+       "source_span": "Asma",
+       "surface_text": "Asma",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "unki birthday 12 January hai",
+       "person": "Asma",
+       "kind": "birthday",
+       "date_phrase": "12 January"
+      }
+     ],
+     "status_updates": []
+    },
+    "p6-07": {
+     "mentions": [
+      {
+       "source_span": "Little Rayan",
+       "surface_text": "Rayan",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I'll write it before mids",
+       "description": "Write a scholarship recommendation letter",
+       "direction": "i_owe",
+       "counterpart": "Rayan",
+       "date_phrase": "before mids"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-08": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-09": {
+     "mentions": [
+      {
+       "source_span": "college wali Sana",
+       "surface_text": "Sana",
+       "relation_hint": "college"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Sana ke saath shayad Nathia Gali exams ke baad",
+       "description": "trip to Nathia Gali",
+       "event_type": "occasion",
+       "people": [
+        "Sana"
+       ],
+       "place": "Nathia Gali",
+       "date_phrase": "exams ke baad",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Madam Sana meri leave Peer tak approve karengi",
+       "description": "approve leave",
+       "direction": "owed_to_me",
+       "counterpart": "Madam Sana",
+       "date_phrase": "Peer tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-10": {
+     "mentions": [
+      {
+       "source_span": "Haji sb",
+       "surface_text": "Haji sb",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "submitted that exam paper ages ago",
+       "description": "Submitted exam paper",
+       "refers_to": null
+      }
+     ]
+    },
+    "p6-11": {
+     "mentions": [
+      {
+       "source_span": "Amna",
+       "surface_text": "Amna",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Asma apa",
+       "surface_text": "Asma apa",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "lunch with Amna yesterday",
+       "description": "Lunch with Amna",
+       "event_type": "meeting",
+       "people": [
+        "Amna"
+       ],
+       "place": null,
+       "date_phrase": "yesterday",
+       "time_phrase": null,
+       "modality": "happened"
+      },
+      {
+       "source_span": "Mehndi with Asma apa Friday next week",
+       "description": "Mehndi with Asma apa",
+       "event_type": "occasion",
+       "people": [
+        "Asma apa"
+       ],
+       "place": null,
+       "date_phrase": "Friday next week",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-12": {
+     "mentions": [
+      {
+       "source_span": "Amna",
+       "surface_text": "Amna",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Amna projector ka remote Budh tak, nahi Jumeraat tak wapis karegi.",
+       "description": "Return projector remote",
+       "direction": "owed_to_me",
+       "counterpart": "Amna",
+       "date_phrase": "Jumeraat tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-01": {
+     "mentions": [
+      {
+       "source_span": "Kiran",
+       "surface_text": "Kiran",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Ali bhai",
+       "surface_text": "Ali bhai",
+       "relation_hint": "studio partner"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kiran walked into the studio this afternoon with a forty page mood board, and my studio partner Ali bhai nearly fainted.",
+       "description": "Kiran walked into the studio with a forty page mood board",
+       "event_type": "meeting",
+       "people": [
+        "Kiran",
+        "Ali bhai"
+       ],
+       "place": "studio",
+       "date_phrase": null,
+       "time_phrase": "this afternoon",
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I promised Kiran the quotation within two days.",
+       "description": "Provide quotation",
+       "direction": "i_owe",
+       "counterpart": "Kiran",
+       "date_phrase": "within two days"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-02": {
+     "mentions": [
+      {
+       "source_span": "Sherry",
+       "surface_text": "Sherry",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Waqas",
+       "surface_text": "Waqas",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal 4 pm Daman-e-Koh pe pre-wedding shoot, Sherry aur Waqas saath honge.",
+       "description": "pre-wedding shoot",
+       "event_type": "occasion",
+       "people": [
+        "Sherry",
+        "Waqas"
+       ],
+       "place": "Daman-e-Koh",
+       "date_phrase": "Kal",
+       "time_phrase": "4 pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-03": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": "nephew"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Ali wants a drone",
+       "person": "Ali",
+       "item": "drone"
+      }
+     ],
+     "important_dates": [
+      {
+       "source_span": "his birthday is 1 December",
+       "person": "Ali",
+       "kind": "birthday",
+       "date_phrase": "1 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p7-04": {
+     "mentions": [
+      {
+       "source_span": "Waqas",
+       "surface_text": "Waqas",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Asif mamu",
+       "surface_text": "Asif mamu",
+       "relation_hint": "mamu"
+      }
+     ],
+     "events": [],
+     "places": [
+      {
+       "source_span": "Saddar Camera House",
+       "name": "Saddar Camera House",
+       "place_type": null,
+       "recommended_by": "Asif mamu",
+       "note": "lens repair"
+      }
+     ],
+     "commitments": [
+      {
+       "source_span": "Waqas to send me the raw footage by Tuesday.",
+       "description": "Send the raw footage",
+       "direction": "owed_to_me",
+       "counterpart": "Waqas",
+       "date_phrase": "Tuesday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-05": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": "nephew"
+      },
+      {
+       "source_span": "Asif",
+       "surface_text": "Asif",
+       "relation_hint": "mamu"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Pichle Itwaar nephew Ali aur Asif mamu ke saath Lok Virsa gaya",
+       "description": "Visited Lok Virsa",
+       "event_type": "other",
+       "people": [
+        "Ali",
+        "Asif"
+       ],
+       "place": "Lok Virsa",
+       "date_phrase": "Pichle Itwaar",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-06": {
+     "mentions": [
+      {
+       "source_span": "Kiran",
+       "surface_text": "Kiran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Product shoot with Kiran at the studio on the 22nd, scratch that, 24 November.",
+       "description": "Product shoot",
+       "event_type": "other",
+       "people": [
+        "Kiran"
+       ],
+       "place": "studio",
+       "date_phrase": "24 November",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-07": {
+     "mentions": [
+      {
+       "source_span": "Kiran",
+       "surface_text": "Kiran",
+       "relation_hint": null
+      },
+      {
+       "source_span": "sister",
+       "surface_text": "sister",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": "nephew"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "nephew Ali's birthday is 11 December",
+       "person": "Ali",
+       "kind": "birthday",
+       "date_phrase": "11 December"
+      }
+     ],
+     "status_updates": [
+      {
+       "source_span": "quotation sent to Kiran.",
+       "description": "Quotation sent to Kiran",
+       "refers_to": "commitment"
+      }
+     ]
+    },
+    "p7-08": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-09": {
+     "mentions": [
+      {
+       "source_span": "Ali bhai",
+       "surface_text": "Ali bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Sherry",
+       "surface_text": "Sherry",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "accounts review with Ali bhai",
+       "description": "accounts review",
+       "event_type": "meeting",
+       "people": [
+        "Ali bhai"
+       ],
+       "place": null,
+       "date_phrase": "Yesterday",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I owe Ali bhai half the studio rent end of the month.",
+       "description": "half the studio rent",
+       "direction": "i_owe",
+       "counterpart": "Ali bhai",
+       "date_phrase": "end of the month"
+      },
+      {
+       "source_span": "Sherry's salary to be paid by me on the 1st.",
+       "description": "Sherry's salary",
+       "direction": "i_owe",
+       "counterpart": "Sherry",
+       "date_phrase": "on the 1st"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-10": {
+     "mentions": [
+      {
+       "source_span": "Kiran",
+       "surface_text": "Kiran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "product shoot studio mein 24 nahi, 25 November ko hai",
+       "description": "Product shoot",
+       "event_type": "other",
+       "people": [],
+       "place": "studio",
+       "date_phrase": "25 November",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-11": {
+     "mentions": [
+      {
+       "source_span": "Waqas",
+       "surface_text": "Waqas",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "The Hunza tour after mids got called off",
+       "description": "The Hunza tour",
+       "event_type": "other",
+       "people": [],
+       "place": "Hunza",
+       "date_phrase": "after mids",
+       "time_phrase": null,
+       "modality": "cancelled"
+      },
+      {
+       "source_span": "coffee this coming Monday",
+       "description": "coffee",
+       "event_type": "meeting",
+       "people": [
+        "Waqas"
+       ],
+       "place": null,
+       "date_phrase": "this coming Monday",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-12": {
+     "mentions": [
+      {
+       "source_span": "Ali bhai",
+       "surface_text": "Ali bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Sheheryar",
+       "surface_text": "Sheheryar",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj Ali bhai aur Sheheryar ke saath studio saaf kiya.",
+       "description": "Cleaned the studio with Ali bhai and Sheheryar",
+       "event_type": "other",
+       "people": [
+        "Ali bhai",
+        "Sheheryar"
+       ],
+       "place": "studio",
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Sheheryar teen din mein naye backdrops order karega.",
+       "description": "Order new backdrops",
+       "direction": "owed_to_me",
+       "counterpart": "Sheheryar",
+       "date_phrase": "teen din mein"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-01": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": "roommate"
+      },
+      {
+       "source_span": "Palwasha",
+       "surface_text": "Palwasha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Last night my roommate Maham burnt the maggi and Palwasha still ate it. We sat in the corridor for hours",
+       "description": "Sat in the corridor with Maham and Palwasha",
+       "event_type": "meeting",
+       "people": [
+        "Maham",
+        "Palwasha"
+       ],
+       "place": "corridor",
+       "date_phrase": "Last night",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Palwasha kept sighing that she needs a kettle of her own, she wants one so badly.",
+       "person": "Palwasha",
+       "item": "A kettle of her own"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-02": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": "debate captain"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "debate practice w our debate captain Maham Wednesday 3pm",
+       "description": "debate practice",
+       "event_type": "meeting",
+       "people": [
+        "Maham"
+       ],
+       "place": null,
+       "date_phrase": "Wednesday",
+       "time_phrase": "3pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I draft the opposition case for her by Wednesday",
+       "description": "draft the opposition case",
+       "direction": "i_owe",
+       "counterpart": "Maham",
+       "date_phrase": "Wednesday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-03": {
+     "mentions": [
+      {
+       "source_span": "Sir Imtiaz",
+       "surface_text": "Sir Imtiaz",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Jawad",
+       "surface_text": "Jawad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj Sir Imtiaz ke office hours mein gayi.",
+       "description": "Visited office hours",
+       "event_type": "meeting",
+       "people": [
+        "Sir Imtiaz"
+       ],
+       "place": "office",
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [
+      {
+       "source_span": "Pak Law Library",
+       "name": "Pak Law Library",
+       "place_type": null,
+       "recommended_by": "Sir Imtiaz",
+       "note": null
+      }
+     ],
+     "commitments": [
+      {
+       "source_span": "Jawad parson torts outline share karega.",
+       "description": "Share torts outline",
+       "direction": "owed_to_me",
+       "counterpart": "Jawad",
+       "date_phrase": "parson"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-04": {
+     "mentions": [
+      {
+       "source_span": "Abubakar bhai",
+       "surface_text": "Abubakar bhai",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Abubakar bhai's birthday is 28 November",
+       "person": "Abubakar bhai",
+       "kind": "birthday",
+       "date_phrase": "28 November"
+      }
+     ],
+     "status_updates": []
+    },
+    "p8-05": {
+     "mentions": [
+      {
+       "source_span": "Jawad",
+       "surface_text": "Jawad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Jawad ke saath moot prep Jumay ko, sorry, Hafte ko, library mein.",
+       "description": "Moot prep",
+       "event_type": "meeting",
+       "people": [
+        "Jawad"
+       ],
+       "place": "library",
+       "date_phrase": "Hafte ko",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-06": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I was supposed to talk to Maham about the lights",
+       "description": "Talk to Maham about the lights",
+       "direction": "i_owe",
+       "counterpart": "Maham",
+       "date_phrase": null
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-07": {
+     "mentions": [
+      {
+       "source_span": "Abubakar bhai",
+       "surface_text": "Abubakar bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": "debate captain"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Abubakar bhai's birthday is 18 November",
+       "person": "Abubakar bhai",
+       "kind": "birthday",
+       "date_phrase": "18 November"
+      }
+     ],
+     "status_updates": [
+      {
+       "source_span": "the opposition case for debate captain Maham is done",
+       "description": "Opposition case for debate captain is done",
+       "refers_to": null
+      }
+     ]
+    },
+    "p8-08": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Jawad",
+       "surface_text": "Jawad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Pichle Itwaar debate captain Maham aur Jawad ke saath Quaid-i-Azam University mein tournament tha",
+       "description": "Debate tournament at Quaid-i-Azam University",
+       "event_type": "other",
+       "people": [
+        "Maham",
+        "Jawad"
+       ],
+       "place": "Quaid-i-Azam University",
+       "date_phrase": "Pichle Itwaar",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Maham mera blazer Peer ko wapis degi.",
+       "description": "Return the blazer",
+       "direction": "owed_to_me",
+       "counterpart": "Maham",
+       "date_phrase": "Peer"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-09": {
+     "mentions": [
+      {
+       "source_span": "Sir Imtiaz",
+       "surface_text": "Sir Imtiaz",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Constitutional law exam is on 6 December, no hang on, 7 December, 9 am.",
+       "description": "Constitutional law exam",
+       "event_type": "other",
+       "people": [],
+       "place": null,
+       "date_phrase": "7 December",
+       "time_phrase": "9 am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Sir Imtiaz gets my case brief in a fortnight, I promised.",
+       "description": "give case brief",
+       "direction": "i_owe",
+       "counterpart": "Sir Imtiaz",
+       "date_phrase": "in a fortnight"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-10": {
+     "mentions": [
+      {
+       "source_span": "Abubakar bhai",
+       "surface_text": "Abubakar bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Bhai",
+       "surface_text": "Bhai",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Eid pe shayad Abubakar bhai ke saath ghar jaoon.",
+       "description": "Go home with Abubakar bhai",
+       "event_type": "other",
+       "people": [
+        "Abubakar bhai"
+       ],
+       "place": "ghar",
+       "date_phrase": "Eid pe",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Bhai ke liye bus tickets jald book karne hain.",
+       "description": "Book bus tickets for Bhai",
+       "direction": "i_owe",
+       "counterpart": "Bhai",
+       "date_phrase": null
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-11": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": "roommate"
+      },
+      {
+       "source_span": "Palwasha",
+       "surface_text": "Palwasha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal shaam roommate Maham ke saath walk pe gayi",
+       "description": "Went for a walk",
+       "event_type": "meeting",
+       "people": [
+        "Maham"
+       ],
+       "place": null,
+       "date_phrase": "Kal",
+       "time_phrase": "shaam",
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Maham ko fairy lights chahiye room ke liye",
+       "person": "Maham",
+       "item": "fairy lights for the room"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-12": {
+     "mentions": [
+      {
+       "source_span": "Jawad",
+       "surface_text": "Jawad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Sunday: revision with Jawad a week from today.",
+       "description": "Revision",
+       "event_type": "meeting",
+       "people": [
+        "Jawad"
+       ],
+       "place": null,
+       "date_phrase": "a week from today",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "He says he'll print past papers soon.",
+       "description": "Print past papers",
+       "direction": "owed_to_me",
+       "counterpart": "Jawad",
+       "date_phrase": null
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    }
+   }
+  },
+  "few_shot": {
+   "prompt_version": "extract_v3",
+   "by_type": {
+    "mentions": {
+     "tp": 128,
+     "fp": 0,
+     "fn": 1,
+     "precision": 1.0,
+     "recall": 0.9922480620155039,
+     "f1": 0.9961089494163424
+    },
+    "events": {
+     "tp": 74,
+     "fp": 2,
+     "fn": 1,
+     "precision": 0.9736842105263158,
+     "recall": 0.9866666666666667,
+     "f1": 0.9801324503311258
+    },
+    "places": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "commitments": {
+     "tp": 46,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.9787234042553191,
+     "recall": 0.9787234042553191,
+     "f1": 0.9787234042553191
+    },
+    "wishes": {
+     "tp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "important_dates": {
+     "tp": 17,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "status_updates": {
+     "tp": 9,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.9,
+     "recall": 0.9,
+     "f1": 0.9
+    }
+   },
+   "micro": {
+    "tp": 294,
+    "fp": 4,
+    "fn": 4,
+    "precision": 0.9865771812080537,
+    "recall": 0.9865771812080537,
+    "f1": 0.9865771812080537
+   },
+   "micro_facts_only": {
+    "tp": 166,
+    "fp": 4,
+    "fn": 3,
+    "precision": 0.9764705882352941,
+    "recall": 0.9822485207100592,
+    "f1": 0.9793510324483776
+   },
+   "modality_accuracy_llm_alone": {
+    "correct": 74,
+    "n": 74,
+    "rate": 1.0
+   },
+   "modality_accuracy": {
+    "correct": 74,
+    "n": 74,
+    "rate": 1.0
+   },
+   "event_type_accuracy": {
+    "correct": 60,
+    "n": 74,
+    "rate": 0.8108108108108109
+   },
+   "event_people_accuracy": {
+    "correct": 73,
+    "n": 74,
+    "rate": 0.9864864864864865
+   },
+   "date_phrase_exact": {
+    "correct": 121,
+    "n": 137,
+    "rate": 0.8832116788321168
+   },
+   "date_end_to_end": {
+    "correct": 114,
+    "n": 120,
+    "rate": 0.95
+   },
+   "direction_accuracy": {
+    "correct": 46,
+    "n": 46,
+    "rate": 1.0
+   },
+   "zero_fact_entries_left_empty": {
+    "correct": 8,
+    "n": 8,
+    "rate": 1.0
+   },
+   "entries_fully_correct": {
+    "correct": 68,
+    "n": 100,
+    "rate": 0.68
+   },
+   "macro_f1": 0.9792806862861125,
+   "schema_valid_first_try": {
+    "correct": 98,
+    "n": 100,
+    "rate": 0.98
+   },
+   "schema_valid_after_retry": {
+    "correct": 100,
+    "n": 100,
+    "rate": 1.0
+   },
+   "by_language": {
+    "en": {
+     "tp": 167,
+     "fp": 3,
+     "fn": 2,
+     "precision": 0.9823529411764705,
+     "recall": 0.9881656804733728,
+     "f1": 0.9852507374631269
+    },
+    "mixed": {
+     "tp": 127,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.9921875,
+     "recall": 0.9844961240310077,
+     "f1": 0.9883268482490273
+    }
+   },
+   "performance": {
+    "requests": 100,
+    "latency_p50_ms": 1466.0,
+    "latency_p95_ms": 4474.149999999999,
+    "cost_per_request_usd": 0.001217385,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "outputs": {
+    "p1-01": {
+     "mentions": [
+      {
+       "source_span": "Hamza bhai",
+       "surface_text": "Hamza bhai",
+       "relation_hint": "uni senior"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "ran into my uni senior Hamza bhai and we ended up having chai at Chai Dhaba",
+       "description": "had chai with Hamza bhai",
+       "event_type": "meeting",
+       "people": [
+        "Hamza bhai"
+       ],
+       "place": "Chai Dhaba",
+       "date_phrase": "today",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "He promised he'll share his old FYP report by Saturday",
+       "description": "share his old FYP report",
+       "direction": "owed_to_me",
+       "counterpart": "Hamza bhai",
+       "date_phrase": "by Saturday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-02": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "viva practice run day after tomorrow 11am",
+       "description": "viva practice run",
+       "event_type": "other",
+       "people": [],
+       "place": null,
+       "date_phrase": "day after tomorrow",
+       "time_phrase": "11am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I have to send Ali the lab manual tonight",
+       "description": "send the lab manual",
+       "direction": "i_owe",
+       "counterpart": "Ali",
+       "date_phrase": "tonight"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-03": {
+     "mentions": [
+      {
+       "source_span": "Hamza",
+       "surface_text": "Hamza",
+       "relation_hint": "cousin"
+      },
+      {
+       "source_span": "Rubina khala",
+       "surface_text": "Rubina khala",
+       "relation_hint": "khala"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal mera cousin Hamza aur Rubina khala aaye thay dinner pe",
+       "description": "dinner with Hamza and Rubina khala",
+       "event_type": "meeting",
+       "people": [
+        "Hamza",
+        "Rubina khala"
+       ],
+       "place": null,
+       "date_phrase": "Kal",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "khala keh rahi thin unhein Murree se ek shawl chahiye",
+       "person": "Rubina khala",
+       "item": "shawl from Murree"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-04": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Study session with Ali and Sara at the library on Friday, no wait, Saturday at 2pm. Yeah Saturday.",
+       "description": "Study session with Ali and Sara",
+       "event_type": "meeting",
+       "people": [
+        "Ali",
+        "Sara"
+       ],
+       "place": "library",
+       "date_phrase": "Saturday",
+       "time_phrase": "at 2pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-05": {
+     "mentions": [
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [
+      {
+       "source_span": "Loafology is the best spot for sourdough",
+       "name": "Loafology",
+       "place_type": "spot",
+       "recommended_by": "Sara",
+       "note": "best spot for sourdough"
+      }
+     ],
+     "commitments": [
+      {
+       "source_span": "Bilal will return my headphones after exams",
+       "description": "return my headphones",
+       "direction": "owed_to_me",
+       "counterpart": "Bilal",
+       "date_phrase": "after exams"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Sara's birthday is on 14 December",
+       "person": "Sara",
+       "kind": "birthday",
+       "date_phrase": "14 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p1-06": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-07": {
+     "mentions": [
+      {
+       "source_span": "Hamza bhai",
+       "surface_text": "Hamza bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj Hamza bhai aur Ali se mila proposal ke liye",
+       "description": "met Hamza bhai and Ali for proposal",
+       "event_type": "meeting",
+       "people": [
+        "Hamza bhai",
+        "Ali"
+       ],
+       "place": null,
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Ab mujhe Hamza bhai ko proposal draft bhejna hai Peer tak",
+       "description": "send proposal draft",
+       "direction": "i_owe",
+       "counterpart": "Hamza bhai",
+       "date_phrase": "Peer tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-08": {
+     "mentions": [
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Shayad Eid ke baad Sara ke saath Murree trip ho",
+       "description": "trip to Murree",
+       "event_type": "occasion",
+       "people": [
+        "Sara"
+       ],
+       "place": "Murree",
+       "date_phrase": "Eid ke baad",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "Proposal draft bhej diya finally",
+       "description": "sent the proposal draft",
+       "refers_to": "commitment"
+      }
+     ]
+    },
+    "p1-09": {
+     "mentions": [
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Sara's birthday is 15 December",
+       "person": "Sara",
+       "kind": "birthday",
+       "date_phrase": "15 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p1-10": {
+     "mentions": [
+      {
+       "source_span": "my cousin Hamza",
+       "surface_text": "Hamza",
+       "relation_hint": "cousin"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Went to a walima in G-11 last night with my cousin Hamza",
+       "description": "attended a walima with Hamza",
+       "event_type": "occasion",
+       "people": [
+        "Hamza"
+       ],
+       "place": "G-11",
+       "date_phrase": "last night",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "he wants a mechanical keyboard now",
+       "person": "Hamza",
+       "item": "mechanical keyboard"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-11": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Ali ke saath lunch kiya",
+       "description": "had lunch with Ali",
+       "event_type": "meeting",
+       "people": [
+        "Ali"
+       ],
+       "place": null,
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      },
+      {
+       "source_span": "Kal wala gym session trainer ke saath cancel ho gaya",
+       "description": "gym session with trainer",
+       "event_type": "other",
+       "people": [],
+       "place": "gym",
+       "date_phrase": "Kal",
+       "time_phrase": null,
+       "modality": "cancelled"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Ali 1200 rupay wapis karega agle Jumay tak",
+       "description": "return 1200 rupees",
+       "direction": "owed_to_me",
+       "counterpart": "Ali",
+       "date_phrase": "agle Jumay tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-12": {
+     "mentions": [
+      {
+       "source_span": "Hamza bhai",
+       "surface_text": "Hamza bhai",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Rehearsing the project demo with Hamza bhai next to next Friday 4pm",
+       "description": "rehearsing the project demo with Hamza bhai",
+       "event_type": "meeting",
+       "people": [
+        "Hamza bhai"
+       ],
+       "place": null,
+       "date_phrase": "next to next Friday",
+       "time_phrase": "4pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p1-13": {
+     "mentions": [
+      {
+       "source_span": "Sara",
+       "surface_text": "Sara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Parson Sara se coffee pe mila",
+       "description": "had coffee with Sara",
+       "event_type": "meeting",
+       "people": [
+        "Sara"
+       ],
+       "place": null,
+       "date_phrase": "parson",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "mujhe usay calculus book wapis karni hai before mids",
+       "description": "return calculus book",
+       "direction": "i_owe",
+       "counterpart": "Sara",
+       "date_phrase": "before mids"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-01": {
+     "mentions": [
+      {
+       "source_span": "Ayesha",
+       "surface_text": "Ayesha",
+       "relation_hint": "colleague"
+      },
+      {
+       "source_span": "Umer",
+       "surface_text": "Umer",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "design review at the office this morning with my colleague Ayesha and Umer",
+       "description": "design review",
+       "event_type": "meeting",
+       "people": [
+        "Ayesha",
+        "Umer"
+       ],
+       "place": "office",
+       "date_phrase": "Today",
+       "time_phrase": "this morning",
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "share the revised wireframes with Umer by the end of the week",
+       "description": "share the revised wireframes",
+       "direction": "i_owe",
+       "counterpart": "Umer",
+       "date_phrase": "by the end of the week"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-02": {
+     "mentions": [
+      {
+       "source_span": "Ayesha baji",
+       "surface_text": "Ayesha baji",
+       "relation_hint": "sister"
+      },
+      {
+       "source_span": "Daniyal",
+       "surface_text": "Daniyal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj meri sister Ayesha baji ghar aayin, hum ne Daniyal ke saath baith ke biryani khayi aur purani albums dekhi",
+       "description": "ate biryani and looked at old albums with Ayesha baji and Daniyal",
+       "event_type": "meeting",
+       "people": [
+        "Ayesha baji",
+        "Daniyal"
+       ],
+       "place": "ghar",
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Daniyal ka ab bhi dil hai PS5 ka",
+       "person": "Daniyal",
+       "item": "PS5"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-03": {
+     "mentions": [
+      {
+       "source_span": "Hira",
+       "surface_text": "Hira",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "might do breakfast with Hira this Sunday",
+       "description": "breakfast with Hira",
+       "event_type": "meeting",
+       "people": [
+        "Hira"
+       ],
+       "place": null,
+       "date_phrase": "this Sunday",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-04": {
+     "mentions": [
+      {
+       "source_span": "Farah khala",
+       "surface_text": "Farah khala",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [
+      {
+       "source_span": "Tea Trunk is lovely for high tea",
+       "name": "Tea Trunk",
+       "place_type": "tea room",
+       "recommended_by": "Farah khala",
+       "note": "lovely for high tea"
+      }
+     ],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "her anniversary is 3 January",
+       "person": "Farah khala",
+       "kind": "anniversary",
+       "date_phrase": "3 January"
+      }
+     ],
+     "status_updates": []
+    },
+    "p2-05": {
+     "mentions": [
+      {
+       "source_span": "Hira",
+       "surface_text": "Hira",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Hira do din mein shaadi ki photos bhejegi.",
+       "description": "send wedding photos",
+       "direction": "owed_to_me",
+       "counterpart": "Hira",
+       "date_phrase": "do din mein"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Hira ki birthday 7 December ko hai",
+       "person": "Hira",
+       "kind": "birthday",
+       "date_phrase": "7 December ko"
+      }
+     ],
+     "status_updates": []
+    },
+    "p2-06": {
+     "mentions": [
+      {
+       "source_span": "Ayesha",
+       "surface_text": "Ayesha",
+       "relation_hint": "work"
+      },
+      {
+       "source_span": "Umer",
+       "surface_text": "Umer",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Client workshop prep with Ayesha from work and Umer is Wednesday... sorry, no, it's Thursday at 10:30 am.",
+       "description": "Client workshop prep",
+       "event_type": "meeting",
+       "people": [
+        "Ayesha",
+        "Umer"
+       ],
+       "place": null,
+       "date_phrase": "Thursday",
+       "time_phrase": "at 10:30 am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-07": {
+     "mentions": [
+      {
+       "source_span": "Umer",
+       "surface_text": "Umer",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-08": {
+     "mentions": [
+      {
+       "source_span": "Ayesha baji",
+       "surface_text": "Ayesha baji",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Pichle Itwaar Ayesha baji ke saath Itwaar Bazaar gayi thi",
+       "description": "went to Itwaar Bazaar with Ayesha baji",
+       "event_type": "meeting",
+       "people": [
+        "Ayesha baji"
+       ],
+       "place": "Itwaar Bazaar",
+       "date_phrase": "Pichle Itwaar",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "mujhe baji ka dress tailor se uthana hai 14 November ko",
+       "description": "pick up baji's dress from the tailor",
+       "direction": "i_owe",
+       "counterpart": "Ayesha baji",
+       "date_phrase": "14 November ko"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-09": {
+     "mentions": [
+      {
+       "source_span": "Ayesha",
+       "surface_text": "Ayesha",
+       "relation_hint": "work"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "usability conference at NUST on the 28th",
+       "description": "usability conference",
+       "event_type": "occasion",
+       "people": [
+        "Ayesha"
+       ],
+       "place": "NUST",
+       "date_phrase": "on the 28th",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "book the conference tickets by tomorrow",
+       "description": "book the conference tickets",
+       "direction": "owed_to_me",
+       "counterpart": "Ayesha",
+       "date_phrase": "by tomorrow"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-10": {
+     "mentions": [
+      {
+       "source_span": "Hira",
+       "surface_text": "Hira",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Us se chai Mangal ko, nahi Budh ko, shaam 5 baje",
+       "description": "have chai with Hira",
+       "event_type": "meeting",
+       "people": [
+        "Hira"
+       ],
+       "place": null,
+       "date_phrase": "Budh ko",
+       "time_phrase": "shaam 5 baje",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Hira ki birthday 17 December ko hai",
+       "person": "Hira",
+       "kind": "birthday",
+       "date_phrase": "17 December ko"
+      }
+     ],
+     "status_updates": []
+    },
+    "p2-11": {
+     "mentions": [
+      {
+       "source_span": "Umer",
+       "surface_text": "Umer",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I owe Umer the research summary by next Tuesday",
+       "description": "the research summary",
+       "direction": "i_owe",
+       "counterpart": "Umer",
+       "date_phrase": "next Tuesday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "already shared those wireframes btw",
+       "description": "shared those wireframes",
+       "refers_to": "commitment"
+      }
+     ]
+    },
+    "p2-12": {
+     "mentions": [
+      {
+       "source_span": "Ayesha",
+       "surface_text": "Ayesha",
+       "relation_hint": "office wali"
+      },
+      {
+       "source_span": "Farah khala",
+       "surface_text": "Farah khala",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal office wali Ayesha ke saath lunch",
+       "description": "lunch with Ayesha",
+       "event_type": "meeting",
+       "people": [
+        "Ayesha"
+       ],
+       "place": "office",
+       "date_phrase": "Kal",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Farah khala ko silver photo frame chahiye",
+       "person": "Farah khala",
+       "item": "silver photo frame"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p2-13": {
+     "mentions": [
+      {
+       "source_span": "Daniyal",
+       "surface_text": "Daniyal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "drove around the Margalla road",
+       "description": "drove around the Margalla road",
+       "event_type": "meeting",
+       "people": [
+        "Daniyal"
+       ],
+       "place": "Margalla road",
+       "date_phrase": "Two days ago",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "He swore he'll fix my laptop hinge sometime next month",
+       "description": "fix my laptop hinge",
+       "direction": "owed_to_me",
+       "counterpart": "Daniyal",
+       "date_phrase": "sometime next month"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-01": {
+     "mentions": [
+      {
+       "source_span": "Dr. Asad",
+       "surface_text": "Dr. Asad",
+       "relation_hint": "supervisor"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "case presentation review with my supervisor Dr. Asad tomorrow at 9am.",
+       "description": "case presentation review with Dr. Asad",
+       "event_type": "meeting",
+       "people": [
+        "Dr. Asad"
+       ],
+       "place": null,
+       "date_phrase": "tomorrow",
+       "time_phrase": "at 9am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-02": {
+     "mentions": [
+      {
+       "source_span": "Taha",
+       "surface_text": "Taha",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Asad",
+       "surface_text": "Asad",
+       "relation_hint": "gym buddy"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "We had the funniest football game at F-9 Park this evening, me, Taha and my gym buddy Asad",
+       "description": "football game",
+       "event_type": "other",
+       "people": [
+        "Taha",
+        "Asad"
+       ],
+       "place": "F-9 Park",
+       "date_phrase": "this evening",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [
+      {
+       "source_span": "Savour Foods",
+       "name": "Savour Foods",
+       "place_type": "restaurant",
+       "recommended_by": "Asad",
+       "note": "has the best pulao in the city"
+      }
+     ],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-03": {
+     "mentions": [
+      {
+       "source_span": "Maryam",
+       "surface_text": "Maryam",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Maryam ne kaha woh pathology notes parson tak bhej degi",
+       "description": "send pathology notes",
+       "direction": "owed_to_me",
+       "counterpart": "Maryam",
+       "date_phrase": "parson tak"
+      }
+     ],
+     "wishes": [
+      {
+       "source_span": "usay stethoscope case chahiye",
+       "person": "Maryam",
+       "item": "stethoscope case"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-04": {
+     "mentions": [
+      {
+       "source_span": "Noor",
+       "surface_text": "Noor",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Tariq chacha",
+       "surface_text": "Tariq chacha",
+       "relation_hint": "chacha"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Family lunch with Tariq chacha next Sunday",
+       "description": "family lunch with Tariq chacha",
+       "event_type": "meeting",
+       "people": [
+        "Tariq chacha"
+       ],
+       "place": null,
+       "date_phrase": "next Sunday",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I promised Tariq chacha I'll explain his blood test report sometime.",
+       "description": "explain his blood test report",
+       "direction": "i_owe",
+       "counterpart": "Tariq chacha",
+       "date_phrase": "sometime"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Noor's birthday is 25 November",
+       "person": "Noor",
+       "kind": "birthday",
+       "date_phrase": "25 November"
+      }
+     ],
+     "status_updates": []
+    },
+    "p3-05": {
+     "mentions": [
+      {
+       "source_span": "Dr. Asad",
+       "surface_text": "Dr. Asad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj subah Dr. Asad ke saath ward round debrief hua",
+       "description": "ward round debrief with Dr. Asad",
+       "event_type": "meeting",
+       "people": [
+        "Dr. Asad"
+       ],
+       "place": null,
+       "date_phrase": "Aaj",
+       "time_phrase": "subah",
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Case log submit karna hai unhein Jumay tak",
+       "description": "submit case log",
+       "direction": "i_owe",
+       "counterpart": "Dr. Asad",
+       "date_phrase": "Jumay tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-06": {
+     "mentions": [
+      {
+       "source_span": "Taha",
+       "surface_text": "Taha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Movie with Taha at Centaurus on Sunday, actually no, Saturday, the 8:15 pm show.",
+       "description": "movie with Taha",
+       "event_type": "meeting",
+       "people": [
+        "Taha"
+       ],
+       "place": "Centaurus",
+       "date_phrase": "Saturday",
+       "time_phrase": "8:15 pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-07": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-08": {
+     "mentions": [
+      {
+       "source_span": "gym wale Asad",
+       "surface_text": "Asad",
+       "relation_hint": "gym"
+      },
+      {
+       "source_span": "Taha",
+       "surface_text": "Taha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Do din pehle gym wale Asad ke saath leg day kiya",
+       "description": "did leg day with Asad",
+       "event_type": "meeting",
+       "people": [
+        "Asad"
+       ],
+       "place": "gym",
+       "date_phrase": "Do din pehle",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Taha bijli ke bill ka apna share mahine ke end tak de ga",
+       "description": "pay his share of the electricity bill",
+       "direction": "owed_to_me",
+       "counterpart": "Taha",
+       "date_phrase": "mahine ke end tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-09": {
+     "mentions": [
+      {
+       "source_span": "Maryam",
+       "surface_text": "Maryam",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "pharmacology exam 8 December",
+       "description": "pharmacology exam",
+       "event_type": "occasion",
+       "people": [],
+       "place": null,
+       "date_phrase": "8 December",
+       "time_phrase": null,
+       "modality": "planned"
+      },
+      {
+       "source_span": "Revision with Maryam Monday after next",
+       "description": "Revision",
+       "event_type": "meeting",
+       "people": [
+        "Maryam"
+       ],
+       "place": null,
+       "date_phrase": "Monday after next",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-10": {
+     "mentions": [
+      {
+       "source_span": "Noor",
+       "surface_text": "Noor",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Noor ki birthday 25 nahi, 26 November ko hoti hai",
+       "person": "Noor",
+       "kind": "birthday",
+       "date_phrase": "26 November"
+      }
+     ],
+     "status_updates": []
+    },
+    "p3-11": {
+     "mentions": [
+      {
+       "source_span": "Dr. Asad",
+       "surface_text": "Dr. Asad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "research meeting with Dr. Asad next week",
+       "description": "research meeting with Dr. Asad",
+       "event_type": "meeting",
+       "people": [
+        "Dr. Asad"
+       ],
+       "place": null,
+       "date_phrase": "next week",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "case log is submitted",
+       "description": "case log is submitted",
+       "refers_to": null
+      }
+     ]
+    },
+    "p3-12": {
+     "mentions": [
+      {
+       "source_span": "Asad",
+       "surface_text": "Asad",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Taha",
+       "surface_text": "Taha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal raat Asad aur Taha ke saath karahi",
+       "description": "had karahi with Asad and Taha",
+       "event_type": "meeting",
+       "people": [
+        "Asad",
+        "Taha"
+       ],
+       "place": null,
+       "date_phrase": "Kal",
+       "time_phrase": "raat",
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Asad ko resistance bands dene hain Eid se pehle",
+       "description": "give resistance bands",
+       "direction": "i_owe",
+       "counterpart": "Asad",
+       "date_phrase": "Eid se pehle"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p3-13": {
+     "mentions": [
+      {
+       "source_span": "Maryam",
+       "surface_text": "Maryam",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Had a long coffee with Maryam at Coffee Lab the day before yesterday",
+       "description": "had coffee with Maryam",
+       "event_type": "meeting",
+       "people": [
+        "Maryam"
+       ],
+       "place": "Coffee Lab",
+       "date_phrase": "the day before yesterday",
+       "time_phrase": null,
+       "modality": "happened"
+      },
+      {
+       "source_span": "volunteering at a free medical camp",
+       "description": "volunteer at a free medical camp",
+       "event_type": "other",
+       "people": [],
+       "place": null,
+       "date_phrase": "after mids",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-01": {
+     "mentions": [
+      {
+       "source_span": "Meher",
+       "surface_text": "Meher",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": "flour supplier"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I'm baking Meher a two-tier chocolate cake, due by Monday",
+       "description": "bake a two-tier chocolate cake",
+       "direction": "i_owe",
+       "counterpart": "Meher",
+       "date_phrase": "by Monday"
+      },
+      {
+       "source_span": "My flour supplier Bilal will deliver 20 kg flour tomorrow",
+       "description": "deliver 20 kg flour",
+       "direction": "owed_to_me",
+       "counterpart": "Bilal",
+       "date_phrase": "tomorrow"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-02": {
+     "mentions": [
+      {
+       "source_span": "Bilal bhai",
+       "surface_text": "Bilal bhai",
+       "relation_hint": "brother"
+      },
+      {
+       "source_span": "Sania api",
+       "surface_text": "Sania api",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj shaam mere brother Bilal bhai aur Sania api chai pe aaye",
+       "description": "Bilal bhai and Sania api came over for tea",
+       "event_type": "meeting",
+       "people": [
+        "Bilal bhai",
+        "Sania api"
+       ],
+       "place": null,
+       "date_phrase": "Aaj shaam",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [
+      {
+       "source_span": "Fresh Basket",
+       "name": "Fresh Basket",
+       "place_type": null,
+       "recommended_by": "Sania api",
+       "note": "sasta bhi"
+      }
+     ],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-03": {
+     "mentions": [
+      {
+       "source_span": "Komal",
+       "surface_text": "Komal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "case study meeting with Komal on Friday 6pm",
+       "description": "case study meeting with Komal",
+       "event_type": "meeting",
+       "people": [
+        "Komal"
+       ],
+       "place": null,
+       "date_phrase": "Friday",
+       "time_phrase": "6pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "she'd love baking lessons from me",
+       "person": "Komal",
+       "item": "baking lessons"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-04": {
+     "mentions": [
+      {
+       "source_span": "Meher",
+       "surface_text": "Meher",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "her birthday is 30 November",
+       "person": "Meher",
+       "kind": "birthday",
+       "date_phrase": "30 November"
+      }
+     ],
+     "status_updates": [
+      {
+       "source_span": "cake delivered to Meher!!",
+       "description": "cake delivered to Meher",
+       "refers_to": null
+      }
+     ]
+    },
+    "p4-05": {
+     "mentions": [
+      {
+       "source_span": "supplier Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": "supplier"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj supplier Bilal se Raja Bazaar mein mili",
+       "description": "met Bilal",
+       "event_type": "meeting",
+       "people": [
+        "Bilal"
+       ],
+       "place": "Raja Bazaar",
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Woh nayi price list agle Mangal tak bhejega",
+       "description": "send new price list",
+       "direction": "owed_to_me",
+       "counterpart": "Bilal",
+       "date_phrase": "agle Mangal tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-06": {
+     "mentions": [
+      {
+       "source_span": "Komal",
+       "surface_text": "Komal",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I told Komal I'd send the finance slides by Saturday. Sorry, by Sunday.",
+       "description": "send the finance slides",
+       "direction": "i_owe",
+       "counterpart": "Komal",
+       "date_phrase": "by Sunday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-07": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-08": {
+     "mentions": [
+      {
+       "source_span": "Rida",
+       "surface_text": "Rida",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Sania api",
+       "surface_text": "Sania api",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "main aur Sania api jayenge Rida ke saath",
+       "description": "attend bake sale at Rida's school",
+       "event_type": "occasion",
+       "people": [
+        "Sania api",
+        "Rida"
+       ],
+       "place": "school",
+       "date_phrase": "25 tareekh",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Sania api ke liye 30 cupcakes banane hain 24 November tak",
+       "description": "bake 30 cupcakes",
+       "direction": "i_owe",
+       "counterpart": "Sania api",
+       "date_phrase": "24 November tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-09": {
+     "mentions": [
+      {
+       "source_span": "Bilal bhai",
+       "surface_text": "Bilal bhai",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Last weekend Bilal bhai drove me to Lahore to look at ovens and we got lost twice",
+       "description": "drove to Lahore with Bilal bhai to look at ovens",
+       "event_type": "meeting",
+       "people": [
+        "Bilal bhai"
+       ],
+       "place": "Lahore",
+       "date_phrase": "Last weekend",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "he wants a wrist watch",
+       "person": "Bilal bhai",
+       "item": "wrist watch"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p4-10": {
+     "mentions": [
+      {
+       "source_span": "Meher",
+       "surface_text": "Meher",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Possibly a stall at the winter food festival end of next month.",
+       "description": "stall at the winter food festival",
+       "event_type": "occasion",
+       "people": [],
+       "place": "winter food festival",
+       "date_phrase": "end of next month",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "her birthday is 13 November",
+       "person": "Meher",
+       "kind": "birthday",
+       "date_phrase": "13 November"
+      }
+     ],
+     "status_updates": []
+    },
+    "p4-11": {
+     "mentions": [
+      {
+       "source_span": "Komal",
+       "surface_text": "Komal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal Komal ke saath presentation practice ki, parson nahi kal",
+       "description": "practiced presentation with Komal",
+       "event_type": "meeting",
+       "people": [
+        "Komal"
+       ],
+       "place": null,
+       "date_phrase": "kal",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "Finance slides bhi bhej chuki hoon",
+       "description": "sent the finance slides",
+       "refers_to": "commitment"
+      }
+     ]
+    },
+    "p4-12": {
+     "mentions": [
+      {
+       "source_span": "Bilal",
+       "surface_text": "Bilal",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "supplier meeting with Bilal on Monday is off",
+       "description": "supplier meeting with Bilal",
+       "event_type": "meeting",
+       "people": [
+        "Bilal"
+       ],
+       "place": null,
+       "date_phrase": "Monday",
+       "time_phrase": null,
+       "modality": "cancelled"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "he'll refund 3000 rupees for the stale flour within 10 days",
+       "description": "refund 3000 rupees for the stale flour",
+       "direction": "owed_to_me",
+       "counterpart": "Bilal",
+       "date_phrase": "within 10 days"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "supplier meeting with Bilal on Monday is off",
+       "description": "supplier meeting with Bilal is off",
+       "refers_to": "event"
+      }
+     ]
+    },
+    "p4-13": {
+     "mentions": [
+      {
+       "source_span": "Sania api",
+       "surface_text": "Sania api",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "agle hafte Jumay ko un ke ghar lunch hai",
+       "description": "lunch at Sania api's house",
+       "event_type": "occasion",
+       "people": [
+        "Sania api"
+       ],
+       "place": "un ke ghar",
+       "date_phrase": "agle hafte Jumay",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "semester start ke baad unki beti ko piping sikhaungi",
+       "description": "teach piping to Sania api's daughter",
+       "direction": "i_owe",
+       "counterpart": "Sania api",
+       "date_phrase": "semester start ke baad"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-01": {
+     "mentions": [
+      {
+       "source_span": "Usman sb",
+       "surface_text": "Usman sb",
+       "relation_hint": "CTO"
+      },
+      {
+       "source_span": "Imran",
+       "surface_text": "Imran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "sprint planning today w our CTO Usman sb and Imran",
+       "description": "sprint planning",
+       "event_type": "meeting",
+       "people": [
+        "Usman sb",
+        "Imran"
+       ],
+       "place": null,
+       "date_phrase": "today",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I'm writing the migration plan for Usman sb by Friday",
+       "description": "write the migration plan",
+       "direction": "i_owe",
+       "counterpart": "Usman sb",
+       "date_phrase": "by Friday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-02": {
+     "mentions": [
+      {
+       "source_span": "school friend Usman",
+       "surface_text": "Usman",
+       "relation_hint": "school friend"
+      },
+      {
+       "source_span": "Sa'ad",
+       "surface_text": "Sa'ad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal raat school friend Usman achanak aa gaya, phir main, woh aur Sa'ad shawarma khane nikle aur fajar tak baatein",
+       "description": "went out for shawarma and talked until fajr",
+       "event_type": "meeting",
+       "people": [
+        "Usman",
+        "Sa'ad"
+       ],
+       "place": null,
+       "date_phrase": "Kal raat",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Usman ne kaha mera power bank agle hafte wapis kar de ga.",
+       "description": "return my power bank",
+       "direction": "owed_to_me",
+       "counterpart": "Usman",
+       "date_phrase": "agle hafte"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-03": {
+     "mentions": [
+      {
+       "source_span": "Zara",
+       "surface_text": "Zara",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Nasreen aunty",
+       "surface_text": "Nasreen aunty",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [
+      {
+       "source_span": "Street 1 Cafe",
+       "name": "Street 1 Cafe",
+       "place_type": "cafe",
+       "recommended_by": "Zara",
+       "note": null
+      }
+     ],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Nasreen aunty wants a pressure cooker",
+       "person": "Nasreen aunty",
+       "item": "pressure cooker"
+      }
+     ],
+     "important_dates": [
+      {
+       "source_span": "Zara's birthday is 9 December",
+       "person": "Zara",
+       "kind": "birthday",
+       "date_phrase": "9 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p5-04": {
+     "mentions": [
+      {
+       "source_span": "Zara",
+       "surface_text": "Zara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "venue visit at Serena Hotel on Tuesday 5:30 pm, me and Zara",
+       "description": "venue visit with Zara",
+       "event_type": "meeting",
+       "people": [
+        "Zara"
+       ],
+       "place": "Serena Hotel",
+       "date_phrase": "Tuesday",
+       "time_phrase": "5:30 pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-05": {
+     "mentions": [
+      {
+       "source_span": "Imran",
+       "surface_text": "Imran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Shayad parson meri on-call shift ho",
+       "description": "on-call shift",
+       "event_type": "other",
+       "people": [],
+       "place": null,
+       "date_phrase": "parson",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Imran aaj raat tak PR review karega",
+       "description": "review PR",
+       "direction": "owed_to_me",
+       "counterpart": "Imran",
+       "date_phrase": "aaj raat tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-06": {
+     "mentions": [
+      {
+       "source_span": "Zara",
+       "surface_text": "Zara",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "she's telling me nineteenth, so 19 December",
+       "person": "Zara",
+       "kind": "birthday",
+       "date_phrase": "19 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p5-07": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-08": {
+     "mentions": [
+      {
+       "source_span": "Nasreen aunty",
+       "surface_text": "Nasreen aunty",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Zara",
+       "surface_text": "Zara",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Itwaar ko hai Zara ke saath",
+       "description": "dinner at Nasreen aunty's",
+       "event_type": "occasion",
+       "people": [
+        "Zara"
+       ],
+       "place": "Nasreen aunty ke haan",
+       "date_phrase": "Itwaar ko",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Guest list bhi le ke jani hai aunty ke liye Itwaar ko",
+       "description": "bring guest list",
+       "direction": "i_owe",
+       "counterpart": "Nasreen aunty",
+       "date_phrase": "Itwaar ko"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-09": {
+     "mentions": [
+      {
+       "source_span": "Usman sb",
+       "surface_text": "Usman sb",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "My one-on-one with Usman sb three days ago started terribly and ended with him saying I'm up for promotion.",
+       "description": "one-on-one with Usman sb",
+       "event_type": "meeting",
+       "people": [
+        "Usman sb"
+       ],
+       "place": null,
+       "date_phrase": "three days ago",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "He'll confirm it in writing by the 30th.",
+       "description": "confirm promotion in writing",
+       "direction": "owed_to_me",
+       "counterpart": "Usman sb",
+       "date_phrase": "by the 30th"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-10": {
+     "mentions": [
+      {
+       "source_span": "Sa'ad",
+       "surface_text": "Sa'ad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Sa'ad's convocation two Saturdays from now, I'm going with him",
+       "description": "attend Sa'ad's convocation",
+       "event_type": "occasion",
+       "people": [
+        "Sa'ad"
+       ],
+       "place": null,
+       "date_phrase": "two Saturdays from now",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Pay Sa'ad's robe rental tomorrow",
+       "description": "pay Sa'ad's robe rental",
+       "direction": "i_owe",
+       "counterpart": "Sa'ad",
+       "date_phrase": "tomorrow"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "migration plan is done",
+       "description": "migration plan is done",
+       "refers_to": null
+      }
+     ]
+    },
+    "p5-11": {
+     "mentions": [
+      {
+       "source_span": "school wale Usman",
+       "surface_text": "Usman",
+       "relation_hint": "school"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "weekend pe shayad cricket ho jaye",
+       "description": "play cricket",
+       "event_type": "meeting",
+       "people": [
+        "Usman"
+       ],
+       "place": null,
+       "date_phrase": "weekend",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p5-12": {
+     "mentions": [
+      {
+       "source_span": "Imran",
+       "surface_text": "Imran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj subah Imran ke saath nihari ka nashta",
+       "description": "had nihari breakfast with Imran",
+       "event_type": "meeting",
+       "people": [
+        "Imran"
+       ],
+       "place": null,
+       "date_phrase": "Aaj subah",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Us ko interview questions bhejne hain kuch dinon mein.",
+       "description": "send interview questions",
+       "direction": "i_owe",
+       "counterpart": "Imran",
+       "date_phrase": "kuch dinon mein"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-01": {
+     "mentions": [
+      {
+       "source_span": "Madam Sana",
+       "surface_text": "Madam Sana",
+       "relation_hint": "principal"
+      },
+      {
+       "source_span": "Amna",
+       "surface_text": "Amna",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Staff meeting today with our principal Madam Sana, and Amna",
+       "description": "staff meeting",
+       "event_type": "meeting",
+       "people": [
+        "Madam Sana",
+        "Amna"
+       ],
+       "place": null,
+       "date_phrase": "today",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I am to submit the exam paper to Madam Sana by next Wednesday",
+       "description": "submit the exam paper",
+       "direction": "i_owe",
+       "counterpart": "Madam Sana",
+       "date_phrase": "by next Wednesday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-02": {
+     "mentions": [
+      {
+       "source_span": "college friend Sana",
+       "surface_text": "Sana",
+       "relation_hint": "college friend"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Pichle Hafte wale din meri college friend Sana mili",
+       "description": "met Sana",
+       "event_type": "meeting",
+       "people": [
+        "Sana"
+       ],
+       "place": null,
+       "date_phrase": "Pichle Hafte",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [
+      {
+       "source_span": "Himalayan Momos",
+       "name": "Himalayan Momos",
+       "place_type": null,
+       "recommended_by": "Sana",
+       "note": null
+      }
+     ],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-03": {
+     "mentions": [
+      {
+       "source_span": "Haji sb",
+       "surface_text": "Haji sb",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "parent-teacher day 12 November 9:00 am",
+       "description": "parent-teacher day",
+       "event_type": "occasion",
+       "people": [],
+       "place": null,
+       "date_phrase": "12 November",
+       "time_phrase": "9:00 am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Haji sb will fix the van seat belt by Saturday",
+       "description": "fix the van seat belt",
+       "direction": "owed_to_me",
+       "counterpart": "Haji sb",
+       "date_phrase": "by Saturday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-04": {
+     "mentions": [
+      {
+       "source_span": "Asma apa",
+       "surface_text": "Asma apa",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "unko air fryer chahiye",
+       "person": "Asma apa",
+       "item": "air fryer"
+      }
+     ],
+     "important_dates": [
+      {
+       "source_span": "Asma apa ki birthday 2 January ko hai",
+       "person": "Asma apa",
+       "kind": "birthday",
+       "date_phrase": "2 January"
+      }
+     ],
+     "status_updates": []
+    },
+    "p6-05": {
+     "mentions": [
+      {
+       "source_span": "Amna",
+       "surface_text": "Amna",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Lesson planning with Amna tomorrow... no, not tomorrow, Monday, in the staff room.",
+       "description": "lesson planning with Amna",
+       "event_type": "meeting",
+       "people": [
+        "Amna"
+       ],
+       "place": "staff room",
+       "date_phrase": "Monday",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-06": {
+     "mentions": [
+      {
+       "source_span": "Asma apa",
+       "surface_text": "Asma apa",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "birthday 12 January hai",
+       "person": "Asma apa",
+       "kind": "birthday",
+       "date_phrase": "12 January"
+      }
+     ],
+     "status_updates": []
+    },
+    "p6-07": {
+     "mentions": [
+      {
+       "source_span": "Little Rayan",
+       "surface_text": "Rayan",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I said I'll write it before mids",
+       "description": "write a scholarship recommendation letter",
+       "direction": "i_owe",
+       "counterpart": "Rayan",
+       "date_phrase": "before mids"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-08": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-09": {
+     "mentions": [
+      {
+       "source_span": "college wali Sana",
+       "surface_text": "Sana",
+       "relation_hint": "college"
+      },
+      {
+       "source_span": "Madam Sana",
+       "surface_text": "Sana",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Sana ke saath shayad Nathia Gali exams ke baad",
+       "description": "trip to Nathia Gali with Sana",
+       "event_type": "occasion",
+       "people": [
+        "Sana"
+       ],
+       "place": "Nathia Gali",
+       "date_phrase": "exams ke baad",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Madam Sana meri leave Peer tak approve karengi",
+       "description": "approve my leave",
+       "direction": "owed_to_me",
+       "counterpart": "Sana",
+       "date_phrase": "Peer tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-10": {
+     "mentions": [
+      {
+       "source_span": "Haji sb",
+       "surface_text": "Haji sb",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": [
+      {
+       "source_span": "I submitted that exam paper ages ago",
+       "description": "submitted the exam paper",
+       "refers_to": null
+      }
+     ]
+    },
+    "p6-11": {
+     "mentions": [
+      {
+       "source_span": "Amna",
+       "surface_text": "Amna",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Asma apa",
+       "surface_text": "Asma apa",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "lunch with Amna yesterday",
+       "description": "lunch with Amna",
+       "event_type": "meeting",
+       "people": [
+        "Amna"
+       ],
+       "place": null,
+       "date_phrase": "yesterday",
+       "time_phrase": null,
+       "modality": "happened"
+      },
+      {
+       "source_span": "Mehndi with Asma apa Friday next week",
+       "description": "Mehndi with Asma apa",
+       "event_type": "occasion",
+       "people": [
+        "Asma apa"
+       ],
+       "place": null,
+       "date_phrase": "Friday next week",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p6-12": {
+     "mentions": [
+      {
+       "source_span": "Amna",
+       "surface_text": "Amna",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Budh tak, nahi Jumeraat tak wapis karegi",
+       "description": "return projector remote",
+       "direction": "owed_to_me",
+       "counterpart": "Amna",
+       "date_phrase": "Jumeraat tak"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-01": {
+     "mentions": [
+      {
+       "source_span": "Kiran",
+       "surface_text": "Kiran",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Ali bhai",
+       "surface_text": "Ali bhai",
+       "relation_hint": "studio partner"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kiran walked into the studio this afternoon",
+       "description": "Kiran came to the studio",
+       "event_type": "meeting",
+       "people": [
+        "Kiran",
+        "Ali bhai"
+       ],
+       "place": "studio",
+       "date_phrase": "this afternoon",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I promised Kiran the quotation within two days",
+       "description": "provide the quotation",
+       "direction": "i_owe",
+       "counterpart": "Kiran",
+       "date_phrase": "within two days"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-02": {
+     "mentions": [
+      {
+       "source_span": "Sherry",
+       "surface_text": "Sherry",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Waqas",
+       "surface_text": "Waqas",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal 4 pm Daman-e-Koh pe pre-wedding shoot, Sherry aur Waqas saath honge.",
+       "description": "pre-wedding shoot",
+       "event_type": "occasion",
+       "people": [
+        "Sherry",
+        "Waqas"
+       ],
+       "place": "Daman-e-Koh",
+       "date_phrase": "Kal",
+       "time_phrase": "4 pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-03": {
+     "mentions": [
+      {
+       "source_span": "my nephew Ali",
+       "surface_text": "Ali",
+       "relation_hint": "nephew"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Ali wants a drone",
+       "person": "Ali",
+       "item": "drone"
+      }
+     ],
+     "important_dates": [
+      {
+       "source_span": "his birthday is 1 December",
+       "person": "Ali",
+       "kind": "birthday",
+       "date_phrase": "1 December"
+      }
+     ],
+     "status_updates": []
+    },
+    "p7-04": {
+     "mentions": [
+      {
+       "source_span": "Waqas",
+       "surface_text": "Waqas",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Asif mamu",
+       "surface_text": "Asif mamu",
+       "relation_hint": "mamu"
+      }
+     ],
+     "events": [],
+     "places": [
+      {
+       "source_span": "Saddar Camera House for lens repair",
+       "name": "Saddar Camera House",
+       "place_type": "shop",
+       "recommended_by": "Asif mamu",
+       "note": "for lens repair"
+      }
+     ],
+     "commitments": [
+      {
+       "source_span": "Waqas to send me the raw footage by Tuesday.",
+       "description": "send the raw footage",
+       "direction": "owed_to_me",
+       "counterpart": "Waqas",
+       "date_phrase": "Tuesday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-05": {
+     "mentions": [
+      {
+       "source_span": "Ali",
+       "surface_text": "Ali",
+       "relation_hint": "nephew"
+      },
+      {
+       "source_span": "Asif mamu",
+       "surface_text": "Asif mamu",
+       "relation_hint": "mamu"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Pichle Itwaar nephew Ali aur Asif mamu ke saath Lok Virsa gaya",
+       "description": "went to Lok Virsa with Ali and Asif mamu",
+       "event_type": "meeting",
+       "people": [
+        "Ali",
+        "Asif mamu"
+       ],
+       "place": "Lok Virsa",
+       "date_phrase": "Pichle Itwaar",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-06": {
+     "mentions": [
+      {
+       "source_span": "Kiran",
+       "surface_text": "Kiran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Product shoot with Kiran at the studio on the 22nd, scratch that, 24 November",
+       "description": "Product shoot with Kiran",
+       "event_type": "meeting",
+       "people": [
+        "Kiran"
+       ],
+       "place": "studio",
+       "date_phrase": "24 November",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-07": {
+     "mentions": [
+      {
+       "source_span": "Kiran",
+       "surface_text": "Kiran",
+       "relation_hint": null
+      },
+      {
+       "source_span": "nephew Ali",
+       "surface_text": "Ali",
+       "relation_hint": "nephew"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "nephew Ali's birthday is 11 December",
+       "person": "Ali",
+       "kind": "birthday",
+       "date_phrase": "11 December"
+      }
+     ],
+     "status_updates": [
+      {
+       "source_span": "quotation sent to Kiran",
+       "description": "sent quotation to Kiran",
+       "refers_to": "commitment"
+      }
+     ]
+    },
+    "p7-08": {
+     "mentions": [],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-09": {
+     "mentions": [
+      {
+       "source_span": "Ali bhai",
+       "surface_text": "Ali bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Sherry",
+       "surface_text": "Sherry",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Yesterday: accounts review with Ali bhai",
+       "description": "accounts review with Ali bhai",
+       "event_type": "meeting",
+       "people": [
+        "Ali bhai"
+       ],
+       "place": null,
+       "date_phrase": "Yesterday",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I owe Ali bhai half the studio rent end of the month",
+       "description": "half the studio rent",
+       "direction": "i_owe",
+       "counterpart": "Ali bhai",
+       "date_phrase": "end of the month"
+      },
+      {
+       "source_span": "Sherry's salary to be paid by me on the 1st",
+       "description": "Sherry's salary",
+       "direction": "i_owe",
+       "counterpart": "Sherry",
+       "date_phrase": "on the 1st"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-10": {
+     "mentions": [
+      {
+       "source_span": "Kiran",
+       "surface_text": "Kiran",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "product shoot studio mein 24 nahi, 25 November ko hai",
+       "description": "product shoot",
+       "event_type": "other",
+       "people": [
+        "Kiran"
+       ],
+       "place": "studio",
+       "date_phrase": "25 November",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-11": {
+     "mentions": [
+      {
+       "source_span": "Waqas",
+       "surface_text": "Waqas",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "The Hunza tour after mids got called off",
+       "description": "Hunza tour",
+       "event_type": "occasion",
+       "people": [],
+       "place": "Hunza",
+       "date_phrase": "after mids",
+       "time_phrase": null,
+       "modality": "cancelled"
+      },
+      {
+       "source_span": "coffee this coming Monday",
+       "description": "have coffee",
+       "event_type": "meeting",
+       "people": [
+        "Waqas"
+       ],
+       "place": null,
+       "date_phrase": "this coming Monday",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p7-12": {
+     "mentions": [
+      {
+       "source_span": "Ali bhai",
+       "surface_text": "Ali bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Sheheryar",
+       "surface_text": "Sheheryar",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj Ali bhai aur Sheheryar ke saath studio saaf kiya",
+       "description": "cleaned the studio with Ali bhai and Sheheryar",
+       "event_type": "other",
+       "people": [
+        "Ali bhai",
+        "Sheheryar"
+       ],
+       "place": "studio",
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Sheheryar teen din mein naye backdrops order karega",
+       "description": "order new backdrops",
+       "direction": "owed_to_me",
+       "counterpart": "Sheheryar",
+       "date_phrase": "teen din mein"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-01": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": "roommate"
+      },
+      {
+       "source_span": "Palwasha",
+       "surface_text": "Palwasha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Last night my roommate Maham burnt the maggi and Palwasha still ate it",
+       "description": "ate burnt maggi together",
+       "event_type": "meeting",
+       "people": [
+        "Maham",
+        "Palwasha"
+       ],
+       "place": null,
+       "date_phrase": "Last night",
+       "time_phrase": null,
+       "modality": "happened"
+      },
+      {
+       "source_span": "We sat in the corridor for hours",
+       "description": "sat in the corridor",
+       "event_type": "meeting",
+       "people": [
+        "Maham",
+        "Palwasha"
+       ],
+       "place": "corridor",
+       "date_phrase": null,
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "she needs a kettle of her own",
+       "person": "Palwasha",
+       "item": "a kettle of her own"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-02": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": "debate captain"
+      }
+     ],
+     "events": [
+      {
+       "source_span": "debate practice w our debate captain Maham Wednesday 3pm",
+       "description": "debate practice with Maham",
+       "event_type": "meeting",
+       "people": [
+        "Maham"
+       ],
+       "place": null,
+       "date_phrase": "Wednesday",
+       "time_phrase": "3pm",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "I draft the opposition case for her by Wednesday",
+       "description": "draft the opposition case",
+       "direction": "i_owe",
+       "counterpart": "Maham",
+       "date_phrase": "Wednesday"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-03": {
+     "mentions": [
+      {
+       "source_span": "Sir Imtiaz",
+       "surface_text": "Sir Imtiaz",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Jawad",
+       "surface_text": "Jawad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Aaj Sir Imtiaz ke office hours mein gayi.",
+       "description": "attended Sir Imtiaz's office hours",
+       "event_type": "meeting",
+       "people": [
+        "Sir Imtiaz"
+       ],
+       "place": "office",
+       "date_phrase": "Aaj",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [
+      {
+       "source_span": "Pak Law Library",
+       "name": "Pak Law Library",
+       "place_type": null,
+       "recommended_by": "Sir Imtiaz",
+       "note": null
+      }
+     ],
+     "commitments": [
+      {
+       "source_span": "Jawad parson torts outline share karega.",
+       "description": "share torts outline",
+       "direction": "owed_to_me",
+       "counterpart": "Jawad",
+       "date_phrase": "parson"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-04": {
+     "mentions": [
+      {
+       "source_span": "Abubakar bhai",
+       "surface_text": "Abubakar bhai",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Abubakar bhai's birthday is 28 November",
+       "person": "Abubakar bhai",
+       "kind": "birthday",
+       "date_phrase": "28 November"
+      }
+     ],
+     "status_updates": []
+    },
+    "p8-05": {
+     "mentions": [
+      {
+       "source_span": "Jawad",
+       "surface_text": "Jawad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Jawad ke saath moot prep Jumay ko, sorry, Hafte ko, library mein",
+       "description": "moot prep with Jawad",
+       "event_type": "meeting",
+       "people": [
+        "Jawad"
+       ],
+       "place": "library",
+       "date_phrase": "Hafte ko",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-06": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": null
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-07": {
+     "mentions": [
+      {
+       "source_span": "Abubakar bhai",
+       "surface_text": "Abubakar bhai",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": "debate captain"
+      }
+     ],
+     "events": [],
+     "places": [],
+     "commitments": [],
+     "wishes": [],
+     "important_dates": [
+      {
+       "source_span": "Abubakar bhai's birthday is 18 November",
+       "person": "Abubakar bhai",
+       "kind": "birthday",
+       "date_phrase": "18 November"
+      }
+     ],
+     "status_updates": [
+      {
+       "source_span": "the opposition case for debate captain Maham is done",
+       "description": "completed the opposition case for debate captain Maham",
+       "refers_to": null
+      }
+     ]
+    },
+    "p8-08": {
+     "mentions": [
+      {
+       "source_span": "Maham",
+       "surface_text": "Maham",
+       "relation_hint": null
+      },
+      {
+       "source_span": "Jawad",
+       "surface_text": "Jawad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Pichle Itwaar debate captain Maham aur Jawad ke saath Quaid-i-Azam University mein tournament tha",
+       "description": "debate tournament at Quaid-i-Azam University",
+       "event_type": "meeting",
+       "people": [
+        "Maham",
+        "Jawad"
+       ],
+       "place": "Quaid-i-Azam University",
+       "date_phrase": "Pichle Itwaar",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Maham mera blazer Peer ko wapis degi",
+       "description": "return my blazer",
+       "direction": "owed_to_me",
+       "counterpart": "Maham",
+       "date_phrase": "Peer"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-09": {
+     "mentions": [
+      {
+       "source_span": "Sir Imtiaz",
+       "surface_text": "Sir Imtiaz",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Constitutional law exam is on 6 December, no hang on, 7 December, 9 am",
+       "description": "Constitutional law exam",
+       "event_type": "occasion",
+       "people": [],
+       "place": null,
+       "date_phrase": "7 December",
+       "time_phrase": "9 am",
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Sir Imtiaz gets my case brief in a fortnight",
+       "description": "give case brief",
+       "direction": "i_owe",
+       "counterpart": "Sir Imtiaz",
+       "date_phrase": "in a fortnight"
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-10": {
+     "mentions": [
+      {
+       "source_span": "Abubakar bhai",
+       "surface_text": "Abubakar bhai",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Eid pe shayad Abubakar bhai ke saath ghar jaoon",
+       "description": "go home with Abubakar bhai",
+       "event_type": "other",
+       "people": [
+        "Abubakar bhai"
+       ],
+       "place": "ghar",
+       "date_phrase": "Eid pe",
+       "time_phrase": null,
+       "modality": "tentative"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "Bhai ke liye bus tickets jald book karne hain",
+       "description": "book bus tickets for Bhai",
+       "direction": "i_owe",
+       "counterpart": null,
+       "date_phrase": null
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-11": {
+     "mentions": [
+      {
+       "source_span": "roommate Maham",
+       "surface_text": "Maham",
+       "relation_hint": "roommate"
+      },
+      {
+       "source_span": "Palwasha",
+       "surface_text": "Palwasha",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "Kal shaam roommate Maham ke saath walk pe gayi",
+       "description": "walk with Maham",
+       "event_type": "meeting",
+       "people": [
+        "Maham"
+       ],
+       "place": null,
+       "date_phrase": "Kal shaam",
+       "time_phrase": null,
+       "modality": "happened"
+      }
+     ],
+     "places": [],
+     "commitments": [],
+     "wishes": [
+      {
+       "source_span": "Maham ko fairy lights chahiye room ke liye",
+       "person": "Maham",
+       "item": "fairy lights"
+      }
+     ],
+     "important_dates": [],
+     "status_updates": []
+    },
+    "p8-12": {
+     "mentions": [
+      {
+       "source_span": "Jawad",
+       "surface_text": "Jawad",
+       "relation_hint": null
+      }
+     ],
+     "events": [
+      {
+       "source_span": "revision with Jawad a week from today",
+       "description": "revision with Jawad",
+       "event_type": "meeting",
+       "people": [
+        "Jawad"
+       ],
+       "place": null,
+       "date_phrase": "a week from today",
+       "time_phrase": null,
+       "modality": "planned"
+      }
+     ],
+     "places": [],
+     "commitments": [
+      {
+       "source_span": "He says he'll print past papers soon",
+       "description": "print past papers",
+       "direction": "owed_to_me",
+       "counterpart": "Jawad",
+       "date_phrase": null
+      }
+     ],
+     "wishes": [],
+     "important_dates": [],
+     "status_updates": []
+    }
+   }
+  }
+ },
+ "failures": [
+  {
+   "id": "p1-01",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "today",
+   "got": "",
+   "detail": "So today was nice, I ran into my uni senior Hamza bhai and we ended up having chai at Chai Dhaba for ages. He promised he'll share his old FYP report by Saturday."
+  },
+  {
+   "id": "p1-01",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by Saturday",
+   "got": "Saturday",
+   "detail": "So today was nice, I ran into my uni senior Hamza bhai and we ended up having chai at Chai Dhaba for ages. He promised he'll share his old FYP report by Saturday."
+  },
+  {
+   "id": "p1-11",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "aaj",
+   "got": "",
+   "detail": "Aaj ka hisaab: Ali ke saath lunch kiya. Ali 1200 rupay wapis karega agle Jumay tak. Kal wala gym session trainer ke saath cancel ho gaya. Bilal ko bataya bhi nahi."
+  },
+  {
+   "id": "p1-11",
+   "system": "zero_shot",
+   "kind": "extra_status_updates",
+   "expected": "",
+   "got": "status_updates: Gym session cancelled",
+   "detail": "Aaj ka hisaab: Ali ke saath lunch kiya. Ali 1200 rupay wapis karega agle Jumay tak. Kal wala gym session trainer ke saath cancel ho gaya. Bilal ko bataya bhi nahi."
+  },
+  {
+   "id": "p2-01",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "this morning",
+   "got": "",
+   "detail": "Today: design review at the office this morning with my colleague Ayesha and Umer. Action on me: share the revised wireframes with Umer by the end of the week."
+  },
+  {
+   "id": "p2-06",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "meeting",
+   "got": "other",
+   "detail": "Client workshop prep with Ayesha from work and Umer is Wednesday... sorry, no, it's Thursday at 10:30 am."
+  },
+  {
+   "id": "p2-08",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Pichle Itwaar Ayesha baji ke saath Itwaar Bazaar gayi thi, do ghante parking dhoondi. Ab mujhe baji ka dress tailor se uthana hai 14 November ko."
+  },
+  {
+   "id": "p2-08",
+   "system": "zero_shot",
+   "kind": "missed_commitments",
+   "expected": "commitments: pick up the dress from the tailor",
+   "got": "",
+   "detail": "Pichle Itwaar Ayesha baji ke saath Itwaar Bazaar gayi thi, do ghante parking dhoondi. Ab mujhe baji ka dress tailor se uthana hai 14 November ko."
+  },
+  {
+   "id": "p2-08",
+   "system": "zero_shot",
+   "kind": "extra_commitments",
+   "expected": "",
+   "got": "commitments: Pick up dress from the tailor",
+   "detail": "Pichle Itwaar Ayesha baji ke saath Itwaar Bazaar gayi thi, do ghante parking dhoondi. Ab mujhe baji ka dress tailor se uthana hai 14 November ko."
+  },
+  {
+   "id": "p2-09",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Plan: usability conference at NUST on the 28th. Ayesha from work will book the conference tickets by tomorrow."
+  },
+  {
+   "id": "p2-09",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by tomorrow",
+   "got": "tomorrow",
+   "detail": "Plan: usability conference at NUST on the 28th. Ayesha from work will book the conference tickets by tomorrow."
+  },
+  {
+   "id": "p2-10",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "17 December",
+   "got": "17 December ko",
+   "detail": "Hira ki birthday 17 December ko hai, maine galat likha tha shayad. Us se chai Mangal ko, nahi Budh ko, shaam 5 baje."
+  },
+  {
+   "id": "p2-11",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by next Tuesday",
+   "got": "next Tuesday",
+   "detail": "already shared those wireframes btw. new one, I owe Umer the research summary by next Tuesday."
+  },
+  {
+   "id": "p2-12",
+   "system": "zero_shot",
+   "kind": "wrong_modality",
+   "expected": "happened",
+   "got": "planned",
+   "detail": "Kal office wali Ayesha ke saath lunch. Farah khala ko silver photo frame chahiye. Bas itna hi."
+  },
+  {
+   "id": "p2-13",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "meeting",
+   "got": "other",
+   "detail": "Two days ago Daniyal and I just drove around the Margalla road with no plan, best evening in ages. He swore he'll fix my laptop hinge sometime next month."
+  },
+  {
+   "id": "p2-13",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "sometime next month",
+   "got": "next month",
+   "detail": "Two days ago Daniyal and I just drove around the Margalla road with no plan, best evening in ages. He swore he'll fix my laptop hinge sometime next month."
+  },
+  {
+   "id": "p3-02",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "meeting",
+   "got": "other",
+   "detail": "We had the funniest football game at F-9 Park this evening, me, Taha and my gym buddy Asad. Asad lost a shoe in the drain. Afterwards he insisted Savour Foods has the best pulao in the city."
+  },
+  {
+   "id": "p3-03",
+   "system": "zero_shot",
+   "kind": "extra_events",
+   "expected": "",
+   "got": "events: Came from ward and rested",
+   "detail": "Yaar dimaagh bilkul band hai, ward se aa ke bas leta raha... khair, Maryam ne kaha woh pathology notes parson tak bhej degi. Aur usay stethoscope case chahiye, yeh bhi yaad rakhna."
+  },
+  {
+   "id": "p3-04",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Sunday list: Noor's birthday is 25 November. Family lunch with Tariq chacha next Sunday. I promised Tariq chacha I'll explain his blood test report sometime."
+  },
+  {
+   "id": "p3-04",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "sometime",
+   "got": "",
+   "detail": "Sunday list: Noor's birthday is 25 November. Family lunch with Tariq chacha next Sunday. I promised Tariq chacha I'll explain his blood test report sometime."
+  },
+  {
+   "id": "p3-10",
+   "system": "zero_shot",
+   "kind": "extra_mentions",
+   "expected": "",
+   "got": "mentions: Ammi",
+   "detail": "Ammi keh rahi hain Noor ki birthday 25 nahi, 26 November ko hoti hai. Pata nahi kaun sahi hai."
+  },
+  {
+   "id": "p3-11",
+   "system": "zero_shot",
+   "kind": "missed_status_updates",
+   "expected": "status_updates: submitted the case log",
+   "got": "",
+   "detail": "case log is submitted. possibly a research meeting with Dr. Asad next week, not confirmed."
+  },
+  {
+   "id": "p3-13",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Had a long coffee with Maryam at Coffee Lab the day before yesterday, she talked me out of switching specialities. I'm thinking of volunteering at a free medical camp after mids, maybe."
+  },
+  {
+   "id": "p4-01",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by Monday",
+   "got": "Monday",
+   "detail": "Orders. I'm baking Meher a two-tier chocolate cake, due by Monday. My flour supplier Bilal will deliver 20 kg flour tomorrow."
+  },
+  {
+   "id": "p4-06",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by Sunday",
+   "got": "Sunday",
+   "detail": "I told Komal I'd send the finance slides by Saturday. Sorry, by Sunday."
+  },
+  {
+   "id": "p4-08",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "25 tareekh ko",
+   "got": "25 tareekh",
+   "detail": "Rida ke school ki bake sale 25 tareekh ko, main aur Sania api jayenge Rida ke saath. Sania api ke liye 30 cupcakes banane hain 24 November tak."
+  },
+  {
+   "id": "p4-09",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Last weekend Bilal bhai drove me to Lahore to look at ovens and we got lost twice. He stared at one shop window so long that I finally got him to admit he wants a wrist watch."
+  },
+  {
+   "id": "p4-10",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Sunday admin: Meher says her birthday is 13 November, I may have misheard earlier. Possibly a stall at the winter food festival end of next month."
+  },
+  {
+   "id": "p4-12",
+   "system": "zero_shot",
+   "kind": "missed_events",
+   "expected": "events: supplier meeting with Bilal",
+   "got": "",
+   "detail": "supplier meeting with Bilal on Monday is off. he'll refund 3000 rupees for the stale flour within 10 days."
+  },
+  {
+   "id": "p4-12",
+   "system": "zero_shot",
+   "kind": "extra_status_updates",
+   "expected": "",
+   "got": "status_updates: supplier meeting with Bilal is off",
+   "detail": "supplier meeting with Bilal on Monday is off. he'll refund 3000 rupees for the stale flour within 10 days."
+  },
+  {
+   "id": "p5-04",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Wedding planning is a full time job, I swear every hall looks the same and costs a fortune, anyway, we're doing the venue visit at Serena Hotel on Tuesday 5:30 pm, me and Zara."
+  },
+  {
+   "id": "p5-08",
+   "system": "zero_shot",
+   "kind": "wrong_event_people",
+   "expected": "[\"Nasreen aunty\", \"Zara\"]",
+   "got": "[\"Zara\"]",
+   "detail": "Nasreen aunty ke haan dinner Hafte ko, nahi, Itwaar ko hai Zara ke saath. Guest list bhi le ke jani hai aunty ke liye Itwaar ko."
+  },
+  {
+   "id": "p5-11",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "weekend pe",
+   "got": "weekend",
+   "detail": "Pata nahi energy bachegi ya nahi, kaam khatam hi nahi hota, lekin school wale Usman ke saath weekend pe shayad cricket ho jaye, dekho."
+  },
+  {
+   "id": "p6-01",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by next Wednesday",
+   "got": "next Wednesday",
+   "detail": "Staff meeting today with our principal Madam Sana, and Amna. I am to submit the exam paper to Madam Sana by next Wednesday."
+  },
+  {
+   "id": "p6-02",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "pichle Hafte wale din",
+   "got": "Pichle Hafte",
+   "detail": "Pichle Hafte wale din meri college friend Sana mili, saalon baad, pehchana hi nahi usne pehle. Sana ne kaha Himalayan Momos zaroor try karo, phir hum ne momos khaye."
+  },
+  {
+   "id": "p6-03",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Haji sb will fix the van seat belt by Saturday. parent-teacher day 12 November 9:00 am."
+  },
+  {
+   "id": "p6-03",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by Saturday",
+   "got": "Saturday",
+   "detail": "Haji sb will fix the van seat belt by Saturday. parent-teacher day 12 November 9:00 am."
+  },
+  {
+   "id": "p6-09",
+   "system": "zero_shot",
+   "kind": "missed_mentions",
+   "expected": "mentions: Madam Sana",
+   "got": "",
+   "detail": "Do cheezein: college wali Sana ke saath shayad Nathia Gali exams ke baad. Aur Madam Sana meri leave Peer tak approve karengi."
+  },
+  {
+   "id": "p6-10",
+   "system": "zero_shot",
+   "kind": "missed_status_updates",
+   "expected": "status_updates: seat belt fixed",
+   "got": "",
+   "detail": "Haji sb fixed the seat belt, and I submitted that exam paper ages ago."
+  },
+  {
+   "id": "p7-01",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "this afternoon",
+   "got": "",
+   "detail": "Kiran walked into the studio this afternoon with a forty page mood board, and my studio partner Ali bhai nearly fainted. After the briefing I promised Kiran the quotation within two days."
+  },
+  {
+   "id": "p7-04",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by Tuesday",
+   "got": "Tuesday",
+   "detail": "Pending: Waqas to send me the raw footage by Tuesday. Asif mamu recommends Saddar Camera House for lens repair."
+  },
+  {
+   "id": "p7-05",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Pichle Itwaar nephew Ali aur Asif mamu ke saath Lok Virsa gaya, mamu har truck art wale se behas karte rahe aur Ali ne poora din mera camera pakra raha."
+  },
+  {
+   "id": "p7-06",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Product shoot with Kiran at the studio on the 22nd, scratch that, 24 November."
+  },
+  {
+   "id": "p7-07",
+   "system": "zero_shot",
+   "kind": "extra_mentions",
+   "expected": "",
+   "got": "mentions: sister",
+   "detail": "quotation sent to Kiran. my sister says nephew Ali's birthday is 11 December?? check."
+  },
+  {
+   "id": "p7-10",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Kiran ka message aaya, product shoot studio mein 24 nahi, 25 November ko hai."
+  },
+  {
+   "id": "p7-10",
+   "system": "zero_shot",
+   "kind": "wrong_event_people",
+   "expected": "[\"Kiran\"]",
+   "got": "[]",
+   "detail": "Kiran ka message aaya, product shoot studio mein 24 nahi, 25 November ko hai."
+  },
+  {
+   "id": "p7-11",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "The Hunza tour after mids got called off because the pass is snowed in. To cheer me up Waqas said maybe coffee this coming Monday."
+  },
+  {
+   "id": "p7-12",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "meeting",
+   "got": "other",
+   "detail": "Aaj Ali bhai aur Sheheryar ke saath studio saaf kiya. Sheheryar teen din mein naye backdrops order karega."
+  },
+  {
+   "id": "p8-02",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by Wednesday",
+   "got": "Wednesday",
+   "detail": "debate practice w our debate captain Maham Wednesday 3pm, I draft the opposition case for her by Wednesday."
+  },
+  {
+   "id": "p8-06",
+   "system": "zero_shot",
+   "kind": "extra_commitments",
+   "expected": "",
+   "got": "commitments: Talk to Maham about the lights",
+   "detail": "Can't focus. I was supposed to talk to Maham about the lights but I didn't. Whatever, tomorrow is another day I guess."
+  },
+  {
+   "id": "p8-08",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Pichle Itwaar debate captain Maham aur Jawad ke saath Quaid-i-Azam University mein tournament tha, semi final tak pohanche aur phir judge ne humein dho diya. Maham mera blazer Peer ko wapis degi."
+  },
+  {
+   "id": "p8-08",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "Peer ko",
+   "got": "Peer",
+   "detail": "Pichle Itwaar debate captain Maham aur Jawad ke saath Quaid-i-Azam University mein tournament tha, semi final tak pohanche aur phir judge ne humein dho diya. Maham mera blazer Peer ko wapis degi."
+  },
+  {
+   "id": "p8-09",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Constitutional law exam is on 6 December, no hang on, 7 December, 9 am. And Sir Imtiaz gets my case brief in a fortnight, I promised."
+  },
+  {
+   "id": "p8-10",
+   "system": "zero_shot",
+   "kind": "extra_mentions",
+   "expected": "",
+   "got": "mentions: Bhai",
+   "detail": "Eid pe shayad Abubakar bhai ke saath ghar jaoon. Bhai ke liye bus tickets jald book karne hain."
+  },
+  {
+   "id": "p8-10",
+   "system": "zero_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Eid pe shayad Abubakar bhai ke saath ghar jaoon. Bhai ke liye bus tickets jald book karne hain."
+  },
+  {
+   "id": "p8-10",
+   "system": "zero_shot",
+   "kind": "missed_commitments",
+   "expected": "commitments: book bus tickets",
+   "got": "",
+   "detail": "Eid pe shayad Abubakar bhai ke saath ghar jaoon. Bhai ke liye bus tickets jald book karne hain."
+  },
+  {
+   "id": "p8-10",
+   "system": "zero_shot",
+   "kind": "extra_commitments",
+   "expected": "",
+   "got": "commitments: Book bus tickets for Bhai",
+   "detail": "Eid pe shayad Abubakar bhai ke saath ghar jaoon. Bhai ke liye bus tickets jald book karne hain."
+  },
+  {
+   "id": "p8-11",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "kal shaam",
+   "got": "Kal",
+   "detail": "Kal shaam roommate Maham ke saath walk pe gayi, bas aise hi, thand ho gayi hai ab, Palwasha nahi aayi. Maham ko fairy lights chahiye room ke liye, main soch rahi thi."
+  },
+  {
+   "id": "p8-12",
+   "system": "zero_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "soon",
+   "got": "",
+   "detail": "Sunday: revision with Jawad a week from today. He says he'll print past papers soon."
+  },
+  {
+   "id": "p2-01",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "this morning",
+   "got": "Today",
+   "detail": "Today: design review at the office this morning with my colleague Ayesha and Umer. Action on me: share the revised wireframes with Umer by the end of the week."
+  },
+  {
+   "id": "p2-05",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "7 December",
+   "got": "7 December ko",
+   "detail": "Hira do din mein shaadi ki photos bhejegi. Hira ki birthday 7 December ko hai."
+  },
+  {
+   "id": "p2-08",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Pichle Itwaar Ayesha baji ke saath Itwaar Bazaar gayi thi, do ghante parking dhoondi. Ab mujhe baji ka dress tailor se uthana hai 14 November ko."
+  },
+  {
+   "id": "p2-08",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "14 November",
+   "got": "14 November ko",
+   "detail": "Pichle Itwaar Ayesha baji ke saath Itwaar Bazaar gayi thi, do ghante parking dhoondi. Ab mujhe baji ka dress tailor se uthana hai 14 November ko."
+  },
+  {
+   "id": "p2-09",
+   "system": "few_shot",
+   "kind": "missed_events",
+   "expected": "events: usability conference",
+   "got": "",
+   "detail": "Plan: usability conference at NUST on the 28th. Ayesha from work will book the conference tickets by tomorrow."
+  },
+  {
+   "id": "p2-09",
+   "system": "few_shot",
+   "kind": "extra_events",
+   "expected": "",
+   "got": "events: usability conference",
+   "detail": "Plan: usability conference at NUST on the 28th. Ayesha from work will book the conference tickets by tomorrow."
+  },
+  {
+   "id": "p2-10",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "17 December",
+   "got": "17 December ko",
+   "detail": "Hira ki birthday 17 December ko hai, maine galat likha tha shayad. Us se chai Mangal ko, nahi Budh ko, shaam 5 baje."
+  },
+  {
+   "id": "p2-11",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by next Tuesday",
+   "got": "next Tuesday",
+   "detail": "already shared those wireframes btw. new one, I owe Umer the research summary by next Tuesday."
+  },
+  {
+   "id": "p3-02",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "meeting",
+   "got": "other",
+   "detail": "We had the funniest football game at F-9 Park this evening, me, Taha and my gym buddy Asad. Asad lost a shoe in the drain. Afterwards he insisted Savour Foods has the best pulao in the city."
+  },
+  {
+   "id": "p3-04",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Sunday list: Noor's birthday is 25 November. Family lunch with Tariq chacha next Sunday. I promised Tariq chacha I'll explain his blood test report sometime."
+  },
+  {
+   "id": "p3-05",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "aaj subah",
+   "got": "Aaj",
+   "detail": "Aaj subah Dr. Asad ke saath ward round debrief hua. Case log submit karna hai unhein Jumay tak."
+  },
+  {
+   "id": "p3-06",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Movie with Taha at Centaurus on Sunday, actually no, Saturday, the 8:15 pm show."
+  },
+  {
+   "id": "p3-12",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "kal raat",
+   "got": "Kal",
+   "detail": "Kal raat Asad aur Taha ke saath karahi. Asad ko resistance bands dene hain Eid se pehle."
+  },
+  {
+   "id": "p3-13",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Had a long coffee with Maryam at Coffee Lab the day before yesterday, she talked me out of switching specialities. I'm thinking of volunteering at a free medical camp after mids, maybe."
+  },
+  {
+   "id": "p4-08",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "25 tareekh ko",
+   "got": "25 tareekh",
+   "detail": "Rida ke school ki bake sale 25 tareekh ko, main aur Sania api jayenge Rida ke saath. Sania api ke liye 30 cupcakes banane hain 24 November tak."
+  },
+  {
+   "id": "p4-08",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "24 November",
+   "got": "24 November tak",
+   "detail": "Rida ke school ki bake sale 25 tareekh ko, main aur Sania api jayenge Rida ke saath. Sania api ke liye 30 cupcakes banane hain 24 November tak."
+  },
+  {
+   "id": "p4-09",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Last weekend Bilal bhai drove me to Lahore to look at ovens and we got lost twice. He stared at one shop window so long that I finally got him to admit he wants a wrist watch."
+  },
+  {
+   "id": "p4-12",
+   "system": "few_shot",
+   "kind": "extra_status_updates",
+   "expected": "",
+   "got": "status_updates: supplier meeting with Bilal is off",
+   "detail": "supplier meeting with Bilal on Monday is off. he'll refund 3000 rupees for the stale flour within 10 days."
+  },
+  {
+   "id": "p4-13",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "meeting",
+   "got": "occasion",
+   "detail": "Sania api ne itne pyaar se bulaya hai, agle hafte Jumay ko un ke ghar lunch hai. Maine wada kiya hai semester start ke baad unki beti ko piping sikhaungi."
+  },
+  {
+   "id": "p4-13",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "agle hafte Jumay ko",
+   "got": "agle hafte Jumay",
+   "detail": "Sania api ne itne pyaar se bulaya hai, agle hafte Jumay ko un ke ghar lunch hai. Maine wada kiya hai semester start ke baad unki beti ko piping sikhaungi."
+  },
+  {
+   "id": "p5-04",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Wedding planning is a full time job, I swear every hall looks the same and costs a fortune, anyway, we're doing the venue visit at Serena Hotel on Tuesday 5:30 pm, me and Zara."
+  },
+  {
+   "id": "p5-08",
+   "system": "few_shot",
+   "kind": "wrong_event_people",
+   "expected": "[\"Nasreen aunty\", \"Zara\"]",
+   "got": "[\"Zara\"]",
+   "detail": "Nasreen aunty ke haan dinner Hafte ko, nahi, Itwaar ko hai Zara ke saath. Guest list bhi le ke jani hai aunty ke liye Itwaar ko."
+  },
+  {
+   "id": "p5-11",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "weekend pe",
+   "got": "weekend",
+   "detail": "Pata nahi energy bachegi ya nahi, kaam khatam hi nahi hota, lekin school wale Usman ke saath weekend pe shayad cricket ho jaye, dekho."
+  },
+  {
+   "id": "p6-02",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "pichle Hafte wale din",
+   "got": "Pichle Hafte",
+   "detail": "Pichle Hafte wale din meri college friend Sana mili, saalon baad, pehchana hi nahi usne pehle. Sana ne kaha Himalayan Momos zaroor try karo, phir hum ne momos khaye."
+  },
+  {
+   "id": "p6-09",
+   "system": "few_shot",
+   "kind": "missed_mentions",
+   "expected": "mentions: Madam Sana",
+   "got": "",
+   "detail": "Do cheezein: college wali Sana ke saath shayad Nathia Gali exams ke baad. Aur Madam Sana meri leave Peer tak approve karengi."
+  },
+  {
+   "id": "p6-10",
+   "system": "few_shot",
+   "kind": "missed_status_updates",
+   "expected": "status_updates: seat belt fixed",
+   "got": "",
+   "detail": "Haji sb fixed the seat belt, and I submitted that exam paper ages ago."
+  },
+  {
+   "id": "p7-04",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by Tuesday",
+   "got": "Tuesday",
+   "detail": "Pending: Waqas to send me the raw footage by Tuesday. Asif mamu recommends Saddar Camera House for lens repair."
+  },
+  {
+   "id": "p7-05",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Pichle Itwaar nephew Ali aur Asif mamu ke saath Lok Virsa gaya, mamu har truck art wale se behas karte rahe aur Ali ne poora din mera camera pakra raha."
+  },
+  {
+   "id": "p7-06",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Product shoot with Kiran at the studio on the 22nd, scratch that, 24 November."
+  },
+  {
+   "id": "p7-10",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Kiran ka message aaya, product shoot studio mein 24 nahi, 25 November ko hai."
+  },
+  {
+   "id": "p7-12",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "meeting",
+   "got": "other",
+   "detail": "Aaj Ali bhai aur Sheheryar ke saath studio saaf kiya. Sheheryar teen din mein naye backdrops order karega."
+  },
+  {
+   "id": "p8-01",
+   "system": "few_shot",
+   "kind": "extra_events",
+   "expected": "",
+   "got": "events: sat in the corridor",
+   "detail": "Last night my roommate Maham burnt the maggi and Palwasha still ate it. We sat in the corridor for hours and Palwasha kept sighing that she needs a kettle of her own, she wants one so badly."
+  },
+  {
+   "id": "p8-02",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "by Wednesday",
+   "got": "Wednesday",
+   "detail": "debate practice w our debate captain Maham Wednesday 3pm, I draft the opposition case for her by Wednesday."
+  },
+  {
+   "id": "p8-08",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "meeting",
+   "detail": "Pichle Itwaar debate captain Maham aur Jawad ke saath Quaid-i-Azam University mein tournament tha, semi final tak pohanche aur phir judge ne humein dho diya. Maham mera blazer Peer ko wapis degi."
+  },
+  {
+   "id": "p8-08",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "Peer ko",
+   "got": "Peer",
+   "detail": "Pichle Itwaar debate captain Maham aur Jawad ke saath Quaid-i-Azam University mein tournament tha, semi final tak pohanche aur phir judge ne humein dho diya. Maham mera blazer Peer ko wapis degi."
+  },
+  {
+   "id": "p8-10",
+   "system": "few_shot",
+   "kind": "wrong_event_type",
+   "expected": "occasion",
+   "got": "other",
+   "detail": "Eid pe shayad Abubakar bhai ke saath ghar jaoon. Bhai ke liye bus tickets jald book karne hain."
+  },
+  {
+   "id": "p8-10",
+   "system": "few_shot",
+   "kind": "missed_commitments",
+   "expected": "commitments: book bus tickets",
+   "got": "",
+   "detail": "Eid pe shayad Abubakar bhai ke saath ghar jaoon. Bhai ke liye bus tickets jald book karne hain."
+  },
+  {
+   "id": "p8-10",
+   "system": "few_shot",
+   "kind": "extra_commitments",
+   "expected": "",
+   "got": "commitments: book bus tickets for Bhai",
+   "detail": "Eid pe shayad Abubakar bhai ke saath ghar jaoon. Bhai ke liye bus tickets jald book karne hain."
+  },
+  {
+   "id": "p8-12",
+   "system": "few_shot",
+   "kind": "wrong_date_phrase",
+   "expected": "soon",
+   "got": "",
+   "detail": "Sunday: revision with Jawad a week from today. He says he'll print past papers soon."
+  }
+ ],
+ "rescored": true
+}

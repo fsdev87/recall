@@ -21,13 +21,19 @@ from evallib import budget, common, report
 
 
 def main() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--only", help="comma-separated components, e.g. qa,corrections (default: all but transcription)")
+    args = parser.parse_args()
+    chosen = set(args.only.split(",")) if args.only else set(run_eval.COMPONENTS) - {"transcription"}
     common.setup()
     budget.offline()
     state = {"needs_embeddings": False}
     kept = []
     try:
         for name in run_eval.COMPONENTS:
-            if name == "transcription":
+            if name == "transcription" or name not in chosen:
                 continue
             common.say(f"== {name}")
             before = common.latest(name)
