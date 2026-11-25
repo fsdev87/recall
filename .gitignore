@@ -40,3 +40,6 @@ uploads/
 .DS_Store
 eval/.cache/
 !eval/datasets/*.json
+
+# Scheduled evaluation run logs (written while the run commits)
+eval/results/logs/

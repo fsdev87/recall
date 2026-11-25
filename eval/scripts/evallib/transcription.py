@@ -1,5 +1,11 @@
-"""Transcription: WER and CER of whisper-large-v3 against turbo (SPEC 11). Needs the team's recordings."""
+"""Transcription: WER and CER of whisper-large-v3 against turbo on Groq (SPEC 11, D84).
 
+The test set is real read speech from Google FLEURS: 25 English (en_us) and 25 Urdu (ur_pk) test clips, fetched by
+eval/scripts/fetch_fleurs.py (sources and license in eval/datasets/transcription/public/SOURCES.md). We did not
+record any audio, and no synthetic or TTS audio is used. Code-mixed Urdu/English is not evaluated in A3.
+"""
+
+import json
 import re
 
 from evallib import common
@@ -7,67 +13,57 @@ from evallib import common
 from app.services import transcribe
 
 MODELS = ("whisper-large-v3", "whisper-large-v3-turbo")
+PUBLIC = common.DATA / "transcription" / "public"
+LANGUAGE_NAMES = {"en": "English", "ur": "Urdu"}
 
 
 def normalise(text: str) -> str:
-    """Case and punctuation don't count. Spelling, Roman Urdu included, does."""
-    return " ".join(re.sub(r"[^\w\s]", " ", text.casefold().replace("’", "").replace("'", "")).split())
+    """Case and punctuation don't count (Urdu's ۔ and ، included). Spelling does."""
+    text = text.casefold().replace("’", "").replace("'", "")
+    return " ".join(re.sub(r"[^\w\s]", " ", text).split())
 
 
 def scores(rows: list[dict]) -> dict:
     import jiwer
 
-    references = [row["reference"] for row in rows]
-    heard = [row["hypothesis"] for row in rows]
     if not rows:
         return {"n": 0}
+    references = [row["reference"] for row in rows]
+    heard = [row["hypothesis"] or "-" for row in rows]
     return {"n": len(rows), "wer": jiwer.wer(references, heard), "cer": jiwer.cer(references, heard)}
 
 
-SUFFIXES = (".webm", ".wav", ".m4a", ".mp3", ".ogg", ".flac")
-
-
-def audio_file(item: dict):
-    """The recording at audio_path, or the same name in another format (record_clips.py may save .wav)."""
-    path = common.ROOT / item["audio_path"]
-    return next((p for p in [path, *(path.with_suffix(s) for s in SUFFIXES)] if p.is_file()), None)
-
-
 def run() -> dict:
-    items = common.load("transcription")
-    missing = [item["id"] for item in items if audio_file(item) is None]
+    path = PUBLIC / "test.jsonl"
+    if not path.exists():
+        return {"status": "skipped", "reason": "run eval/scripts/fetch_fleurs.py first", "failures": []}
+    items = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    missing = [item["id"] for item in items if not (common.ROOT / item["audio_path"]).is_file()]
     if missing:
-        common.say(f"transcription skipped: {len(missing)} of {len(items)} recordings are not there yet")
-        return {
-            "status": "skipped",
-            "reason": f"{len(missing)} of {len(items)} recordings are missing. Record them with "
-            "eval/datasets/transcription/scripts_*.md, then run eval/scripts/run_after_recordings.",
-            "missing": missing,
-            "failures": [],
-        }
+        return {"status": "skipped", "reason": f"{len(missing)} clips are missing: run eval/scripts/fetch_fleurs.py",
+                "failures": []}
 
     systems, failures = {}, []
     for model in MODELS:
         rows, spent = [], []
         for item in items:
-            path = audio_file(item)
-            text, used = common.attempt(lambda: transcribe.transcribe(path, model=model))
+            audio = common.ROOT / item["audio_path"]
+            text, used = common.attempt(lambda: transcribe.transcribe(audio, model=model))
             spent.append(used)
             if used["error"]:
                 failures.append(common.failure(item["id"], model, "request_failed", got=used["error"]))
                 continue
-            row = {**item, "reference": normalise(item["reference"]), "hypothesis": normalise(text)}
+            row = {**item, "reference": normalise(item["reference"]), "hypothesis": normalise(text or "")}
             rows.append(row)
             if row["reference"] != row["hypothesis"] and scores([row])["wer"] > 0.2:
-                kind = f"high_wer_{item['language']}_{item['noise']}"
-                failures.append(common.failure(item["id"], model, kind, row["reference"], row["hypothesis"]))
+                failures.append(common.failure(item["id"], model, f"high_wer_{item['language']}", row["reference"],
+                                               row["hypothesis"]))
         systems[model] = {
             "overall": scores(rows),
-            **{
-                f"by_{key}": {value: scores([r for r in rows if r[key] == value]) for value in sorted({r[key] for r in rows})}
-                for key in ("language", "noise", "speaker", "style")
-            },
+            "by_language": {lang: scores([r for r in rows if r["language"] == lang]) for lang in sorted({r["language"] for r in rows})},
             "performance": common.performance(spent),
-            "items": [{"id": row["id"], "hypothesis": row["hypothesis"]} for row in rows],
+            "items": [{"id": row["id"], "language": row["language"], "hypothesis": row["hypothesis"]} for row in rows],
         }
-    return {"status": "ok", "n": len(items), "systems": systems, "failures": failures}
+    return {"status": "ok", "n": len(items), "dataset": "Google FLEURS test, 25 en_us + 25 ur_pk",
+            "scope": "Real read speech. Code-mixed Urdu/English is not evaluated in A3 (planned for A4).",
+            "systems": systems, "failures": failures}

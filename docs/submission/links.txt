@@ -1,0 +1,9 @@
+Recall (AI-4009 Assignment 3, Pure Product track)
+Team: Aleena Babar (23I-0628), Mustafa Faraz (23I-0631)
+
+Repository: https://github.com/fsdev87/recall
+Tag:        a3-submission
+App:        https://recall-six-pearl.vercel.app
+API:        https://recall-api-ojmv.onrender.com (interactive docs at /docs)
+
+The API sleeps when idle on the free tier; the first request can take about a minute.

@@ -166,11 +166,11 @@ python eval/scripts/functional_pass_rate.py
 ```
 
 - Results: [eval/results/results.md](eval/results/results.md) and `failures_<component>.csv`.
-- Datasets and what people must still verify: [eval/datasets/README.md](eval/datasets/README.md) and
-  [VERIFY.md](eval/datasets/VERIFY.md).
+- Datasets (AI-made, AI-checked, no human labels): [eval/datasets/README.md](eval/datasets/README.md), the gold
+  checklist [VERIFY.md](eval/datasets/VERIFY.md) and [VERIFICATION_LOG.md](eval/datasets/VERIFICATION_LOG.md).
 - Every model output is stored in `eval/predictions/` apart from its score, and each run stops at 450
   requests per model per day ([BLOCKERS.md](BLOCKERS.md), B2). Commit that folder after each run.
-- After recording audio: `eval/scripts/run_after_recordings.sh` or `.ps1`.
+- Transcription uses public FLEURS clips: `python eval/scripts/fetch_fleurs.py` fetches them.
 
 ## Entry status
 

@@ -456,9 +456,8 @@ def statistics(test: list, dev: list, personas: dict, qa: list, corrections: lis
         },
         "transcription": {
             "test": len(spoken),
-            "speaker": Counter(r["speaker"] for r in spoken),
+            "source": "Google FLEURS test (real read speech, not ours); see transcription/public/SOURCES.md",
             "language": Counter(r["language"] for r in spoken),
-            "noise": Counter(r["noise"] for r in spoken),
         },
         "screenshots": {
             "test": len(shots),
@@ -483,7 +482,7 @@ def check_targets(stats: dict) -> None:
     need(extraction["vague_or_relative_phrases"] >= 50, "50+ vague phrases")
     need(extraction["zero_fact_entries"] >= 5, "some zero-fact entries", extraction["zero_fact_entries"])
     spoken = stats["transcription"]
-    need(spoken["test"] == 60 and set(spoken["speaker"].values()) == {30}, "60 recordings, 30 each")
+    need(spoken["test"] in (0, 50), "50 FLEURS clips (25 en, 25 ur) once fetched", spoken["test"])
     need(stats["screenshots"]["test"] == 50, "50 screenshots")
     need((qa["test"], qa["dev"]) == (100, 10), "100 + 10 questions", qa["test"], qa["dev"])
     need(qa["type"]["unanswerable"] + qa["type"]["partial"] >= 34, "a third unanswerable or partial")
@@ -525,7 +524,9 @@ def main() -> int:
 
         import documents
 
-        spoken = documents.transcription(test, DATA)
+        # Transcription uses public FLEURS clips (D84); we no longer generate scripts for our own recordings.
+        public = DATA / "transcription" / "public" / "test.jsonl"
+        spoken = [json.loads(line) for line in public.read_text(encoding="utf-8").splitlines() if line] if public.exists() else []
         if args.no_images:
             text = (DATA / "screenshots" / "test.jsonl").read_text(encoding="utf-8")
             shots = [json.loads(line) for line in text.splitlines()]

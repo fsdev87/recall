@@ -97,12 +97,13 @@ Then read the PR review comments on pull requests 8, 9, 10 and 12 ([PR_REVIEW.md
     old one, with the change reason, for history.
 13. **What does "few-shot beat zero-shot" mean here, and by how much?** F1 0.987 vs 0.975: a small gain,
     mostly on status updates and Roman Urdu.
-14. **What is kappa and why do you need it?** Agreement beyond chance between our two blind labellings of
-    20% of the data. It shows whether the labels are reliable.
-15. **Why are your numbers an upper bound?** The labels are AI-drafted and not yet verified, and the same
-    AI wrote the rules and the texts.
-16. **What was not evaluated yet?** Transcription (no recordings), Q&A questions 87 to 100, the two
-    baselines, and corrections on the shipped model.
+14. **What is kappa and why do you need it?** Agreement beyond chance between two annotators on the same
+    items. Ours are two AI annotators: the drafted gold (Claude) against blind labels from gpt-oss-120b on
+    Groq. It shows consistency, not truth: two AIs can share blind spots. No person labelled anything.
+15. **Why are your numbers an upper bound?** The labels were made and checked only by AI, and the same AI
+    wrote the rules and the texts.
+16. **How did you test transcription without recording anything?** On 25 English and 25 Urdu clips of real
+    read speech from the public FLEURS benchmark. Code-mixed Urdu/English is not tested in A3.
 17. **How do you run the evaluation on 500 free requests a day?** Every prediction is stored and keyed by
     input, model and prompt. Each run stops at 450 and resumes the next day.
 18. **Why is Q&A slow, and what did you change?** Two to four sequential model calls plus database round

@@ -10,6 +10,7 @@ markers. The prose around them is not touched: reread it when a number changes a
 
 import argparse
 import datetime as dt
+import json
 import re
 import subprocess
 import sys
@@ -209,15 +210,32 @@ def corrections(r: dict | None) -> str:
 
 def transcription(r: dict | None) -> str:
     if not r:
-        return "Not measured yet: the 60 recordings are needed (eval/datasets/transcription/HOW_TO_RECORD.md)."
+        return "Not measured yet: run eval/scripts/fetch_fleurs.py, then the transcription evaluation."
     turbo, v3 = r["systems"]["whisper-large-v3-turbo"], r["systems"]["whisper-large-v3"]
     rows = [("WER, all", turbo["overall"]["wer"], v3["overall"]["wer"], pct(turbo["overall"]["wer"]), pct(v3["overall"]["wer"]), False),
             ("CER, all", turbo["overall"]["cer"], v3["overall"]["cer"], pct(turbo["overall"]["cer"]), pct(v3["overall"]["cer"]), False)]
-    for label, key in (("WER, English", "en"), ("WER, mixed Urdu", "mixed")):
+    for label, key in (("WER, English (FLEURS)", "en"), ("WER, Urdu (FLEURS)", "ur")):
         a, b = (turbo.get("by_language") or {}).get(key, {}).get("wer"), (v3.get("by_language") or {}).get(key, {}).get("wer")
         if a is not None and b is not None:
             rows.append((label, a, b, pct(a), pct(b), False))
     return two(["", "large-v3-turbo", "large-v3 (ours)"], rows)
+
+
+def label_agreement() -> dict | None:
+    path = common.RESULTS / "label_agreement.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def agreement_block() -> str:
+    found = label_agreement()
+    if not found:
+        return "Not measured yet: run `python eval/scripts/ai_verify.py blind`."
+    rows = [[field, str(v["n"]), "n/a" if v["kappa"] is None else f"{v['kappa']:.2f}", pct(v["agreement"])]
+            for field, v in found["by_field"].items()]
+    rows.append(["**pooled**", str(found["labels"]), f"**{found['pooled_kappa']:.2f}**", pct(found["pooled_agreement"])])
+    return (f"Inter-annotator agreement between two AI annotators, on the blind 20% overlap: the drafted gold (Claude) "
+            f"and blind labels from `{found['annotator']}` on Groq, measured {found['date']}. No person labelled "
+            "anything.\n\n" + table(["field", "n", "kappa", "agreement"], rows))
 
 
 # ---------- Table 10 of the proposal ----------
@@ -273,8 +291,16 @@ def table10(raw: dict) -> str:
                      f"{pct(v['correct_target_and_value'])}; {v['duplicates_created']}", f"{corr['n']} items"])
     if (trans := raw.get("transcription")) and trans.get("systems"):
         s = trans["systems"]
-        rows.append(["Transcription, word error rate", f"{pct(s['whisper-large-v3-turbo']['overall']['wer'])} (turbo)",
-                     pct(s["whisper-large-v3"]["overall"]["wer"]), f"{trans['n']} recordings"])
+        for lang, name in (("en", "English"), ("ur", "Urdu")):
+            turbo = s["whisper-large-v3-turbo"]["by_language"].get(lang, {})
+            v3 = s["whisper-large-v3"]["by_language"].get(lang, {})
+            if v3.get("n"):
+                rows.append([f"Transcription WER, {name} (FLEURS real speech)", f"{pct(turbo.get('wer'))} (turbo)",
+                             pct(v3.get("wer")), f"{v3['n']} clips"])
+    if agreement := label_agreement():
+        rows.append(["Label agreement, Cohen's kappa (two AI annotators: drafting model vs independent model)", "",
+                     f"{agreement['pooled_kappa']:.2f} ({pct(agreement['pooled_agreement'])} raw agreement)",
+                     f"{agreement['labels']} labels"])
     if (functional := common.latest("functional")) and functional.get("pass_rate"):
         rate = functional["pass_rate"]
         rows.append(["Functional API tests", "", f"{rate['correct']} of {rate['n']} passed", f"{rate['n']} cases"])
@@ -310,7 +336,7 @@ def main() -> int:
     blocks = {"extraction": extraction(raw["extraction"]), "dates": dates(raw["dates"]), "identity": identity(raw["identity"]),
               "qa": qa(raw["qa"]) if raw["qa"] else "No Q&A results yet.", "reminders": reminders(raw["reminders"]),
               "screenshots": screenshots(raw["screenshots"]), "corrections": corrections(raw["corrections"]),
-              "transcription": transcription(raw["transcription"])}
+              "transcription": transcription(raw["transcription"]), "agreement": agreement_block()}
     for name, body in blocks.items():
         guide = replace_block(guide, name, body, GUIDE)
     stamp = f"The numbers below were synced from the saved runs on {dt.date.today():%d %B %Y} by `eval/scripts/sync_numbers.py`."

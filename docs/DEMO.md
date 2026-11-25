@@ -91,16 +91,17 @@ Rules:
 | The AI quota is used up | The fallback model answers. If extraction fails, use the 2 entries already waiting in Inbox. |
 | Production is broken | Switch to the recorded video and the screenshots (below), and say so. |
 
-**Backup recording.** During the rehearsal, record the whole script once (Windows: Win+Alt+R with Xbox
-Game Bar, or OBS) and save it as `docs/demo/recall_demo.mp4` (don't commit it). Also take one screenshot
-per row of the table into `docs/demo/screens/`. Then run `demo_reset.py` again, because the rehearsal
-changed the data.
+**Backup recording.** An automated rehearsal (`python backend/scripts/demo_rehearsal.py`, Playwright driving
+Chrome, by Claude Code) clicks through this script on production and records it:
+`docs/submission/demo_backup/demo_run.webm`, one screenshot per step in `demo_backup/screens/`, and the result of
+each step in `demo_backup/rehearsal.md`. It is a machine run, not a recording of us presenting. It changes the demo
+data, so `demo_reset.py` runs again after it.
 
 ## Pre-demo checklist
 
 The day before:
 
-- [ ] Full rehearsal with timing, then record the backup video, then `demo_reset.py`.
+- [ ] Full rehearsal with timing (by us, out loud), then `demo_reset.py`. The backup video already exists.
 - [ ] No pushes to `main` after the reset. A Render deploy wipes the poster image from Render's disk; if
       you must deploy, run `demo_reset.py` again afterwards.
 
@@ -115,6 +116,6 @@ Ten minutes before, open these tabs in this order:
 2. https://recall-six-pearl.vercel.app/inbox
 3. https://recall-six-pearl.vercel.app/ask
 4. Google Calendar with the Recall test calendar showing next week and December.
-5. The backup video, paused.
+5. The backup video (`docs/submission/demo_backup/demo_run.webm`), paused.
 
 Zoom the browser to 125% so the room can read it. Turn off notifications.

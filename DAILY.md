@@ -11,8 +11,8 @@ That is all. It takes 1 to 2 hours, so leave the laptop on and awake (plugged in
 
 ## What it does
 
-1. **Applies label fixes.** If anyone filled the verification sheets, their fixes go into
-   `eval/datasets/verify/` (VERIFY_HOWTO.md). No API calls.
+1. **Applies label fixes.** Only if a verification sheet in `eval/datasets/verify/` holds fixes; none do now
+   (the labels were checked by an AI annotator instead, `eval/datasets/VERIFICATION_LOG.md`). No API calls.
 2. **Evaluates** with the evaluation's own key (`GEMINI_EVAL_API_KEY`), never the app's. It stops at 450
    requests per model. Order:
    1. Q&A on the agent;
@@ -26,7 +26,7 @@ That is all. It takes 1 to 2 hours, so leave the laptop on and awake (plugged in
 5. **Commits and pushes** those files. It pulls with rebase first and never force-pushes. Add `-NoPush` to
    only commit.
 
-The log is in `eval/.cache/daily_<date>.log`. Its last lines ("left to do") say what the next run covers.
+The log is in `eval/.cache/daily_<date>.log` (the scheduled runs write to `eval/results/logs/`). Its last lines ("left to do") say what the next run covers.
 
 ## Rules
 
@@ -39,7 +39,7 @@ The log is in `eval/.cache/daily_<date>.log`. Its last lines ("left to do") say 
 
 | when | command |
 |---|---|
-| after recording all 60 voice notes | `powershell -File eval/scripts/run_after_recordings.ps1` |
-| to see verification progress | `python eval/scripts/apply_verification.py --check` |
+| to fetch the public transcription clips again | `python eval/scripts/fetch_fleurs.py` |
+| to check the labels again with the AI annotator (cached, free on rerun) | `python eval/scripts/ai_verify.py all` |
 | to regrade now, without waiting for the daily run (no API calls) | `python eval/scripts/rescore.py` |
 | to refresh the numbers in the guide and proposal | `python eval/scripts/sync_numbers.py` |
