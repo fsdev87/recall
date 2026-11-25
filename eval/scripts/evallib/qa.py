@@ -11,6 +11,7 @@ whose gold changed needs one new judge call, made by the next daily run and neve
 
 import calendar
 import datetime as dt
+import json
 import re
 from collections import defaultdict
 
@@ -244,18 +245,43 @@ def summarise(questions: list[dict], rows: list[dict], mode: str) -> dict:
     return result
 
 
+SAMPLE_FILE = common.RESULTS / "latency_sample.json"
+
+
+def latency_sample() -> list[str] | None:
+    """The fixed question ids latency is measured on, if a sample was chosen (run_eval.py --latency-sample N)."""
+    if SAMPLE_FILE.exists():
+        return json.loads(SAMPLE_FILE.read_text(encoding="utf-8"))["ids"]
+    return None
+
+
+def choose_sample(size: int) -> list[str]:
+    """Evenly spread over all questions in file order, chosen by position and never by result (D85)."""
+    ids = [q["id"] for q in common.load("qa")]
+    chosen = [ids[index * len(ids) // size] for index in range(size)] if size < len(ids) else ids
+    SAMPLE_FILE.write_text(json.dumps({"size": len(chosen), "rule": "question ids at positions i*100//size, file order",
+                                       "ids": chosen}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return chosen
+
+
 def latency(rows: list[dict], mode: str) -> dict:
-    """Latency on the current backend code only (D78). Older answers keep their accuracy, not their timing."""
-    current = predictions.code_version()
+    """Latency on the current backend code only (D78). Older answers keep their accuracy, not their timing.
+    With a sample chosen (D85), only the sample's questions are timed and the scope says so."""
+    current, sample = predictions.code_version(), latency_sample()
     timed = {r["id"]: r for r in rows if r.get("code_version") == current}
     if mode == "agent":
         for record in predictions.Store("qa", "agent_timing").records.values():
             if record["code_version"] == current and record["id"] not in timed and not record["used"]["error"]:
                 timed[record["id"]] = {"id": record["id"], **record["used"]}
+    if sample and mode == "agent":
+        timed = {key: row for key, row in timed.items() if key in set(sample)}
     older = [r for r in rows if r["id"] not in timed]
     found = {"performance": common.performance(list(timed.values()) or older)}
+    of = f"{len(sample)}-question sample" if sample and mode == "agent" else f"{len(rows)} questions"
     found["latency_scope"] = (
-        f"current code, {len(timed)} of {len(rows)} questions" if timed else f"older code only, {len(older)} questions"
+        f"current code, {len(timed)} of a {of}" if timed and sample and mode == "agent"
+        else f"current code, {len(timed)} of {len(rows)} questions" if timed
+        else f"older code only, {len(older)} questions"
     )
     if timed and older:
         found["performance_older_code"] = common.performance(older)
@@ -308,6 +334,9 @@ def run(memory, modes: tuple = MODES, types: tuple | None = None, offline: bool 
                 judge_out = True
                 notes.append(f"the judge ({model}) ran out during {mode}, question {number}")
                 row = grade(question, record, entries, mode, verdicts, True)
+            except Exception as error:  # the judge's provider is down (503 after every retry): grade it next run
+                common.say(f"judge unavailable for {question['id']} ({type(error).__name__}), left for the next run")
+                row = grade(question, record, entries, mode, verdicts, True)
             if row.get("ungraded"):
                 ungraded += 1
                 continue
@@ -357,6 +386,8 @@ def retime_agent(questions: list[dict], texts: dict, memory) -> list[str]:
     kept for audit in qa__agent_timing.jsonl and never graded."""
     store, timing = predictions.Store("qa", "agent"), predictions.Store("qa", "agent_timing")
     current, spend, done = predictions.code_version(), budget.current(), 0
+    if sample := latency_sample():
+        questions = [q for q in questions if q["id"] in set(sample)]
     for question in questions:
         record, already = store.records.get(question["id"]), timing.records.get(question["id"])
         if not record or record["code_version"] == current or (already and already["code_version"] == current):

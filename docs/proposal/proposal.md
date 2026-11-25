@@ -157,21 +157,21 @@ For each AI task we compare at least two approaches on the same held-out test se
 
 Recall needs three kinds of data: the user's own entries in production, evaluation data to measure each component, and small development sets for prompt work.
 
-**Evaluation data.** Because real diaries are private and the free API tiers may use submitted content to improve their products, all test data is synthetic. We wrote eight personas, each with a one-page life plan: recurring people with nicknames and honorifics, two people with the same name in several personas, relationships, birthdays, places, a storyline and facts that change over time (a meeting moved, a promise completed, a conflicting birthday). The life plan is the answer key. Entries were written gold first: the facts and a rule for every date come first, and the text is written from them. A separate script derives dates, counts, last-seen dates and next occurrences, shares no code with the app, and stops if any phrase or name is missing from the text. The method follows public long-term memory benchmarks such as LoCoMo [1], which builds dialogues from personas and event graphs with temporal and adversarial questions, and LongMemEval [2], which tests knowledge updates, temporal reasoning and abstention. Neither has audio, Roman Urdu or our extraction schema, so they support the method but cannot replace our own test set. The data covers informal speech, Roman Urdu mixing, vague dates ("after exams", "next to next Friday", "parson"), incomplete information, corrections and prompt-injection text. Table 8 gives the sizes.
+**Evaluation data.** Because real diaries are private and the free API tiers may use submitted content to improve their products, all test data is synthetic, and all of it was generated with AI: Claude (through Claude Code, under our direction) drafted eight personas, each with a one-page life plan: recurring people with nicknames and honorifics, two people with the same name in several personas, relationships, birthdays, places, a storyline and facts that change over time (a meeting moved, a promise completed, a conflicting birthday). The life plan is the answer key. Entries were written gold first: the facts and a rule for every date come first, and the text is written from them. A separate script derives dates, counts, last-seen dates and next occurrences, shares no code with the app, and stops if any phrase or name is missing from the text. The method follows public long-term memory benchmarks such as LoCoMo [1], which builds dialogues from personas and event graphs with temporal and adversarial questions, and LongMemEval [2], which tests knowledge updates, temporal reasoning and abstention. Neither has audio, Roman Urdu or our extraction schema, so they support the method but cannot replace our own test set. The data covers informal speech, Roman Urdu mixing, vague dates ("after exams", "next to next Friday", "parson"), incomplete information, corrections and prompt-injection text. Table 8 gives the sizes.
 
 **Table 8.** Evaluation datasets
 
 | Component | Test set | Dev set | Notes |
 |---|---|---|---|
 | Extraction and dates | 100 text entries, 139 date phrases | 20 entries (a ninth persona) | English and mixed Roman Urdu; dev is never scored |
-| Transcription | 60 recordings of test entries (to be recorded) | | Varied speakers, styles and background noise; recorded by both members |
+| Transcription | 50 clips of real read speech from the Google FLEURS test split [25]: 25 English, 25 Urdu | | Public benchmark, not recorded by us; no synthetic or TTS audio. Code-mixed Urdu/English is not covered in A3 (planned for A4) |
 | Identity | 129 mentions in time order | | Same-name people, nicknames, honorifics, initials |
 | Questions | 100 questions | 10 | About one third unanswerable or partial, plus conflict and injection items |
 | Screenshots | 50 images | | Posters, invitations, tickets, recipes, notes, other; some made to look photographed |
 | Corrections | 25 items | | "That was Wednesday", "I already sent those notes" |
 | Functional tests | 41 API test cases | | Every endpoint group and rules R1 to R9 |
 
-**Independent verification.** The first drafts of the labels were produced with AI assistance, so they are treated as unverified until checked by people. Each member hand-verifies the personas the other did not write (Mustafa personas 1 to 4, Aleena 5 to 8). A 20 percent overlap is labelled blind by both members on fixed categorical fields (fact type, certainty, commitment direction, person, date resolvable or not), and Cohen's kappa [7] is reported per field and pooled. Disagreements are discussed and fixed in the source files, and the evaluation is rerun. Reading the speech scripts aloud gives cleaner audio than natural speech, which we state as a limitation in the error analysis.
+**Independent verification (by AI, not by people).** No person labelled any data. The gold labels were drafted by Claude, so they are checked by a second, independent model family: `gpt-oss-120b` (an open-weight OpenAI model) on Groq, never Gemini, which is the system under test. It checks every gold item against its text and the dataset rules; a rule-based audit with no model calls flags inconsistencies (dates against their weekday, spans, hedges against certainty, recomputed counts). Claude then adjudicates every disagreement by rereading the text, applies the fixes to the gold sources, rebuilds the datasets and reruns the evaluation; every change is logged. On a blind 20 percent overlap the annotator labels fixed fields without seeing the gold, and Cohen's kappa [7] between the drafted labels and the blind labels is reported as agreement between two AI annotators (Section 8.1). Two AI annotators can share blind spots, so this measures consistency, not ground truth.
 
 **Production data and privacy.** In production the data is the user's own entries and the facts derived from them. Supabase Postgres is encrypted at rest and all traffic uses TLS. API keys and the calendar service account file live only on the server and are never committed. Users can view and delete any entry, which also deletes the facts that came only from it and offers to delete calendar events it created; they can export everything as JSON and delete all their data. In A3 the product runs in cloud mode: audio goes to Groq and text and images go to Gemini, which Settings states clearly. Free API tiers may use submitted data for model improvement, while Gemini's paid tier states that content is not used for that purpose [11], so a real launch uses paid tiers (costed in Section 10).
 
@@ -183,7 +183,7 @@ Every component is evaluated on its own, so a failure can be traced to its cause
 
 | Component | Metrics | Baseline or alternative | Target |
 |---|---|---|---|
-| Transcription | WER and CER, separately for English and mixed Urdu-English, by noise level | large-v3 vs turbo | WER at most 15% |
+| Transcription | WER and CER, separately for English and Urdu (FLEURS real speech) | large-v3 vs turbo | WER at most 15% on English |
 | Extraction | Precision, recall and F1 per fact type; certainty accuracy; commitment direction accuracy; schema-valid rate | Zero-shot vs few-shot | F1 at least 0.80; schema-valid at least 98% |
 | Dates | Accuracy by phrase type; false resolution rate | dateparser alone | Reported as its own metric; false resolution near 0% |
 | Identity | Mention-to-person P, R, F1; incorrect merge rate; duplicate person rate; ambiguous cases escalated | Exact match only | Incorrect merges 0% |
@@ -197,7 +197,7 @@ Fuzzy, partial and injection answers are graded by a different model from the on
 
 ### 8.1 Initial results
 
-The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_eval.py`; the generated tables are in `eval/results/results.md`. **The labels are still being hand-verified (Section 7), and the same AI assistant drafted both the rules and the test texts, so these numbers are optimistic and will be rerun after verification.** Table 10 summarises them.
+The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_eval.py`; the generated tables are in `eval/results/results.md`. **The labels were drafted and verified by AI (Section 7), not by people, and the same AI assistant drafted both the rules and the test texts, so these numbers are optimistic.** Table 10 summarises them.
 
 **Table 10.** Initial results on the shipped system (labels not yet verified)
 
@@ -220,7 +220,7 @@ The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_
 | Q&A latency p50 and p95; cost per question |  | 12.9 s and 34.9 s; US$0.0026 | older code only, 86 questions |
 <!-- /sync:table10 -->
 
-Three results shape the next steps. First, our identity resolver has a lower F1 than exact matching because it asks the user instead of guessing; it is the only option with zero wrong merges, which is the property rule R5 requires. Second, the agent's latency is far above the 8-second target. It was measured from Pakistan against a database in Singapore. On 24 November four changes that keep the answers the same were shipped: the intent check runs at the same time as the agent's first model call, the tool calls of one model turn run in parallel, query embeddings are cached and computed while the full-text query runs, and the database connections are warmed at start; a keep-alive ping stops the free server from sleeping. Replayed on the recorded call timings they bring p50 to about 10 s and p95 to about 28 s. That is a projection, not a measurement: the next evaluation runs measure it on the test set. Most of the remaining time is the agent's two to four sequential model calls. Third, the Q&A baselines (SQL only and RAG only), the last 14 questions, the corrections set on the shipped model and the transcription runs were not finished, because the free API quota of about 500 requests per day ran out and the recordings are still being made. These are scheduled in Section 12. Prompts and rules were not changed after seeing test results; the failures listed in `results.md` (for example "Hafte" meaning both Saturday and week, and "done" inside an entry matched to its commitment only half the time) become planned fixes for A4.
+Three results shape the next steps. First, our identity resolver has a lower F1 than exact matching because it asks the user instead of guessing; it is the only option with zero wrong merges, which is the property rule R5 requires. Second, the agent's latency is far above the 8-second target. It was measured from Pakistan against a database in Singapore. On 24 November four changes that keep the answers the same were shipped: the intent check runs at the same time as the agent's first model call, the tool calls of one model turn run in parallel, query embeddings are cached and computed while the full-text query runs, and the database connections are warmed at start; a keep-alive ping stops the free server from sleeping. Replayed on the recorded call timings they bring p50 to about 10 s and p95 to about 28 s. That is a projection, not a measurement: the next evaluation runs measure it on the test set. Most of the remaining time is the agent's two to four sequential model calls. Third, the Q&A baselines (SQL only and RAG only), the last 14 questions, the corrections set on the shipped model and the transcription runs were not finished at first, because the free API quota of about 500 requests per day ran out; they run in the daily evaluation runs up to 27 November. These are scheduled in Section 12. Prompts and rules were not changed after seeing test results; the failures listed in `results.md` (for example "Hafte" meaning both Saturday and week, and "done" inside an entry matched to its commitment only half the time) become planned fixes for A4.
 
 ## 9. Deployment Plan
 
@@ -317,7 +317,7 @@ Human approval is required at four points: confirming extracted facts on Review,
 
 ## 12. Work Plan and Team Roles
 
-The Assignment 3 deadline is 28 November 2026. Table 16 gives the day-by-day plan for A3 and Table 17 the weekly milestones for A4; Figure 4 shows both. Both members work on AI and on engineering.
+The Assignment 3 deadline is 28 November 2026. Table 16 gives the day-by-day plan for A3 and Table 17 the weekly milestones for A4; Figure 4 shows both. The implementation, the datasets and the documents were produced by Claude Code under the direction of the member named for each task; the members chose the problem and the design, made the decisions, reviewed the results and present them (see the AI tool declaration).
 
 **Table 16.** Day-by-day schedule for Assignment 3
 
@@ -326,10 +326,10 @@ The Assignment 3 deadline is 28 November 2026. Table 16 gives the day-by-day pla
 | 20 to 21 Nov | Scaffold, full schema, migrations, deployment on Render (P1, P6) | Personas and life plans, draft datasets with Mustafa (D1), API contract review |
 | 22 Nov | Capture, extraction, dates, identity, review and commit; commitments, conflicts, corrections, calendar; Q&A agent; screenshots (P2 to P5); evaluation harness (E1) | Dataset sources and gold checks; frontend design |
 | 23 Nov | First evaluation runs and error analysis, slides | All ten frontend screens in four pull requests; proposal and diagrams |
-| 24 Nov | Frontend fixes from the review, live tests of merge, split, conflicts, corrections and voice, demo data; first daily evaluation run (Q&A baselines); blind overlap labelling | Blind overlap labelling |
-| 25 Nov | Second daily evaluation run (baselines, corrections); kappa; verify personas 1 to 4; record 30 voice notes | Verify personas 5 to 8; record 30 voice notes |
-| 26 Nov | Third daily run (latency on the new code); transcription WER; regrade on verified labels | Read the backend crash course; demo rehearsal |
-| 27 Nov | Final numbers into the slides, guide and this proposal; demo rehearsal and backup video | Demo rehearsal; submission package check |
+| 24 Nov | Frontend fixes from the review, live tests of merge, split, conflicts, corrections and voice, demo data | Review of the merged screens |
+| 25 Nov | First daily evaluation run; AI label verification and blind overlap (second model family); FLEURS transcription set; automated demo rehearsal | Study of the backend and evaluation guide |
+| 26 Nov | Second daily evaluation run (scheduled) | Study of the guides; demo rehearsal |
+| 27 Nov | Final daily run with a latency sample, final numbers into the slides, guide and this proposal (scheduled) | Demo rehearsal; submission package check |
 | 28 Nov | Submission, live demonstration and viva (both) | Submission, live demonstration and viva (both) |
 
 **Table 17.** Weekly milestones for Assignment 4 (dates assume four weeks after A3)
@@ -347,8 +347,8 @@ The Assignment 3 deadline is 28 November 2026. Table 16 gives the day-by-day pla
 
 | Member | AI work | Engineering work |
 |---|---|---|
-| Mustafa Faraz (23I-0631) | Extraction prompts, date and identity rules, Q&A agent and tools, screenshot pipeline, evaluation harness and error analysis | FastAPI backend, database schema and migrations, deployment on Render, CI |
-| Aleena Babar (23I-0628) | Personas and datasets, label verification and kappa, Q&A and screenshot error review, A4 weekly reflection and identity hints | Next.js frontend (all screens), Vercel deployment, proposal, diagrams, documentation |
+| Mustafa Faraz (23I-0631) | Directs and reviews: extraction prompts, date and identity rules, Q&A agent and tools, screenshot pipeline, evaluation harness and error analysis (built by Claude Code) | Directs and reviews: FastAPI backend, database, deployment on Render, CI (built by Claude Code); presents the backend, AI and evaluation |
+| Aleena Babar (23I-0628) | Directs and reviews: the AI-generated personas and datasets, Q&A and screenshot error review; A4 weekly reflection and identity hints | Directs and reviews: the Next.js frontend, the proposal and diagrams (built by Claude Code); presents the product, frontend and business case |
 
 ## 13. Pure Product Plan
 
@@ -436,3 +436,5 @@ We will shape the final paper as a system demonstration paper in the style of th
 [23] A. Maurya, Lean Canvas. https://leanstack.com/lean-canvas
 
 [24] dateparser, RapidFuzz and RapidOCR (open-source libraries used in code). https://github.com/scrapinghub/dateparser ; https://github.com/rapidfuzz/RapidFuzz ; https://github.com/RapidAI/RapidOCR
+
+[25] A. Conneau, M. Ma, S. Khanuja, Y. Zhang, V. Axelrod, S. Dalmia, J. Riesa, C. Rivera and A. Bapna, "FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech", IEEE SLT 2022. arXiv:2205.12446. https://arxiv.org/abs/2205.12446 ; dataset https://huggingface.co/datasets/google/fleurs (CC BY 4.0)

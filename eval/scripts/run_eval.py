@@ -173,6 +173,8 @@ def main() -> int:
     parser.add_argument("--budget", type=int, default=budget.DEFAULT,
                         help="Gemini requests per model per day before stopping (the free tier allows 500)")
     parser.add_argument("--keep-data", action="store_true", help="leave the eval personas in the database")
+    parser.add_argument("--latency-sample", type=int, default=0,
+                        help="time latency on a fixed N-question sample instead of all 100 (D85); stays chosen")
     args = parser.parse_args()
     common.setup()
     spend = budget.install(args.budget)
@@ -206,6 +208,9 @@ def main() -> int:
             common.say("== latency on the current code (e)")
             from evallib import qa
 
+            if args.latency_sample and not qa.latency_sample():
+                chosen_ids = qa.choose_sample(args.latency_sample)
+                common.say(f"latency will be measured on a fixed {len(chosen_ids)}-question sample (latency_sample.json)")
             forget_memory(state)
             texts = qa.persona_texts({e["id"]: e for e in common.load("extraction")})
             for line in qa.retime_agent(common.load("qa"), texts, memory_loader(state)):

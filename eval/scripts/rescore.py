@@ -8,7 +8,7 @@ prints what still needs a daily run. Any request to Gemini is refused before it 
 
 It never replaces a saved result with a worse one: if a component cannot be fully regraded offline (for
 example reminders on a machine without eval/.cache), its last result stays and the reason is printed.
-Transcription is not regraded here (it needs Groq): use run_after_recordings.
+Transcription is not regraded here: it calls Groq, so it runs in the daily run (FLEURS clips, cached).
 """
 
 import sys

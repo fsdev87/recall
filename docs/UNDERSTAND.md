@@ -279,8 +279,10 @@ The numbers below were synced from the saved runs on 24 November 2026 by `eval/s
 
 ### Before quoting any number, know these three things
 
-1. **The labels are drafts.** An AI wrote the test texts and their gold, and nobody has checked them yet.
-   The same AI wrote the prompts and rules, so high scores here are an upper bound. Say so in the viva.
+1. **The labels are AI-made, end to end.** Claude (through Claude Code) wrote the test texts and their
+   gold. A second model family (`gpt-oss-120b` on Groq) checked them, and Claude adjudicated every
+   disagreement (`eval/datasets/VERIFICATION_LOG.md`). **No person labelled anything.** The same AI also
+   wrote the prompts and rules, so high scores here are an upper bound. Say so in the viva.
 2. **Some runs are partial.** The free tier allows 500 model calls a day and the evaluation needs about
    1,400 (BLOCKERS.md, B2). `results.md` marks those sections INCOMPLETE. On 23 November extraction,
    reminders and screenshots finished. Q&A (86 of 100, agent only) and corrections did not.
@@ -297,14 +299,23 @@ The numbers below were synced from the saved runs on 24 November 2026 by `eval/s
 - **F1** = 2PR / (P + R): high only if both are high.
 - **Micro** average: pool all counts, then compute. **Macro:** compute per type, then average.
 - **p50 / p95:** half, or 95%, of requests are at least this fast.
-- **Cohen's kappa** = (agreement - chance agreement) / (1 - chance agreement). Two people who agree 80% of
-  the time, where chance alone gives 50%, have kappa 0.6. Above 0.8 is usually called strong.
+- **Cohen's kappa** = (agreement - chance agreement) / (1 - chance agreement). Two annotators who agree 80%
+  of the time, where chance alone gives 50%, have kappa 0.6. Above 0.8 is usually called strong. Ours are two
+  AI annotators, so kappa shows they are consistent, not that they are right: they can share blind spots.
 
-### Transcription (not measured yet)
+### Label agreement (two AI annotators, blind overlap)
+
+<!-- sync:agreement -->
+Not measured yet.
+<!-- /sync:agreement -->
+
+### Transcription (public real speech, English and Urdu)
 
 WER = (substitutions + insertions + deletions) / words in the reference, with `jiwer`. CER is the same on
-characters. Case and punctuation are ignored. Reported by language and noise for v3 and turbo. It needs
-the 60 recordings.
+characters. Case and punctuation are ignored. The test set is 25 English and 25 Urdu clips of real read
+speech from the Google FLEURS test split (`eval/datasets/transcription/public/SOURCES.md`). We recorded no
+audio, and no synthetic or TTS audio is used. **Code-mixed Urdu/English, the way our users speak, is not
+evaluated in A3**; it is planned for A4.
 
 <!-- sync:transcription -->
 Not measured yet: the 60 recordings are needed (eval/datasets/transcription/HOW_TO_RECORD.md).
@@ -617,9 +628,9 @@ Say these before the examiner finds them.
 16. Prompt injection is mitigated, not proven impossible. The real protection is that the model cannot write.
 
 **Evaluation**
-17. Same-author, synthetic, unverified labels. Small sets.
+17. Synthetic data, and labels made and checked only by AI (two model families, no human labels). Small sets.
 18. Partial and interim runs until the quota allows full ones.
-19. No audio results until the recordings exist.
+19. Transcription is tested on read English and Urdu, not on code-mixed or noisy speech.
 20. The judge is an LLM from the same family as the system.
 21. Unit tests run on SQLite. `scripts/verify_*.py` covers real Postgres.
 22. Questions are slow: 12.9 s typical and 34.9 s at p95 from Pakistan on the old code. The 24 November
@@ -708,8 +719,9 @@ Say these before the examiner finds them.
     and vectors, and SQL filters on the same query.
 34. **How do you handle prompt injection?** Content is data in the prompts, tools are read-only, code
     validates, and writes need a human.
-35. **How was the test data made?** Gold first, then text. An independent calculator derived dates and
-    counts. Human verification and kappa are the team's step.
+35. **How was the test data made?** By AI, gold first, then text. An independent calculator derived dates
+    and counts. A second model family checked every label, Claude adjudicated the disagreements, and kappa
+    on a blind overlap is agreement between two AI annotators. No human labels.
 36. **How do you avoid tuning on test?** A separate dev persona, and test failures become planned fixes.
 37. **Why evaluate components separately?** To know which part fails. Q&A on gold memory isn't blamed for
     an extraction error.

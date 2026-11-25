@@ -125,43 +125,34 @@ def verification(test: list, shots: list, qa: list, corrections: list, data: Pat
     overlap = {title: spread(rows, round(len(rows) * 0.2)) for title, _, rows, _, _ in files}
 
     lines = [
-        "# Verifying the labels",
+        "# Gold checklist",
         "",
-        "Every label is an AI-drafted draft until a person ticks it here. Dates, counts, last-seen and",
-        "next-occurrence were checked in code (`eval/generate/build.py`), but only a person can say whether",
-        "the meaning is right.",
-        "",
-        "## Order of work",
-        "",
-        "> **Faster way: [VERIFY_HOWTO.md](VERIFY_HOWTO.md).** The same work in spreadsheets (`verify/*.xlsx`), with",
-        "> suspicious labels flagged first and fixes applied by `eval/scripts/apply_verification.py`.",
-        "",
-        "1. **First, both of you label the 20% overlap without reading this checklist or the jsonl files.**",
-        "   Read `verify/overlap_items.md`, fill in your own CSV (`verify/labels_mustafa.csv` or",
-        "   `verify/labels_aleena.csv`), and don't compare until both are complete.",
-        "2. Run `python eval/scripts/kappa.py`. Discuss every disagreement it lists.",
-        "3. Then work through your half below. Tick a box when the gold is right.",
-        "4. If it is wrong, fix the **source** in `eval/generate/`, run `python eval/generate/build.py`,",
-        "   re-tick, and note it under Changes. Never edit the generated jsonl. Rerun the evaluation afterwards.",
+        "Every gold label next to its text, for reading and checking. No person labelled or ticked anything: the",
+        "labels were drafted by Claude, dates, counts, last-seen and next-occurrence were checked in code",
+        "(`eval/generate/build.py`), and every item was then reviewed by an independent AI annotator",
+        "(`gpt-oss-120b` on Groq) with each disagreement adjudicated by Claude. That review, the blind 20% overlap",
+        "(marked below) and every decision are in [VERIFICATION_LOG.md](VERIFICATION_LOG.md). To fix a label,",
+        "change the **source** in `eval/generate/`, run `python eval/generate/build.py`, then",
+        "`python eval/scripts/rescore.py`. Never edit the generated jsonl.",
         "",
         "Conventions: next Friday is the first Friday after the recording, next to next is a week later,",
         "next week is its Monday, weekend is its Saturday, after X is the day after and before X the day before.",
         '"Sometime", "soon", "next month" and anchors without a date stay null. A place is gold only if it was',
         "recommended. An event's own venue is its `place`.",
         "",
-        "Transcription has no separate check: its references are the entry texts. Tick the recording in your script.",
+        "Transcription uses public FLEURS clips with their own reference transcripts (`transcription/public/`).",
         "",
     ]
-    for person, personas in (("Mustafa", "1-4"), ("Aleena", "5-8")):
-        lines += [f"## {person}: personas {personas}", ""]
+    for person, personas in (("Mustafa", "1-4"), ("Aleena", "5-8")):  # OWNER splits the personas in two halves
+        lines += [f"## Personas {personas}", ""]
         for title, path, rows, gold_of, shown in files:
             mine = [row for row in rows if OWNER[row["persona"]] == person]
             lines += [f"### {title} ({len(mine)}), `{path}`", ""]
             for row in mine:
                 both = " **(overlap)**" if row in overlap[title] else ""
-                lines += [f"- [ ] `{row['id']}`{both} {shown(row)}", f"  - gold: {gold_of(row)}"]
+                lines += [f"- `{row['id']}`{both} {shown(row)}", f"  - gold: {gold_of(row)}"]
             lines.append("")
-    lines += ["## Changes", "", "| date | who | id | what was wrong | fixed |", "|---|---|---|---|---|", ""]
+    lines += ["## Changes", "", "Every label change is logged in [VERIFICATION_LOG.md](VERIFICATION_LOG.md).", ""]
     (data / "VERIFY.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
     blind(overlap, test, corrections, data / "verify")
