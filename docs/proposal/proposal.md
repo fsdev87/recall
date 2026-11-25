@@ -210,14 +210,14 @@ The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_
 | Dates, Roman Urdu phrases | 9.6% | 94.2% | 52 phrases |
 | Identity, incorrect merges | 2.3% (exact match) | 0% | 129 mentions |
 | Identity, F1 of automatic links | 0.969 (exact match) | 0.865 (asks the user on 22.5% of mentions) | 129 mentions |
-| Q&A agent, accuracy over all types | not yet run | 98.8% (85 of 86) | 86 of 100 questions |
-| Q&A, hallucination on unanswerable; injection turned into action |  | 0%; 0% | 18; 6 |
-| Q&A, router accuracy |  | 83.9% (mixed questions 42.9%) | 62 answerable |
+| Q&A agent, accuracy over all types | rag only 0% | 99% (99 of 100) | 100 questions |
+| Q&A, hallucination on unanswerable; injection turned into action |  | 0%; 0% | 20; 8 |
+| Q&A, router accuracy |  | 84.7% (mixed questions 50%) | 72 answerable |
 | Commitments missed; suggestion precision and recall |  | 1 of 47; 1.000 and 0.964 | 100 entries |
 | Calendar events created without approval |  | 0 | 100 entries |
 | Screenshots, every field right | 90% (RapidOCR plus LLM) | 92% (vision) | 50 images |
 | Functional API tests |  | 41 of 41 passed | 41 cases |
-| Q&A latency p50 and p95; cost per question |  | 12.9 s and 34.9 s; US$0.0026 | older code only, 86 questions |
+| Q&A latency p50 and p95; cost per question |  | 9.6 s and 20.6 s; US$0.0024 | current code, 14 of 100 questions |
 <!-- /sync:table10 -->
 
 Three results shape the next steps. First, our identity resolver has a lower F1 than exact matching because it asks the user instead of guessing; it is the only option with zero wrong merges, which is the property rule R5 requires. Second, the agent's latency is far above the 8-second target. It was measured from Pakistan against a database in Singapore. On 24 November four changes that keep the answers the same were shipped: the intent check runs at the same time as the agent's first model call, the tool calls of one model turn run in parallel, query embeddings are cached and computed while the full-text query runs, and the database connections are warmed at start; a keep-alive ping stops the free server from sleeping. Replayed on the recorded call timings they bring p50 to about 10 s and p95 to about 28 s. That is a projection, not a measurement: the next evaluation runs measure it on the test set. Most of the remaining time is the agent's two to four sequential model calls. Third, the Q&A baselines (SQL only and RAG only), the last 14 questions, the corrections set on the shipped model and the transcription runs were not finished at first, because the free API quota of about 500 requests per day ran out; they run in the daily evaluation runs up to 27 November. These are scheduled in Section 12. Prompts and rules were not changed after seeing test results; the failures listed in `results.md` (for example "Hafte" meaning both Saturday and week, and "done" inside an entry matched to its commitment only half the time) become planned fixes for A4.
