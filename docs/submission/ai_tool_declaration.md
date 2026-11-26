@@ -29,7 +29,7 @@ submission presents AI work as our own manual work.
 | Deployment and CI (Render, Vercel, GitHub Actions) | set them up and ran them | owned the accounts, approved the setup |
 | Evaluation datasets (personas, entries, questions, corrections, screenshots) | **generated all texts and all gold labels** | reviewed samples; set the targets |
 | Label verification | an independent model (`gpt-oss-120b`) checked every label; Claude adjudicated each disagreement and applied the fixes, all logged in `eval/datasets/VERIFICATION_LOG.md` | **we did not label or verify any item by hand** |
-| Label agreement | blind 20% overlap labelled by the independent model; Cohen's kappa between the two AI annotators = **[kappa, filled in from `eval/results/label_agreement.json`]** | none |
+| Label agreement | blind 20% overlap labelled by the independent model; Cohen's kappa between the two AI annotators = **0.820** (agreement 82.6% on 230 labels of 55 items, 26 November 2026; `eval/results/label_agreement.json`) | none |
 | Transcription test set | fetched 50 clips of real read speech (25 English, 25 Urdu) from the public Google FLEURS benchmark and evaluated Whisper on them | **we recorded no audio**; no synthetic or TTS audio was used |
 | Evaluation code, runs, error analysis | wrote the harness, ran it daily, drafted the error analysis | reviewed the results |
 | Proposal (`docs/proposal/`) | wrote the text, tables, diagrams and the cost and funding research | reviewed it; obtained the approvals from the TA and the instructor |
