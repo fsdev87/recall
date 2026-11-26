@@ -39,6 +39,11 @@ def transcription(s: dict) -> list[str]:
         for value in values
     ]:
         rows.append([label] + [f"{pct(read(v).get('wer'))} / {pct(read(v).get('cer'))}" for v in s.values()])
+    for name in ("written in Urdu script", "written in another script"):
+        cells = [v.get("urdu_by_script", {}).get(name, {}) for v in s.values()]
+        if any(cells):
+            rows.append([f"language = ur, {name}"] + [f"{pct(c.get('wer'))} / {pct(c.get('cer'))} (n {c.get('n', 0)})"
+                                                      for c in cells])
     return table(["WER / CER", *s], rows)
 
 
