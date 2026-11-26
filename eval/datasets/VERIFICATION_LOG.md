@@ -153,3 +153,21 @@ week" resolved to its Monday by convention), **p5-04.e1** and **p7-06.e1** (even
 | p5-10.e1 | kept: gold is right; the app cannot resolve "two Saturdays from now" |
 | p6-02.e1 | kept: gold is right (see above); the app cannot resolve "pichle Hafte wale din" |
 | p8-05.e1 | kept: gold is right (see above); the app cannot resolve "Hafte ko" |
+
+## Blind overlap (step 5): agreement between the two AI annotators
+
+Run on 26 November 2026 (`python eval/scripts/ai_verify.py blind`). The annotator labelled 55 overlap items
+(230 labels) without seeing any gold. **Pooled Cohen's kappa 0.820, agreement 82.6%.** Per field, in
+`eval/results/label_agreement.json`. This is agreement between two AI annotators (the drafted gold by Claude and
+`gpt-oss-120b`), not between people, and it measures consistency, not truth.
+
+Claude reread the 40 disagreements. **None led to a label change:**
+
+| group | items | why the gold was kept |
+|---|---|---|
+| dates the annotator computed wrongly | p3-05, p6-02, p6-12, p7-05, p8-03, p8-08 (due or event dates) | weekday arithmetic or tense: e.g. p3-05 "Jumay tak" from Tue 3 Nov is Fri 6 Nov (the annotator said 5 Nov, a Thursday); p6-12 ignores the self-correction "Budh tak, nahi Jumeraat tak"; p8-08 "Peer ko" is the coming Monday, not the past one |
+| p1-11 direction and event count | p1-11 | "Ali 1200 rupay wapis karega" is Ali paying the writer back (owed to me); the cancelled gym session is a second event |
+| p6-07 (5 fields) | p6-07 | the same item as in the review: a request in passing is not a get-together; "before mids" is the day before the anchor (26 Nov) |
+| event type | p2-08, p5-04, p7-05 | trips and outings are `occasion` by the dataset's definition; p5-04 is borderline (see above) |
+| question route and type | 20 labels on 14 questions | `expected_route` and `type` are design labels for how the question should be answered (SQL tools for when, how many and last seen; search for descriptive ones). The annotator often chose "both" or "exact". Route agreement is low (kappa 0.05), which says the route label is a convention, not something a reader recovers from the question alone; it is only used to report routing, not accuracy |
+| screenshot category | s21, s31, s46 | invitation vs poster, ticket vs poster, other vs note are close categories; the gold follows what the image is: s21 is a walima card ("Request the pleasure of your company"), s31 a ticket stub ("Student pass; Non-transferable"), s46 a restaurant menu (`other`; the annotator said note) |
