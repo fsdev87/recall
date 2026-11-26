@@ -1,0 +1,12 @@
+{
+ "component": "corrections",
+ "created_at": "2026-11-26T16:31:30+00:00",
+ "models": {
+  "llm": "gemini-3.5-flash-lite",
+  "embedding": "gemini-embedding-2"
+ },
+ "status": "blocked",
+ "reason": "no stored predictions",
+ "failures": [],
+ "rescored": true
+}
