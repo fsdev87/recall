@@ -210,12 +210,13 @@ The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_
 | Dates, Roman Urdu phrases | 9.6% | 94.2% | 52 phrases |
 | Identity, incorrect merges | 2.3% (exact match) | 0% | 129 mentions |
 | Identity, F1 of automatic links | 0.969 (exact match) | 0.865 (asks the user on 22.5% of mentions) | 129 mentions |
-| Q&A agent, accuracy over all types | rag only 0% | 99% (99 of 100) | 100 questions |
+| Q&A agent, accuracy over all types | sql only 81% | 99% (99 of 100) | 100 questions |
 | Q&A, hallucination on unanswerable; injection turned into action |  | 0%; 0% | 20; 8 |
 | Q&A, router accuracy |  | 84.7% (mixed questions 50%) | 72 answerable |
 | Commitments missed; suggestion precision and recall |  | 1 of 47; 1.000 and 0.964 | 100 entries |
 | Calendar events created without approval |  | 0 | 100 entries |
 | Screenshots, every field right | 90% (RapidOCR plus LLM) | 92% (vision) | 50 images |
+| Label agreement, Cohen's kappa (two AI annotators: drafting model vs independent model) |  | 0.82 (82.6% raw agreement) | 230 labels |
 | Functional API tests |  | 41 of 41 passed | 41 cases |
 | Q&A latency p50 and p95; cost per question |  | 9.6 s and 20.6 s; US$0.0024 | current code, 14 of 100 questions |
 <!-- /sync:table10 -->

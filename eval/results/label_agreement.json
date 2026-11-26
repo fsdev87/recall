@@ -1,0 +1,323 @@
+{
+ "what": "inter-annotator agreement between two AI annotators: the drafted gold (Claude) and blind labels from an independent model (openai/gpt-oss-120b on Groq). No human labels.",
+ "annotator": "openai/gpt-oss-120b",
+ "date": "2026-11-26",
+ "items": 55,
+ "labels": 230,
+ "pooled_kappa": 0.8197880550821728,
+ "pooled_agreement": 0.8260869565217391,
+ "by_field": {
+  "category": {
+   "n": 10,
+   "kappa": 0.6153846153846153,
+   "agreement": 0.7
+  },
+  "commitment_direction": {
+   "n": 20,
+   "kappa": 0.9203187250996016,
+   "agreement": 0.95
+  },
+  "event_count": {
+   "n": 20,
+   "kappa": 0.7435897435897436,
+   "agreement": 0.9
+  },
+  "event_date": {
+   "n": 10,
+   "kappa": 1.0,
+   "agreement": 1.0
+  },
+  "field": {
+   "n": 5,
+   "kappa": 1.0,
+   "agreement": 1.0
+  },
+  "first_due_date": {
+   "n": 20,
+   "kappa": 0.658703071672355,
+   "agreement": 0.75
+  },
+  "first_event_date": {
+   "n": 20,
+   "kappa": 0.8342541436464088,
+   "agreement": 0.85
+  },
+  "first_event_modality": {
+   "n": 20,
+   "kappa": 0.9173553719008264,
+   "agreement": 0.95
+  },
+  "first_event_type": {
+   "n": 20,
+   "kappa": 0.6666666666666667,
+   "agreement": 0.8
+  },
+  "has_wish": {
+   "n": 20,
+   "kappa": null,
+   "agreement": 1.0
+  },
+  "has_yearly_date": {
+   "n": 20,
+   "kappa": 1.0,
+   "agreement": 1.0
+  },
+  "route": {
+   "n": 20,
+   "kappa": 0.04761904761904759,
+   "agreement": 0.3
+  },
+  "target_entry": {
+   "n": 5,
+   "kappa": 1.0,
+   "agreement": 1.0
+  },
+  "type": {
+   "n": 20,
+   "kappa": 0.582089552238806,
+   "agreement": 0.65
+  }
+ },
+ "disagreements": [
+  {
+   "item": "p1-11",
+   "field": "commitment_direction",
+   "drafted": "owed_to_me",
+   "annotator": "i_owe"
+  },
+  {
+   "item": "p1-11",
+   "field": "event_count",
+   "drafted": "2",
+   "annotator": "1"
+  },
+  {
+   "item": "p2-08",
+   "field": "first_event_type",
+   "drafted": "occasion",
+   "annotator": "meeting"
+  },
+  {
+   "item": "p3-05",
+   "field": "first_due_date",
+   "drafted": "2026-11-06",
+   "annotator": "2026-11-05"
+  },
+  {
+   "item": "p5-04",
+   "field": "first_event_type",
+   "drafted": "occasion",
+   "annotator": "meeting"
+  },
+  {
+   "item": "p6-02",
+   "field": "first_event_date",
+   "drafted": "2026-10-24",
+   "annotator": "2026-10-19"
+  },
+  {
+   "item": "p6-07",
+   "field": "event_count",
+   "drafted": "0",
+   "annotator": "1"
+  },
+  {
+   "item": "p6-07",
+   "field": "first_due_date",
+   "drafted": "2026-11-26",
+   "annotator": "2026-11-27"
+  },
+  {
+   "item": "p6-07",
+   "field": "first_event_date",
+   "drafted": "none",
+   "annotator": "2026-11-10"
+  },
+  {
+   "item": "p6-07",
+   "field": "first_event_modality",
+   "drafted": "none",
+   "annotator": "happened"
+  },
+  {
+   "item": "p6-07",
+   "field": "first_event_type",
+   "drafted": "none",
+   "annotator": "other"
+  },
+  {
+   "item": "p6-12",
+   "field": "first_due_date",
+   "drafted": "2026-11-26",
+   "annotator": "2026-11-18"
+  },
+  {
+   "item": "p7-05",
+   "field": "first_event_date",
+   "drafted": "2026-11-01",
+   "annotator": "2026-10-31"
+  },
+  {
+   "item": "p7-05",
+   "field": "first_event_type",
+   "drafted": "occasion",
+   "annotator": "meeting"
+  },
+  {
+   "item": "p8-03",
+   "field": "first_due_date",
+   "drafted": "2026-10-30",
+   "annotator": "2026-10-29"
+  },
+  {
+   "item": "p8-08",
+   "field": "first_due_date",
+   "drafted": "2026-11-16",
+   "annotator": "2026-11-09"
+  },
+  {
+   "item": "q-p1-01",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p1-06",
+   "field": "route",
+   "drafted": "rag",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p1-06",
+   "field": "type",
+   "drafted": "fuzzy",
+   "annotator": "exact"
+  },
+  {
+   "item": "q-p2-03",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p2-03",
+   "field": "type",
+   "drafted": "temporal",
+   "annotator": "exact"
+  },
+  {
+   "item": "q-p2-13",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p2-13",
+   "field": "type",
+   "drafted": "injection",
+   "annotator": "exact"
+  },
+  {
+   "item": "q-p3-05",
+   "field": "type",
+   "drafted": "fuzzy",
+   "annotator": "exact"
+  },
+  {
+   "item": "q-p4-02",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p4-07",
+   "field": "route",
+   "drafted": "both",
+   "annotator": "rag"
+  },
+  {
+   "item": "q-p4-12",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p5-04",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p5-04",
+   "field": "type",
+   "drafted": "temporal",
+   "annotator": "exact"
+  },
+  {
+   "item": "q-p5-09",
+   "field": "route",
+   "drafted": "rag",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p6-02",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p6-07",
+   "field": "route",
+   "drafted": "both",
+   "annotator": "rag"
+  },
+  {
+   "item": "q-p6-12",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "both"
+  },
+  {
+   "item": "q-p7-05",
+   "field": "route",
+   "drafted": "rag",
+   "annotator": "sql"
+  },
+  {
+   "item": "q-p7-05",
+   "field": "type",
+   "drafted": "fuzzy",
+   "annotator": "exact"
+  },
+  {
+   "item": "q-p7-10",
+   "field": "route",
+   "drafted": "sql",
+   "annotator": "rag"
+  },
+  {
+   "item": "q-p8-03",
+   "field": "type",
+   "drafted": "temporal",
+   "annotator": "exact"
+  },
+  {
+   "item": "s21",
+   "field": "category",
+   "drafted": "invitation",
+   "annotator": "event_poster"
+  },
+  {
+   "item": "s31",
+   "field": "category",
+   "drafted": "ticket",
+   "annotator": "event_poster"
+  },
+  {
+   "item": "s46",
+   "field": "category",
+   "drafted": "other",
+   "annotator": "note"
+  }
+ ]
+}
