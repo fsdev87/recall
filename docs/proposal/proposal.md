@@ -216,6 +216,8 @@ The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_
 | Commitments missed; suggestion precision and recall |  | 1 of 47; 1.000 and 0.964 | 100 entries |
 | Calendar events created without approval |  | 0 | 100 entries |
 | Screenshots, every field right | 90% (RapidOCR plus LLM) | 92% (vision) | 50 images |
+| Transcription WER, English (FLEURS real speech) | 5.7% (turbo) | 5.2% | 25 clips |
+| Transcription WER, Urdu (FLEURS real speech) | 56.9% (turbo) | 66.1% | 25 clips |
 | Label agreement, Cohen's kappa (two AI annotators: drafting model vs independent model) |  | 0.82 (82.6% raw agreement) | 230 labels |
 | Functional API tests |  | 41 of 41 passed | 41 cases |
 | Q&A latency p50 and p95; cost per question |  | 9.6 s and 20.6 s; US$0.0024 | current code, 14 of 100 questions |

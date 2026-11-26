@@ -93,6 +93,8 @@ RULES: list[tuple[str, str, str, str]] = [
     ("corrections", "wrong_target", "wrong fact chosen", "filter candidates by the stated old value in code first"),
     ("corrections", "wrong_value", "wrong field or value", "take more of the value from code"),
     ("corrections", "duplicate_created", "duplicate created", "bug, fix before release"),
+    ("transcription", "wrong_script_.*", "Urdu speech written in Hindi (Devanagari) script",
+     "send language=ur to Whisper when the user's language setting is Urdu"),
     ("transcription", "high_wer_mixed.*", "code-switched Roman Urdu", "prompt Whisper with names and Roman Urdu samples"),
     ("transcription", "high_wer_.*_high", "background noise", "suggest re-recording in the app"),
     ("transcription", "high_wer_.*", "accent, speed or names", "prompt Whisper with the user's names"),

@@ -1,4 +1,4 @@
-# Status (26 November 2026, 13:20)
+# Status (26 November 2026, 21:45)
 
 **All remaining work is done by Claude (Claude Code), and disclosed as such in
 [docs/submission/ai_tool_declaration.md](docs/submission/ai_tool_declaration.md).** No person labelled data, recorded
@@ -22,7 +22,8 @@ every document and tag the submission. What people still do is at the end of thi
 | Label verification | an independent AI annotator (`openai/gpt-oss-120b` on Groq, a different family from Claude and Gemini) reviewed every gold item; Claude adjudicated all 84 disagreements and 8 audit flags; **0 labels changed**, every decision logged in [eval/datasets/VERIFICATION_LOG.md](eval/datasets/VERIFICATION_LOG.md). Groq serves no Llama chat model any more, hence gpt-oss (D83) |
 | Label agreement | the same annotator labels the 20% overlap blind; Cohen's kappa between the two AI annotators goes to `eval/results/label_agreement.json` |
 | Transcription | 50 public Google FLEURS test clips (25 English, 25 Urdu, CC BY 4.0), streamed, 31 MB (D84). No own recordings, no synthetic audio. Code-mixed speech is not evaluated in A3 (planned for A4). The recording tools are archived in `eval/archive/` |
-| Q&A | all 100 questions answered by the agent; the SQL-only and RAG-only baselines are being finished |
+| Q&A | agent 100 of 100 and SQL-only 100 of 100 answered; RAG-only 56 of 100 (44 left for Friday). Thursday's 13:20 run was stopped by a shutdown and rerun by hand at 20:09; it used the full 450 and pushed |
+| Transcription | measured on FLEURS: WER English 5.2% (large-v3) vs 5.7% (turbo), Urdu 66.1% vs 56.9%. Urdu is about 19% when Whisper writes Urdu script; on 8 to 10 of 25 Urdu clips it wrote Hindi script because the app sends no language hint (fix for A4: `language=ur`). Diacritics no longer split words in scoring (D86) |
 | Latency | re-timed on a fixed, clearly labelled 30-question sample on Friday (D85) |
 | Demo | automated rehearsal of DEMO.md on production with Playwright: **14 of 14 steps passed**; backup video and screenshots in `docs/submission/demo_backup/`; demo data reset afterwards, **12 of 12 checks** |
 | Submission package | [docs/submission/SUBMISSION.md](docs/submission/SUBMISSION.md), `links.txt`, placeholders for the two approval PDFs |
@@ -35,7 +36,7 @@ Windows Task Scheduler, current user, one time each:
 | task | when | what |
 |---|---|---|
 | Recall eval - Thursday 26 Nov | Thu 26 Nov 13:20 PKT | `resume_daily.ps1 -LogDir eval\results\logs`: corrections, the rest of the baselines, FLEURS transcription, judge grades left over, latency with what is left; regrade, documents, commit, push |
-| Recall eval - Friday 27 Nov (final) | Fri 27 Nov 13:20 PKT | `... -LatencySample 30 -Final`: whatever is left, latency on the 30-question sample, a full regrade, results.md, slides, UNDERSTAND.md, proposal docx/pdf, push, then waits for CI and runs `scripts/tag_submission.ps1` (tag `a3-submission`). Expected to finish well before 18:00 |
+| Recall eval - Friday 27 Nov (final) | Fri 27 Nov 13:20 PKT | `... -LatencySample 30 -Final`: the 44 RAG-only questions (about 140 requests), corrections (about 90), latency on the 30-question sample, a full regrade, results.md, slides, UNDERSTAND.md, proposal docx/pdf, push, then waits for CI and runs `scripts/tag_submission.ps1` (tag `a3-submission`). Expected to finish well before 18:00 |
 
 Logs: `eval/results/logs/daily_<date>.log` (not committed). A run waits for any earlier evaluation still running.
 

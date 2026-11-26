@@ -1,0 +1,862 @@
+{
+ "component": "transcription",
+ "created_at": "2026-11-26T16:36:34+00:00",
+ "models": {
+  "llm": "gemini-3.5-flash-lite",
+  "embedding": "gemini-embedding-2"
+ },
+ "status": "ok",
+ "n": 50,
+ "dataset": "Google FLEURS test, 25 en_us + 25 ur_pk",
+ "scope": "Real read speech. Code-mixed Urdu/English is not evaluated in A3 (planned for A4).",
+ "systems": {
+  "whisper-large-v3": {
+   "overall": {
+    "n": 50,
+    "wer": 0.48194662480376765,
+    "cer": 0.19903140134354008
+   },
+   "by_language": {
+    "en": {
+     "n": 25,
+     "wer": 0.05185185185185185,
+     "cer": 0.022719896137617657
+    },
+    "ur": {
+     "n": 25,
+     "wer": 0.7983651226158038,
+     "cer": 0.36265060240963853
+    }
+   },
+   "performance": {
+    "requests": 50,
+    "latency_p50_ms": 411.0,
+    "latency_p95_ms": 624.5,
+    "cost_per_request_usd": 0.0003327163338069333,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "items": [
+    {
+     "id": "en_us-1003119935936341070",
+     "language": "en",
+     "hypothesis": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 years"
+    },
+    {
+     "id": "en_us-10052240106321793346",
+     "language": "en",
+     "hypothesis": "all nouns alongside the world say for you always begin with a capital letter even in the middle of a sentence"
+    },
+    {
+     "id": "en_us-10167324587744183095",
+     "language": "en",
+     "hypothesis": "to the north and within easy reach is the romantic and fascinating town of sintra and which was made famous to foreigners after a glowing account of its splendors recorded by lord byron"
+    },
+    {
+     "id": "en_us-10197164397713068203",
+     "language": "en",
+     "hypothesis": "the cabbage juice changes color depending on how acidic basic alkaline the chemical is"
+    },
+    {
+     "id": "en_us-10233995782544396174",
+     "language": "en",
+     "hypothesis": "many people dont think about them as dinosaurs because they have feathers and can fly"
+    },
+    {
+     "id": "en_us-10235738076911595987",
+     "language": "en",
+     "hypothesis": "the hospital has followed protocol for infection control including separating the patient from others to prevent possible infection of others"
+    },
+    {
+     "id": "en_us-10323357556845456822",
+     "language": "en",
+     "hypothesis": "the northern marianas emergency management office said that there were no damages reported in the nation"
+    },
+    {
+     "id": "en_us-10335587906469246566",
+     "language": "en",
+     "hypothesis": "20th century research has shown that there are two pools of genetic variation hidden and expressed"
+    },
+    {
+     "id": "en_us-10344335557154974057",
+     "language": "en",
+     "hypothesis": "the aspect ratio of this format dividing by 12 to obtain the simplest whole number ratio is therefore set to be free to two"
+    },
+    {
+     "id": "en_us-1036771894648013441",
+     "language": "en",
+     "hypothesis": "as light pollution in their heyday was not the kind of problem it is today they are usually located in cities or at campuses easier to reach than those built in modern times"
+    },
+    {
+     "id": "en_us-1038214857203833067",
+     "language": "en",
+     "hypothesis": "through the night between 150 and 200 copies were made now known as dunlap broadsides"
+    },
+    {
+     "id": "en_us-10383288285905292158",
+     "language": "en",
+     "hypothesis": "for example each year students from bennett school in north carolina design a website about their trip to the state capitol each year the website gets remodeled but old versions are kept online to serve as a scrapbook"
+    },
+    {
+     "id": "en_us-10405958125670257178",
+     "language": "en",
+     "hypothesis": "lion prize acts much like packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey"
+    },
+    {
+     "id": "en_us-10411016628242228511",
+     "language": "en",
+     "hypothesis": "the city is also the base to climb the nairaigongo volcano along with some of the cheapest mountain gorilla trafficking in africa"
+    },
+    {
+     "id": "en_us-1042003289011443756",
+     "language": "en",
+     "hypothesis": "the internet combines elements of both mass and interpersonal communication"
+    },
+    {
+     "id": "en_us-1043394666292127188",
+     "language": "en",
+     "hypothesis": "these movies look at what it is about certain people that make them want the things that they do and what things in their environment will make them do or not do certain things"
+    },
+    {
+     "id": "en_us-1045619486290403122",
+     "language": "en",
+     "hypothesis": "for example the most common still image photography format in the world is 35mm which was the dominant film size at the close of the analog film era"
+    },
+    {
+     "id": "en_us-1046653381869710616",
+     "language": "en",
+     "hypothesis": "the term safari in popular loose refers to overland travel to view the stunning african wildlife particularly on savannah"
+    },
+    {
+     "id": "en_us-10471564175308895403",
+     "language": "en",
+     "hypothesis": "but there are a lot of things about birds that still look like a dinosaur"
+    },
+    {
+     "id": "en_us-10481451226514948764",
+     "language": "en",
+     "hypothesis": "women it is recommended that any women travelers say that they are married regardless of actual marital status"
+    },
+    {
+     "id": "en_us-10492135991603561867",
+     "language": "en",
+     "hypothesis": "in some areas boiling water for a minute is enough and other several minutes are needed"
+    },
+    {
+     "id": "en_us-10492761258488775721",
+     "language": "en",
+     "hypothesis": "anyone whos going to drive at hot latitudes or over mountain passes should consider the possibility of snow ice or freezing temperatures"
+    },
+    {
+     "id": "en_us-10536763405165824117",
+     "language": "en",
+     "hypothesis": "as a result two fish species have become extinct and two others have become endangered including the humpback chub"
+    },
+    {
+     "id": "en_us-1054805305879816018",
+     "language": "en",
+     "hypothesis": "it was ruled by the vicky french these were french people who had made peace with the germans in 1940 and worked with the invaders instead of fighting them"
+    },
+    {
+     "id": "en_us-10550734868852131138",
+     "language": "en",
+     "hypothesis": "on august 15 1940 the allies invaded southern france and the invasion was called operation dragoon"
+    },
+    {
+     "id": "ur_pk-10032188829272002643",
+     "language": "ur",
+     "hypothesis": "ان کے دور میں خفیف تلویس ایزا مسئلہ نہیں تھا جیسا کہ وہ آج ہے ان کی سکونت ایسے شہروں یا حوزات میں ہے جہاں تک بہت سانی پہنچا جا سکتا ہے بنسبت ان مقامات کے جو مادرن زمانے میں تعمیر کیے گئے"
+    },
+    {
+     "id": "ur_pk-10095499047464363355",
+     "language": "ur",
+     "hypothesis": "फ ल प इन फ ट ग र फर क स थ 6 अगव श दग न क जल रह कर द य गय थ ज न म बच च और ब ड श म लत"
+    },
+    {
+     "id": "ur_pk-10125021012985362908",
+     "language": "ur",
+     "hypothesis": "اس کے لامبے جھبڑوں میں ستر سے زیادہ اسٹرے سے تیز دان چھوڑے تھے اور اس کے ساتھ اس کے موکے تالوے میں دانتوں کی ایک مزید لڑی تھی اس کے معنی یہ ہے کہ اس کے راستے میں آنے والا کوئی شے اس سے بھاگ نہیں سکتی"
+    },
+    {
+     "id": "ur_pk-10333437275452354975",
+     "language": "ur",
+     "hypothesis": "اکتوبر میں شروع ہونے والے حکومت مخالف مظاہر و پرمائٹلی کا ردیعمل کمیشن تھا"
+    },
+    {
+     "id": "ur_pk-10396706355132117002",
+     "language": "ur",
+     "hypothesis": "हस पत ल न इ फ क शन पर क ब प न क ल ए प र टक ल क तकल द क ह ज सम मर ज क द गर स अलय द करन श म ल ह त क द गर अफर द क म म क न इ फ क शन स बच ज सक"
+    },
+    {
+     "id": "ur_pk-10426542763677365469",
+     "language": "ur",
+     "hypothesis": "یہ سمجھتار معلوم ہوتا ہے کیونکہ زمین ایسا محسوس نہیں کرتی ہے کہ جیسے وہ حرکت کر رہی ہے کیا ایسا کرتی ہے"
+    },
+    {
+     "id": "ur_pk-10427755038413387381",
+     "language": "ur",
+     "hypothesis": "اتاوہ کینیڈا کی دلکشی دو زبانی دار حکومت تھے اور وہاں متعدد آرٹ کیلویاں اور عجائب گھر ہیں جو کینیڈا کے ماضی اور حال کی اکاس ہیں"
+    },
+    {
+     "id": "ur_pk-10445134043327656374",
+     "language": "ur",
+     "hypothesis": "جو کوئی اونچے ارزل پدل میں گاڑی چلانے جا رہا ہو یا پہاڑوں سے گزر رہا ہو انہیں ممکنہ برف پاری آئس یا منچمیت کرنے والے درجہ حرارت کا خیال رکھنا چاہئے"
+    },
+    {
+     "id": "ur_pk-10472211966855787683",
+     "language": "ur",
+     "hypothesis": "آپ کے ہاتھ پر موجود نمی بیرونی سطح کے خلاف رد عمل ظاہر کرے گی جس سے سنسنہرچ سے محسوس ہوگی ایک قول نماشے بنا دے گی"
+    },
+    {
+     "id": "ur_pk-10473179122565936724",
+     "language": "ur",
+     "hypothesis": "بالی میں دیگر ایجنڈے میں دنیا کے باقی ماندہ جنگلات کا تحافظ اور کم آلودگی کے طریقے سے ترقی کرنے کے لیے ترقی پذیر ممالک کے ساتھ ٹیکنالوجیز کا اشتراک کرنے کا موضوع شامل کیا گیا"
+    },
+    {
+     "id": "ur_pk-10611851645626104097",
+     "language": "ur",
+     "hypothesis": "अटल ट क हर क न स जन क दस म न म त फ न सब ट र प कल स ट र म जर व आज बहर वक य न स म बन गय"
+    },
+    {
+     "id": "ur_pk-10624132568857900978",
+     "language": "ur",
+     "hypothesis": "आउस ट र ल य क म इकल ग ल ड न मर द क स ट न ग स पर ज म 11 मक म ह सल क य जबक मर द क स ट न ग स पर ज म च क क हर फ ऑलड र इज च ल न ग छ ट मक म पर रह"
+    },
+    {
+     "id": "ur_pk-1074490325962946996",
+     "language": "ur",
+     "hypothesis": "بکریوں کو گالبن سب سے پہلے ایران کے زگزروز پہاڑوں میں قریبا دس ہزار سال پہلے گھروں میں پالا گیا"
+    },
+    {
+     "id": "ur_pk-10832703194025532001",
+     "language": "ur",
+     "hypothesis": "جس اہد میں یہ واقعات پیش آئے اسے عام طور پر گیارویں بارویں اور تیرویں صدی میں یورپی تاریخ اہد کا قرون وستی کہا جاتا ہے"
+    },
+    {
+     "id": "ur_pk-10853409053322940440",
+     "language": "ur",
+     "hypothesis": "एलव स ब न य द त र पर द य द स ज द ध त क म रकब ह त ह यह मत भ ल क क म य ई द र ह जद ल पर बह त स अन सर म ज द ह त ह"
+    },
+    {
+     "id": "ur_pk-10876148549865067608",
+     "language": "ur",
+     "hypothesis": "تاہم اس نے مزید کہا کہ ان سے اس ذمہ داری کا نہ پوچھا جائے جو ان کی ترقی کے مرحلے فرض اور صلاحیتوں سے آگے بڑھ گئے ہیں"
+    },
+    {
+     "id": "ur_pk-10929736167775466416",
+     "language": "ur",
+     "hypothesis": "ब ल ग तलब क तहर र क बल यत क भ बहतर बन सकत ह तलब अपन ब ल ग नव स क श र व त ग र मर और स प ल ग क गलत य स करत ह सरअ ज म ब ल ग ख न क जम त इस द र स त कर द त ह"
+    },
+    {
+     "id": "ur_pk-10994721392396007019",
+     "language": "ur",
+     "hypothesis": "फ ट ग र फर स ब द म इस प र औरत क जग ब ट गई ज रफय ह ज त क ल ए गई म ड ज क क ग ल म र द ख ई"
+    },
+    {
+     "id": "ur_pk-11090013479172986328",
+     "language": "ur",
+     "hypothesis": "ان کے یہاں عموما مقصود آتامہ مشروبات اور ترفیحات کی آفرز ہوتی ہیں تاکہ مہمانوں کا موڈ اچھا رہے اور وہ اس مقام پر قیام کرتے رہیں"
+    },
+    {
+     "id": "ur_pk-11101448722962732013",
+     "language": "ur",
+     "hypothesis": "स क ग र ट क ब र म इस तरह स च ज स तरह ह इक ग य प य द रव क र ट क ब र म"
+    },
+    {
+     "id": "ur_pk-11131367659353745227",
+     "language": "ur",
+     "hypothesis": "اولیور سیکس نے اپنے اخبار دی پریزیڈنٹ سپیچ میں اشارت دیا کہ ایسے افراد جو دماغ میں نقص ہونے کی وجہ سے بات چیز سمجھنے کے قابل نہیں ہوتے ہیں وہ کیسے اخلاص کا درست طریقے سے اندازہ لگانے کے قابل ہیں"
+    },
+    {
+     "id": "ur_pk-11154612655458204077",
+     "language": "ur",
+     "hypothesis": "اوپر صاف خوبصورت آسمان اور راست پاس کی بہت سی پہاڑیوں کے علاوہ کچھ بھی نظر نہیں آتا تھا اس دنیا کے بارے میں غار سے بہت ہی کم دیکھا یا سنا جا سکتا ہے"
+    },
+    {
+     "id": "ur_pk-1115565927070293337",
+     "language": "ur",
+     "hypothesis": "ان جوڑوں کو اپنے بچے کے لیے ایک اڈاپشن پلان بنانے کا انتخاب کرنا پڑے گا"
+    },
+    {
+     "id": "ur_pk-11236713217927951948",
+     "language": "ur",
+     "hypothesis": "स न दर बन द न य क सबस बड स ह ल म ग र ब ल ट ह ज स ह ल इल ग स ब गल द श और ह द स त न क द र इफ तद पस म न द इल ग म 80 क ल म टर य न 50 म ल तक फ ल ह आ ह"
+    },
+    {
+     "id": "ur_pk-11261423651760000652",
+     "language": "ur",
+     "hypothesis": "कर न वस त क आखर म मगरब य रप न अपन तरस क तरक क द न श र क य इस वक त क सबस बड तरक क य म स एक क वज द सल ब ल ग क कपड क ज करन क ल ए बटन क इस तम ल क चलन क आम करन थ"
+    }
+   ]
+  },
+  "whisper-large-v3-turbo": {
+   "overall": {
+    "n": 50,
+    "wer": 0.41993720565149134,
+    "cer": 0.17169192313700984
+   },
+   "by_language": {
+    "en": {
+     "n": 25,
+     "wer": 0.05740740740740741,
+     "cer": 0.0311587147030185
+    },
+    "ur": {
+     "n": 25,
+     "wer": 0.6866485013623979,
+     "cer": 0.3021084337349398
+    }
+   },
+   "performance": {
+    "requests": 50,
+    "latency_p50_ms": 231.0,
+    "latency_p95_ms": 285.1,
+    "cost_per_request_usd": 0.00011989777794844445,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "items": [
+    {
+     "id": "en_us-1003119935936341070",
+     "language": "en",
+     "hypothesis": "however due to the slow communication channels styles in the west could lag behind by 25 30 years"
+    },
+    {
+     "id": "en_us-10052240106321793346",
+     "language": "en",
+     "hypothesis": "all nouns alongside the words say for you always begin with a capital letter even in the middle of a sentence"
+    },
+    {
+     "id": "en_us-10167324587744183095",
+     "language": "en",
+     "hypothesis": "to the north and within easy reach is the romantic and fascinating town of cintra and which was made famous to foreigners after a glowing account of its splendorous recorded by lord byron"
+    },
+    {
+     "id": "en_us-10197164397713068203",
+     "language": "en",
+     "hypothesis": "the cabbage juice changes color depending on how acidic basic alkaline the chemical is"
+    },
+    {
+     "id": "en_us-10233995782544396174",
+     "language": "en",
+     "hypothesis": "many people dont think about them as dinosaurs because they have feathers and can fly"
+    },
+    {
+     "id": "en_us-10235738076911595987",
+     "language": "en",
+     "hypothesis": "the hospital has followed protocol for infection control including separating the patient from others to prevent possible infection of others"
+    },
+    {
+     "id": "en_us-10323357556845456822",
+     "language": "en",
+     "hypothesis": "the northern marianas emergency management office said that there were no damages reported in the nation"
+    },
+    {
+     "id": "en_us-10335587906469246566",
+     "language": "en",
+     "hypothesis": "20th century research has shown that there are two pools of genetic variation hidden and expressed"
+    },
+    {
+     "id": "en_us-10344335557154974057",
+     "language": "en",
+     "hypothesis": "the aspect ratio of this format dividing by 12 to obtain the simplest whole number ratio is therefore said to be 3 to 2"
+    },
+    {
+     "id": "en_us-1036771894648013441",
+     "language": "en",
+     "hypothesis": "as light pollution in their heyday was not the kind of problem it is today they are usually located in cities or at campuses easier to reach than those built in modern times"
+    },
+    {
+     "id": "en_us-1038214857203833067",
+     "language": "en",
+     "hypothesis": "for the night between 150 and 200 copies were made now known as dunlap broadsides"
+    },
+    {
+     "id": "en_us-10383288285905292158",
+     "language": "en",
+     "hypothesis": "for example each year students from bennett school in north carolina design a website about their trip to the state capitol each year the website gets remodeled but old versions are kept online to serve as a scrapbook"
+    },
+    {
+     "id": "en_us-10405958125670257178",
+     "language": "en",
+     "hypothesis": "lion prides acts much like packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey"
+    },
+    {
+     "id": "en_us-10411016628242228511",
+     "language": "en",
+     "hypothesis": "the city is also the base to climb the nairaigango volcano along with some of the cheapest mountain guerrilla trafficking in africa"
+    },
+    {
+     "id": "en_us-1042003289011443756",
+     "language": "en",
+     "hypothesis": "the internet combines elements of both mass and interpersonal communication"
+    },
+    {
+     "id": "en_us-1043394666292127188",
+     "language": "en",
+     "hypothesis": "these videos look at what it is about certain people that make them want the things that they do and what things in their environment will make them do or not do certain things"
+    },
+    {
+     "id": "en_us-1045619486290403122",
+     "language": "en",
+     "hypothesis": "for example the most common still image photography format in the world is 35mm which was the dominant film size at the close of the analog film era"
+    },
+    {
+     "id": "en_us-1046653381869710616",
+     "language": "en",
+     "hypothesis": "the term safari in popular luce refers to overland travel to view the stunning african wildlife particularly on savannah"
+    },
+    {
+     "id": "en_us-10471564175308895403",
+     "language": "en",
+     "hypothesis": "but there are a lot of things about birds that still look like a dinosaur"
+    },
+    {
+     "id": "en_us-10481451226514948764",
+     "language": "en",
+     "hypothesis": "it is recommended that any women travelers say that they are married regardless of actual"
+    },
+    {
+     "id": "en_us-10492135991603561867",
+     "language": "en",
+     "hypothesis": "in some areas boiling water for a minute is enough and other several minutes are needed"
+    },
+    {
+     "id": "en_us-10492761258488775721",
+     "language": "en",
+     "hypothesis": "anyone whos going to drive at hot latitudes or over mountain passes should consider the possibility of snow ice or freezing temperatures"
+    },
+    {
+     "id": "en_us-10536763405165824117",
+     "language": "en",
+     "hypothesis": "as a result two fish species have become extinct and two others have become endangered including the humpback chub"
+    },
+    {
+     "id": "en_us-1054805305879816018",
+     "language": "en",
+     "hypothesis": "it was ruled by the vicky french these were french people who had made peace with the germans in 1940 and worked with the invaders instead of fighting them"
+    },
+    {
+     "id": "en_us-10550734868852131138",
+     "language": "en",
+     "hypothesis": "on august 15 1940 the allies invaded southern france and the invasion was called operation dragoon"
+    },
+    {
+     "id": "ur_pk-10032188829272002643",
+     "language": "ur",
+     "hypothesis": "ان کے دور میں خفیف تلویس ایزا مسئلہ نہیں تھا جیسا کہ وہ آج ہے ان کی سکونت ایسے شہروں یا حوزات میں ہے جہاں تک بہتسانی پہنچا جا سکتا ہے بنسبت ان مقامات کے جو مادرن زمانے میں تعمیر کیے گئے"
+    },
+    {
+     "id": "ur_pk-10095499047464363355",
+     "language": "ur",
+     "hypothesis": "فیلپائنی فوٹوگرافروں کے ساتھ چھے اگوا شدگان کو جلد رہا کر دیا گیا تھا جن میں بچوں اور بڑے شامل تھے"
+    },
+    {
+     "id": "ur_pk-10125021012985362908",
+     "language": "ur",
+     "hypothesis": "اس کے لامبے جھبڑوں میں ستر سے زیادہ اسٹرے سے تیز دان چھوڑے تھے اور اس کے ساتھ اس کے موں کے تالوے میں دانتوں کی ایک مزید لڑی تھی اس کے معنی یہ ہے کہ اس کے راستے میں آنے والا کوئی شے اس سے بھاگ نہیں سکتی"
+    },
+    {
+     "id": "ur_pk-10333437275452354975",
+     "language": "ur",
+     "hypothesis": "اکتوبر میں شروع ہونے والے حکومت مخالف مظاہر و پرمائٹری کا ردعمل کمیشن تھا"
+    },
+    {
+     "id": "ur_pk-10396706355132117002",
+     "language": "ur",
+     "hypothesis": "हस प त ल न इ फ क शन पर क ब प न क ल ए प र टक ल क तक ल द क ह ज सम मर ज क द गर स अलय द करन श म ल ह त क द गर अफर द क म म क न इ फ क शन स बच ज सक"
+    },
+    {
+     "id": "ur_pk-10426542763677365469",
+     "language": "ur",
+     "hypothesis": "یہ سمجھتار معلوم ہوتا ہے کیونکہ زمین ایسا محسوس نہیں کرتی ہے کہ جیسے وہ حرکت کر رہی ہے کیا ایسا کرتی ہے"
+    },
+    {
+     "id": "ur_pk-10427755038413387381",
+     "language": "ur",
+     "hypothesis": "اتوا کینیڈا کی دلکشی دو زبانی دار حکومتیں اور وہاں متعدد آرٹ کیلویاں اور اجائب گھر ہیں جو کینیڈا کے ماضی اور حال کی اکاس ہیں"
+    },
+    {
+     "id": "ur_pk-10445134043327656374",
+     "language": "ur",
+     "hypothesis": "جو کوئی اونچے ارزل پدل میں گاڑی چلانے جا رہا ہو یا پہاڑوں سے گزر رہا ہو انہیں ممکنہ برفباری آئیس یا منجمیت کرنے والے درجہ حرارت کا خیال رکھنا چاہیے"
+    },
+    {
+     "id": "ur_pk-10472211966855787683",
+     "language": "ur",
+     "hypothesis": "آپ کے ہاتھ پر موجود نمی بیرونی سطح کے خلاف ردعمل ظاہر کرے گی جس سے سنسنہر سی محسوس ہوگی ایک قول نماشے بنا دے گی"
+    },
+    {
+     "id": "ur_pk-10473179122565936724",
+     "language": "ur",
+     "hypothesis": "بالی میں دیگر ایجنڈے میں دنیا کے باقی ماندہ جنگلات کا تحفظ اور کم آلودگی کے طریقے سے ترقی کرنے کے لیے ترقی پزی ممالک کے ساتھ ٹیکنالوجیز کا اشترہ کرنے کا موضوع شامل کیا گیا"
+    },
+    {
+     "id": "ur_pk-10611851645626104097",
+     "language": "ur",
+     "hypothesis": "अट ल ट क हर क स जन क दस व न म त फ न सब ट र प कल स ट र म जर आज बहर वक य न स म बन गय"
+    },
+    {
+     "id": "ur_pk-10624132568857900978",
+     "language": "ur",
+     "hypothesis": "आस ट र ल य क म इकल ग ल ड न मर द क स ट ट ग स पर ज म 11 मक म ह सल क य जबक मर द क स ट ट ग स पर ज म च क क हर फ आल ल ड र इज च नल न ग छट मक म पर रह"
+    },
+    {
+     "id": "ur_pk-1074490325962946996",
+     "language": "ur",
+     "hypothesis": "بکریوں کو گالبا سب سے پہلے ایران کے زگزروز پہاڑوں میں قریبا دس ہزار سال پہلے گھروں میں پالا گیا"
+    },
+    {
+     "id": "ur_pk-10832703194025532001",
+     "language": "ur",
+     "hypothesis": "جس اہد میں یہ واقعات پیش آئے اسے عام طور پر گیاروی باروی اور تیروی صدی میں یورپی تاریخ اہد کا قرون وستی کہا جاتا ہے"
+    },
+    {
+     "id": "ur_pk-10853409053322940440",
+     "language": "ur",
+     "hypothesis": "एल व स ब न य द त र पर द य द स ज द ध त क मरकब ह त ह य मत भ ल क क म य ई द र ह जद ल पर बह त स अन सर म झ द ह त ह"
+    },
+    {
+     "id": "ur_pk-10876148549865067608",
+     "language": "ur",
+     "hypothesis": "تاہم اس نے مزید کہا کہ ان سے اس ذمہ داری کا نہ پوچھا جائے جو ان کی ترقی کے مرحلے فرض اور صلاحیتوں سے آگے بڑھ گئے ہیں"
+    },
+    {
+     "id": "ur_pk-10929736167775466416",
+     "language": "ur",
+     "hypothesis": "ब ल ग तल ब क तहर र क ब ल त क भ बहतर बन सकत ह तल ब अपन ब ल ग नव स क श र आत ग र मर और स प ल ग क गलत य स करत ह सरण ज म ब ल ग ख न क जम त इस द र स त कर द त ह"
+    },
+    {
+     "id": "ur_pk-10994721392396007019",
+     "language": "ur",
+     "hypothesis": "फ ट ग र फर स ब द म इस प र औरत क जग ब ट गई ज रफ ह जत क ल ए गई म ड ज क क ग ल म रत गई"
+    },
+    {
+     "id": "ur_pk-11090013479172986328",
+     "language": "ur",
+     "hypothesis": "ان کے یہاں عموما مقصود آتامہ مشروبات اور ترفیہات کی آفرز ہوتی ہیں تاکہ مہمانوں کا موٹ اچھا رہے اور وہ اس مقام پر قیام کرتے رہیں"
+    },
+    {
+     "id": "ur_pk-11101448722962732013",
+     "language": "ur",
+     "hypothesis": "क इसक ग र ट क ब र म इस तरह स च ज स तरह ह इक ग य प य द रव क र ट क ब र म"
+    },
+    {
+     "id": "ur_pk-11131367659353745227",
+     "language": "ur",
+     "hypothesis": "اولیور سیکس نے اپنے اخبار دی پریزیڈنٹ سپیچ میں اشارہ دیا کہ ایسے افراد جو دماغ میں نقص ہونے کی وجہ سے بات چیز سمجھنے کے قابل نہیں ہوتے ہیں وہ کیسے اخلاص کا درست طریقے سے اندازہ لگانے کے قابل ہیں"
+    },
+    {
+     "id": "ur_pk-11154612655458204077",
+     "language": "ur",
+     "hypothesis": "اوپر صاف خوبصورت آسمان اور آس پاس کی بہت سی پہاڑیوں کے علاوہ کچھ بھی نظر نہیں آتا تھا اس دنیا کے بارے میں غار سے بہت ہی کم دیکھا یا سنا جا سکتا ہے"
+    },
+    {
+     "id": "ur_pk-1115565927070293337",
+     "language": "ur",
+     "hypothesis": "ان جوڑوں کو اپنے بچے کے لیے ایک ایڈاپشن پلان بنانے کا انتخاب کرنا پڑے گا"
+    },
+    {
+     "id": "ur_pk-11236713217927951948",
+     "language": "ur",
+     "hypothesis": "स न दरब द द न य क सबस बड स ह ल म ग र ब ल ट ह ज स ह ल इल ग स ब गल द श और ह द स त न क द र इफ तद पसम नद इल ग म 80 क ल म टर य न 50 म ल तक फ ल ह आ ह"
+    },
+    {
+     "id": "ur_pk-11261423651760000652",
+     "language": "ur",
+     "hypothesis": "کرونے وستی کے آخر میں مغربی یورپ نے اپنے ترس کو ترقی دینا شروع کیا اس وقت کی سب سے بڑی ترقیوں میں سے ایک کا وجود سلیبی لوگوں کی کپڑوں کو جو کرنے کے لیے بٹن کے استعمال کے چلن کو عام کرنا تھا"
+    }
+   ]
+  }
+ },
+ "failures": [
+  {
+   "id": "en_us-10344335557154974057",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_en",
+   "expected": "the aspect ratio of this format dividing by twelve to obtain the simplest whole number ratio is therefore said to be 3 2",
+   "got": "the aspect ratio of this format dividing by 12 to obtain the simplest whole number ratio is therefore set to be free to two",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10032188829272002643",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "ان کے دور میں خفیف تلو ث ایزا مسئلہ نہیں تھا جیسا کہ وہ آج ہے ان کی سکونت ایسے شہروں یا حوزات میں ہے جہا ں تک بآسانی پہنچا جا سکتا ہے بہ نسبت ان مقامات کے جو ماڈرن زمانے میں تعمیر کئے گئے",
+   "got": "ان کے دور میں خفیف تلویس ایزا مسئلہ نہیں تھا جیسا کہ وہ آج ہے ان کی سکونت ایسے شہروں یا حوزات میں ہے جہاں تک بہت سانی پہنچا جا سکتا ہے بنسبت ان مقامات کے جو مادرن زمانے میں تعمیر کیے گئے",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10095499047464363355",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "فلپائنی فوٹوگرافروں کے ساتھ چھےاغوا شدگان کو جلد رہا کر دیا گیا تھا ج ن میں بچ ے اور ب وڑھے شامل تھے",
+   "got": "फ ल प इन फ ट ग र फर क स थ 6 अगव श दग न क जल रह कर द य गय थ ज न म बच च और ब ड श म लत",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10125021012985362908",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "اس کے لانبے جبڑوں میں 70 سے زیادہ استرے سے تیز دانت جڑے تھے اور اسی کے ساتھ اس کے منہ کے تالو میں دانتوں کی ایک مزید لڑی تھی اس کے معنی یہ ہیں کہ اس کے راستہ میں آنے والی کوئی شے اس سے بھاگ نہیں سکتی",
+   "got": "اس کے لامبے جھبڑوں میں ستر سے زیادہ اسٹرے سے تیز دان چھوڑے تھے اور اس کے ساتھ اس کے موکے تالوے میں دانتوں کی ایک مزید لڑی تھی اس کے معنی یہ ہے کہ اس کے راستے میں آنے والا کوئی شے اس سے بھاگ نہیں سکتی",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10333437275452354975",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "اکتوبر میں شروع ہونے والے حکومت مخالف مظاہروں پر مارٹیلی کا ردعمل کمیشن تھا",
+   "got": "اکتوبر میں شروع ہونے والے حکومت مخالف مظاہر و پرمائٹلی کا ردیعمل کمیشن تھا",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10396706355132117002",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "ہسپتال نے انفیکشن پر قابو پانے کے لیے پروٹوکول کی تقلید کی ہے جس میں مریض کو دیگر سے علیحدہ کرنا شامل ہے تاکہ دیگر افراد کے ممکنہ انفیکشن سے بچا جا سکے",
+   "got": "हस पत ल न इ फ क शन पर क ब प न क ल ए प र टक ल क तकल द क ह ज सम मर ज क द गर स अलय द करन श म ल ह त क द गर अफर द क म म क न इ फ क शन स बच ज सक",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10426542763677365469",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "یہ سمجھدار معلوم ہوتا ہے کیوں کہ زمین ایسا محسوس نہیں کرتی ہے کہ جیسے وہ حرکت کررہی ہے کیا ایسا کرتی ہے",
+   "got": "یہ سمجھتار معلوم ہوتا ہے کیونکہ زمین ایسا محسوس نہیں کرتی ہے کہ جیسے وہ حرکت کر رہی ہے کیا ایسا کرتی ہے",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10427755038413387381",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "ا تاوا کناڈا کی دلکشی دو زبانی دارالحکومت ہے اور وہاں متعدد آرٹ گیلریاں اور عجائب گھر ہیں جو کناڈا کے ماضی اور حال کی عکاس ہیں",
+   "got": "اتاوہ کینیڈا کی دلکشی دو زبانی دار حکومت تھے اور وہاں متعدد آرٹ کیلویاں اور عجائب گھر ہیں جو کینیڈا کے ماضی اور حال کی اکاس ہیں",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10472211966855787683",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "آپ کے ہاتھ پر موجود نمی بیرونی سطح کے خلاف ردعمل ظاہر کرے گی جس سے سنسناہٹ سی محسوس ہو گی اور ایک خول نما شئے بنا دے گی",
+   "got": "آپ کے ہاتھ پر موجود نمی بیرونی سطح کے خلاف رد عمل ظاہر کرے گی جس سے سنسنہرچ سے محسوس ہوگی ایک قول نماشے بنا دے گی",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10611851645626104097",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "اٹلانٹک ہریکین سیزن کے دسواں نامی طوفان سب ٹراپیکل اسٹارم جیری آج بحراوقیانوس میں بن گیا",
+   "got": "अटल ट क हर क न स जन क दस म न म त फ न सब ट र प कल स ट र म जर व आज बहर वक य न स म बन गय",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10624132568857900978",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "آسٹریلیا کے مائیکل گورلی نے مردوں کے اسٹینڈنگ سوپر جی میں گیارہواں مقام حاصل کیا جب کہ مردوں کے سیٹنگ سوپر جی میں چیک کے حریف اولڈریچ جیلنیک چھٹے مقام پر رہے",
+   "got": "आउस ट र ल य क म इकल ग ल ड न मर द क स ट न ग स पर ज म 11 मक म ह सल क य जबक मर द क स ट न ग स पर ज म च क क हर फ ऑलड र इज च ल न ग छ ट मक म पर रह",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10832703194025532001",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "جس عہد میں یہ واقعات پیش آئے اسے عام طور پر 11ویں 12ویں اور 13ویں صدی 1000 1300عیسوی میں یوروپی تاریخ عہد کا قرون وسطی کہا جاتا ہے",
+   "got": "جس اہد میں یہ واقعات پیش آئے اسے عام طور پر گیارویں بارویں اور تیرویں صدی میں یورپی تاریخ اہد کا قرون وستی کہا جاتا ہے",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10853409053322940440",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "ایلویس بنیادی طور پر دو یا دو سے زیادہ دھاتوں کا مرکب ہوتا ہے یہ مت بھولئے کہ کیمیائی دوری جدول پر بہت سے عناصر موجود ہوتے ہیں",
+   "got": "एलव स ब न य द त र पर द य द स ज द ध त क म रकब ह त ह यह मत भ ल क क म य ई द र ह जद ल पर बह त स अन सर म ज द ह त ह",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10929736167775466416",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "بلاگ طلبہ کی تحریری قابلیت کوبھی بہتر بنا سکتے ہیں طلبہ اپنی بلاگ نویسی کی شروعات گرامر اور اسپلنگ کی غلطیوں سے کرتے ہیں سر انجام بلاگ خوانوں کی جماعت اسے درست کر دیتی ہے",
+   "got": "ब ल ग तलब क तहर र क बल यत क भ बहतर बन सकत ह तलब अपन ब ल ग नव स क श र व त ग र मर और स प ल ग क गलत य स करत ह सरअ ज म ब ल ग ख न क जम त इस द र स त कर द त ह",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10994721392396007019",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "فوٹوگرفرس بعد میں اس بوڑھی عورت کی جگہ بیٹھ گئے جو رفع حاجت کے لئے گئی مینڈوزا کو گولی مار دی گئی",
+   "got": "फ ट ग र फर स ब द म इस प र औरत क जग ब ट गई ज रफय ह ज त क ल ए गई म ड ज क क ग ल म र द ख ई",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-11101448722962732013",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "اسکیئنگ روٹ کے بارے میں اسی طرح سوچو جس طرح ہائکنگ یا پیادہ روی کے روٹ کے بارے میں",
+   "got": "स क ग र ट क ब र म इस तरह स च ज स तरह ह इक ग य प य द रव क र ट क ब र म",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-11236713217927951948",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "سندربن دنیا کا سب سے بڑا ساحلی مینگروو بیلٹ ہے جو ساحلی علاقے سے بنگلادیشی اور ہندوستان کے دور افتادہ پسماندہ علاقے میں 80 کیلو میٹر 50 میل تک پھیلا ہوا ہے",
+   "got": "स न दर बन द न य क सबस बड स ह ल म ग र ब ल ट ह ज स ह ल इल ग स ब गल द श और ह द स त न क द र इफ तद पस म न द इल ग म 80 क ल म टर य न 50 म ल तक फ ल ह आ ह",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-11261423651760000652",
+   "system": "whisper-large-v3",
+   "kind": "high_wer_ur",
+   "expected": "قرون وسطی کے آخر میں مغربی یوروپ نے اپنے طرز کو ترقی دینا شروع کیا اس وقت کی سب سے بڑی ترقیوں میں سے ایک کا وجود صلیبی لوگوں کے کپڑے کو جکڑنے کیلئے بٹن کے استعمال کے چلن کو عام کرنا تھا",
+   "got": "कर न वस त क आखर म मगरब य रप न अपन तरस क तरक क द न श र क य इस वक त क सबस बड तरक क य म स एक क वज द सल ब ल ग क कपड क ज करन क ल ए बटन क इस तम ल क चलन क आम करन थ",
+   "detail": ""
+  },
+  {
+   "id": "en_us-10481451226514948764",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_en",
+   "expected": "women it is recommended that any women travellers say that they are married regardless of actual marital status",
+   "got": "it is recommended that any women travelers say that they are married regardless of actual",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10095499047464363355",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "فلپائنی فوٹوگرافروں کے ساتھ چھےاغوا شدگان کو جلد رہا کر دیا گیا تھا ج ن میں بچ ے اور ب وڑھے شامل تھے",
+   "got": "فیلپائنی فوٹوگرافروں کے ساتھ چھے اگوا شدگان کو جلد رہا کر دیا گیا تھا جن میں بچوں اور بڑے شامل تھے",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10125021012985362908",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "اس کے لانبے جبڑوں میں 70 سے زیادہ استرے سے تیز دانت جڑے تھے اور اسی کے ساتھ اس کے منہ کے تالو میں دانتوں کی ایک مزید لڑی تھی اس کے معنی یہ ہیں کہ اس کے راستہ میں آنے والی کوئی شے اس سے بھاگ نہیں سکتی",
+   "got": "اس کے لامبے جھبڑوں میں ستر سے زیادہ اسٹرے سے تیز دان چھوڑے تھے اور اس کے ساتھ اس کے موں کے تالوے میں دانتوں کی ایک مزید لڑی تھی اس کے معنی یہ ہے کہ اس کے راستے میں آنے والا کوئی شے اس سے بھاگ نہیں سکتی",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10333437275452354975",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "اکتوبر میں شروع ہونے والے حکومت مخالف مظاہروں پر مارٹیلی کا ردعمل کمیشن تھا",
+   "got": "اکتوبر میں شروع ہونے والے حکومت مخالف مظاہر و پرمائٹری کا ردعمل کمیشن تھا",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10396706355132117002",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "ہسپتال نے انفیکشن پر قابو پانے کے لیے پروٹوکول کی تقلید کی ہے جس میں مریض کو دیگر سے علیحدہ کرنا شامل ہے تاکہ دیگر افراد کے ممکنہ انفیکشن سے بچا جا سکے",
+   "got": "हस प त ल न इ फ क शन पर क ब प न क ल ए प र टक ल क तक ल द क ह ज सम मर ज क द गर स अलय द करन श म ल ह त क द गर अफर द क म म क न इ फ क शन स बच ज सक",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10426542763677365469",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "یہ سمجھدار معلوم ہوتا ہے کیوں کہ زمین ایسا محسوس نہیں کرتی ہے کہ جیسے وہ حرکت کررہی ہے کیا ایسا کرتی ہے",
+   "got": "یہ سمجھتار معلوم ہوتا ہے کیونکہ زمین ایسا محسوس نہیں کرتی ہے کہ جیسے وہ حرکت کر رہی ہے کیا ایسا کرتی ہے",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10427755038413387381",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "ا تاوا کناڈا کی دلکشی دو زبانی دارالحکومت ہے اور وہاں متعدد آرٹ گیلریاں اور عجائب گھر ہیں جو کناڈا کے ماضی اور حال کی عکاس ہیں",
+   "got": "اتوا کینیڈا کی دلکشی دو زبانی دار حکومتیں اور وہاں متعدد آرٹ کیلویاں اور اجائب گھر ہیں جو کینیڈا کے ماضی اور حال کی اکاس ہیں",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10445134043327656374",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "جو کوئی اونچے ارض البلد میں گاڑی چلانے جا رہا ہو یا پہاڑیوں سے گزر رہا ہو انہیں ممکنہ برف باری آئس یا منجمد کرنے والے درجہ حرارت کا خیال رکھنا چاہئے",
+   "got": "جو کوئی اونچے ارزل پدل میں گاڑی چلانے جا رہا ہو یا پہاڑوں سے گزر رہا ہو انہیں ممکنہ برفباری آئیس یا منجمیت کرنے والے درجہ حرارت کا خیال رکھنا چاہیے",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10472211966855787683",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "آپ کے ہاتھ پر موجود نمی بیرونی سطح کے خلاف ردعمل ظاہر کرے گی جس سے سنسناہٹ سی محسوس ہو گی اور ایک خول نما شئے بنا دے گی",
+   "got": "آپ کے ہاتھ پر موجود نمی بیرونی سطح کے خلاف ردعمل ظاہر کرے گی جس سے سنسنہر سی محسوس ہوگی ایک قول نماشے بنا دے گی",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10611851645626104097",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "اٹلانٹک ہریکین سیزن کے دسواں نامی طوفان سب ٹراپیکل اسٹارم جیری آج بحراوقیانوس میں بن گیا",
+   "got": "अट ल ट क हर क स जन क दस व न म त फ न सब ट र प कल स ट र म जर आज बहर वक य न स म बन गय",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10624132568857900978",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "آسٹریلیا کے مائیکل گورلی نے مردوں کے اسٹینڈنگ سوپر جی میں گیارہواں مقام حاصل کیا جب کہ مردوں کے سیٹنگ سوپر جی میں چیک کے حریف اولڈریچ جیلنیک چھٹے مقام پر رہے",
+   "got": "आस ट र ल य क म इकल ग ल ड न मर द क स ट ट ग स पर ज म 11 मक म ह सल क य जबक मर द क स ट ट ग स पर ज म च क क हर फ आल ल ड र इज च नल न ग छट मक म पर रह",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10832703194025532001",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "جس عہد میں یہ واقعات پیش آئے اسے عام طور پر 11ویں 12ویں اور 13ویں صدی 1000 1300عیسوی میں یوروپی تاریخ عہد کا قرون وسطی کہا جاتا ہے",
+   "got": "جس اہد میں یہ واقعات پیش آئے اسے عام طور پر گیاروی باروی اور تیروی صدی میں یورپی تاریخ اہد کا قرون وستی کہا جاتا ہے",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10853409053322940440",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "ایلویس بنیادی طور پر دو یا دو سے زیادہ دھاتوں کا مرکب ہوتا ہے یہ مت بھولئے کہ کیمیائی دوری جدول پر بہت سے عناصر موجود ہوتے ہیں",
+   "got": "एल व स ब न य द त र पर द य द स ज द ध त क मरकब ह त ह य मत भ ल क क म य ई द र ह जद ल पर बह त स अन सर म झ द ह त ह",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10929736167775466416",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "بلاگ طلبہ کی تحریری قابلیت کوبھی بہتر بنا سکتے ہیں طلبہ اپنی بلاگ نویسی کی شروعات گرامر اور اسپلنگ کی غلطیوں سے کرتے ہیں سر انجام بلاگ خوانوں کی جماعت اسے درست کر دیتی ہے",
+   "got": "ब ल ग तल ब क तहर र क ब ल त क भ बहतर बन सकत ह तल ब अपन ब ल ग नव स क श र आत ग र मर और स प ल ग क गलत य स करत ह सरण ज म ब ल ग ख न क जम त इस द र स त कर द त ह",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-10994721392396007019",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "فوٹوگرفرس بعد میں اس بوڑھی عورت کی جگہ بیٹھ گئے جو رفع حاجت کے لئے گئی مینڈوزا کو گولی مار دی گئی",
+   "got": "फ ट ग र फर स ब द म इस प र औरत क जग ब ट गई ज रफ ह जत क ल ए गई म ड ज क क ग ल म रत गई",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-11101448722962732013",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "اسکیئنگ روٹ کے بارے میں اسی طرح سوچو جس طرح ہائکنگ یا پیادہ روی کے روٹ کے بارے میں",
+   "got": "क इसक ग र ट क ब र म इस तरह स च ज स तरह ह इक ग य प य द रव क र ट क ब र म",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-11236713217927951948",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "سندربن دنیا کا سب سے بڑا ساحلی مینگروو بیلٹ ہے جو ساحلی علاقے سے بنگلادیشی اور ہندوستان کے دور افتادہ پسماندہ علاقے میں 80 کیلو میٹر 50 میل تک پھیلا ہوا ہے",
+   "got": "स न दरब द द न य क सबस बड स ह ल म ग र ब ल ट ह ज स ह ल इल ग स ब गल द श और ह द स त न क द र इफ तद पसम नद इल ग म 80 क ल म टर य न 50 म ल तक फ ल ह आ ह",
+   "detail": ""
+  },
+  {
+   "id": "ur_pk-11261423651760000652",
+   "system": "whisper-large-v3-turbo",
+   "kind": "high_wer_ur",
+   "expected": "قرون وسطی کے آخر میں مغربی یوروپ نے اپنے طرز کو ترقی دینا شروع کیا اس وقت کی سب سے بڑی ترقیوں میں سے ایک کا وجود صلیبی لوگوں کے کپڑے کو جکڑنے کیلئے بٹن کے استعمال کے چلن کو عام کرنا تھا",
+   "got": "کرونے وستی کے آخر میں مغربی یورپ نے اپنے ترس کو ترقی دینا شروع کیا اس وقت کی سب سے بڑی ترقیوں میں سے ایک کا وجود سلیبی لوگوں کی کپڑوں کو جو کرنے کے لیے بٹن کے استعمال کے چلن کو عام کرنا تھا",
+   "detail": ""
+  }
+ ]
+}

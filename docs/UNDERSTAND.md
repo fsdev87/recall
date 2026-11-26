@@ -330,13 +330,20 @@ Inter-annotator agreement between two AI annotators, on the blind 20% overlap: t
 ### Transcription (public real speech, English and Urdu)
 
 WER = (substitutions + insertions + deletions) / words in the reference, with `jiwer`. CER is the same on
-characters. Case and punctuation are ignored. The test set is 25 English and 25 Urdu clips of real read
+characters. Case, punctuation and diacritics are ignored (D86). Whisper gets no language hint, as in the app, and on some
+Urdu clips it writes Hindi (Devanagari) script: those count as wrong, and the table also splits Urdu by the script
+Whisper wrote. The fix for A4 is to send `language=ur`. The test set is 25 English and 25 Urdu clips of real read
 speech from the Google FLEURS test split (`eval/datasets/transcription/public/SOURCES.md`). We recorded no
 audio, and no synthetic or TTS audio is used. **Code-mixed Urdu/English, the way our users speak, is not
 evaluated in A3**; it is planned for A4.
 
 <!-- sync:transcription -->
-Not measured yet: run eval/scripts/fetch_fleurs.py, then the transcription evaluation.
+|  | large-v3-turbo | large-v3 (ours) |
+|---|---|---|
+| WER, all | **35.1%** | 40.1% |
+| CER, all | **17%** | 19.7% |
+| WER, English (FLEURS) | 5.7% | **5.2%** |
+| WER, Urdu (FLEURS) | **56.9%** | 66.1% |
 <!-- /sync:transcription -->
 
 ### Extraction (all 100 entries)
