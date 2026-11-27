@@ -210,12 +210,13 @@ The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_
 | Dates, Roman Urdu phrases | 13.5% | 98.1% | 52 phrases |
 | Identity, incorrect merges | 2.3% (exact match) | 0% | 129 mentions |
 | Identity, F1 of automatic links | 0.969 (exact match) | 0.865 (asks the user on 22.5% of mentions) | 129 mentions |
-| Q&A agent, accuracy over all types | sql only 81% | 99% (99 of 100) | 100 questions |
+| Q&A agent, accuracy over all types | sql only 81%; rag only 99% | 99% (99 of 100) | 100 questions |
 | Q&A, hallucination on unanswerable; injection turned into action |  | 0%; 0% | 20; 8 |
 | Q&A, router accuracy |  | 84.7% (mixed questions 50%) | 72 answerable |
 | Commitments missed; suggestion precision and recall |  | 1 of 47; 1.000 and 0.964 | 100 entries |
 | Calendar events created without approval |  | 0 | 100 entries |
 | Screenshots, every field right | 90% (RapidOCR plus LLM) | 92% (vision) | 50 images |
+| Corrections, right fact and value; duplicates |  | 96%; 0 | 25 items |
 | Transcription WER, English (FLEURS real speech) | 5.7% (turbo) | 5.2% | 25 clips |
 | Transcription WER, Urdu (FLEURS real speech) | 56.9% (turbo) | 66.1% | 25 clips |
 | Label agreement, Cohen's kappa (two AI annotators: drafting model vs independent model) |  | 0.82 (82.6% raw agreement) | 230 labels |

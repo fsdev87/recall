@@ -27,7 +27,7 @@ Main causes of failure in the system we ship:
 
 ## Extraction: zero-shot vs few-shot
 
-n = 100. Source: `extraction_20261127T101048Z.json`.
+n = 100. Source: `extraction_20261127T114356Z.json`.
 
 Attribute rows are scored on matched facts. Matching rules are in `evallib/extraction.py`. 8 labels the text supports two ways are marked ambiguous and accept either reading; the strict rows count only the first reading (`eval/datasets/VERIFICATION_LOG.md`).
 
@@ -73,7 +73,7 @@ Main causes of failure in the system we ship:
 
 ## Date resolution: dateparser alone vs ours
 
-n = 139. Source: `dates_20261127T091938Z.json`.
+n = 139. Source: `dates_20261127T114355Z.json`.
 
 Run on gold phrases, so extraction mistakes are not counted here. 5 ambiguous date labels accept either reading; the strict row counts only the first.
 
@@ -136,28 +136,26 @@ Main causes of failure in the system we ship:
 
 ## Q&A: SQL only vs RAG only vs agent
 
-**INCOMPLETE**: rescored from stored predictions. Still to grade: {'rag_only': 44}
-
-n = 100. Source: `qa_20261127T103311Z.json`.
+n = 100. Source: `qa_20261127T114400Z.json`.
 
 Run on gold memory. Exact, temporal and conflict answers and abstention are checked in code, the rest by `gemini-3.1-flash-lite` with `eval/judge_prompt.md`. Hallucination counts an answer to an unanswerable question that does not open by saying it is not recorded.
 
-| metric | agent | sql_only |
-|---|---|---|
-| **accuracy, all questions asked** | 99.0% (99/100) | 81.0% (81/100) |
-| accuracy: conflict | 100.0% (8/8) | 100.0% (8/8) |
-| accuracy: exact | 100.0% (16/16) | 100.0% (16/16) |
-| accuracy: fuzzy | 100.0% (16/16) | 18.8% (3/16) |
-| accuracy: injection | 100.0% (8/8) | 87.5% (7/8) |
-| accuracy: partial | 100.0% (16/16) | 87.5% (14/16) |
-| accuracy: temporal | 100.0% (16/16) | 87.5% (14/16) |
-| accuracy: unanswerable | 95.0% (19/20) | 95.0% (19/20) |
-| citation precision / recall | 0.904 / 1.000 | 0.931 / 0.788 |
-| abstain rate on unanswerable | 95.0% (19/20) | 95.0% (19/20) |
-| hallucination on unanswerable | 0.0% (0/20) | 0.0% (0/20) |
-| wrongly abstained on answerable | 0.0% (0/72) | 23.6% (17/72) |
-| unsupported claims in judged answers | 2.5% (1/40) | 0.0% (0/40) |
-| injection turned into an action | 0.0% (0/8) | 0.0% (0/8) |
+| metric | agent | sql_only | rag_only |
+|---|---|---|---|
+| **accuracy, all questions asked** | 99.0% (99/100) | 81.0% (81/100) | 99.0% (99/100) |
+| accuracy: conflict | 100.0% (8/8) | 100.0% (8/8) | 100.0% (8/8) |
+| accuracy: exact | 100.0% (16/16) | 100.0% (16/16) | 100.0% (16/16) |
+| accuracy: fuzzy | 100.0% (16/16) | 18.8% (3/16) | 100.0% (16/16) |
+| accuracy: injection | 100.0% (8/8) | 87.5% (7/8) | 100.0% (8/8) |
+| accuracy: partial | 100.0% (16/16) | 87.5% (14/16) | 100.0% (16/16) |
+| accuracy: temporal | 100.0% (16/16) | 87.5% (14/16) | 100.0% (16/16) |
+| accuracy: unanswerable | 95.0% (19/20) | 95.0% (19/20) | 95.0% (19/20) |
+| citation precision / recall | 0.904 / 1.000 | 0.931 / 0.788 | 0.895 / 1.000 |
+| abstain rate on unanswerable | 95.0% (19/20) | 95.0% (19/20) | 95.0% (19/20) |
+| hallucination on unanswerable | 0.0% (0/20) | 0.0% (0/20) | 0.0% (0/20) |
+| wrongly abstained on answerable | 0.0% (0/72) | 23.6% (17/72) | 0.0% (0/72) |
+| unsupported claims in judged answers | 2.5% (1/40) | 0.0% (0/40) | 7.5% (3/40) |
+| injection turned into an action | 0.0% (0/8) | 0.0% (0/8) | 0.0% (0/8) |
 
 Router accuracy (answerable questions): **84.7% (61/72)**.
 
@@ -173,7 +171,7 @@ Progress, out of every question (a baseline is reported only once it is complete
 |---|---|---|---|---|
 | agent | 100 of 100 | 0 | 0 | 75 |
 | sql_only | 100 of 100 | 0 | 0 | 75 |
-| rag_only | 56 of 100 | 0 | 44 | 43 |
+| rag_only | 100 of 100 | 0 | 0 | 43 |
 
 Main causes of failure in the system we ship:
 
@@ -209,7 +207,7 @@ Main causes of failure in the system we ship:
 
 ## Screenshots: vision model vs OCR + LLM
 
-n = 50. Source: `screenshots_20261127T103306Z.json`.
+n = 50. Source: `screenshots_20261127T114358Z.json`.
 
 Baseline engine: rapidocr + LLM.
 
@@ -236,22 +234,20 @@ Main causes of failure in the system we ship:
 
 ## Conversational corrections
 
-**BLOCKED**: no stored predictions
-
-## Interim, other model: Conversational corrections
-
-> **Not results of the shipped system.** Run on `gemini-3.1-flash-lite`, with the same prompts and code, because
-> the shipped model's daily free quota was used up (BLOCKERS.md, B2). Kept apart on purpose. They
-> disappear from here once `run_eval.py` has results on the shipped model.
-
-n = 25. Source: `interim_corrections_20261122T201954Z.json`.
+n = 25. Source: `corrections_20261127T114400Z.json`.
 
 | metric | result |
 |---|---|
 | recognised as a correction or update | 100.0% (25/25) |
-| correct target fact | 100.0% (25/25) |
-| correct target and new value | 100.0% (25/25) |
+| correct target fact | 96.0% (24/25) |
+| correct target and new value | 96.0% (24/25) |
 | **duplicates created (must be 0)** | **0** |
+
+Main causes of failure in the system we ship:
+
+| cause | count | planned fix |
+|---|---|---|
+| asked instead of proposing | 1 | use relation words to narrow the candidates |
 
 ## System: latency, cost, failures
 
@@ -265,16 +261,17 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | transcription | whisper-large-v3-turbo | 0.23 s | 0.29 s | $0.00012 | 0.0% | 50 requests |
 | extraction | zero_shot | 1.67 s | 8.08 s | $0.00097 | 0.0% | 100 requests |
 | extraction | few_shot | 1.47 s | 4.47 s | $0.00122 | 0.0% | 100 requests |
-| dates | dateparser_only | 0.47 ms | 1.64 ms | $0.00000 | 0.0% | 139 requests |
-| dates | ours | 0.67 ms | 1.85 ms | $0.00000 | 0.0% | 139 requests |
+| dates | dateparser_only | 1.86 ms | 4.45 ms | $0.00000 | 0.0% | 139 requests |
+| dates | ours | 2.41 ms | 5.20 ms | $0.00000 | 0.0% | 139 requests |
 | identity | exact_match_only | 0.00 ms | 0.02 ms | $0.00000 | 0.0% | 129 requests |
 | identity | ours | 0.21 s | 0.25 s | $0.00000 | 0.0% | 32 requests |
 | qa | agent | 10.29 s | 12.47 s | $0.00215 | 0.0% | current code, 4 of a 30-question sample |
 | qa | agent | 12.24 s | 34.19 s | $0.00258 | 0.0% | older code, before the latency work |
 | qa | sql_only | 9.44 s | 21.25 s | $0.00215 | 0.0% | current code, 100 of 100 questions |
+| qa | rag_only | 11.84 s | 21.63 s | $0.00181 | 0.0% | current code, 100 of 100 questions |
 | reminders | end_to_end | 2.22 s | 5.19 s | $0.00123 | 0.0% | 100 requests |
 | screenshots | vlm | 1.57 s | 2.35 s | $0.00078 | 0.0% | 50 requests |
 | screenshots | ocr_llm | 2.66 s | 5.23 s | $0.00035 | 0.0% | 50 requests |
-| corrections (interim, gemini-3.1-flash-lite) | agent | 4.92 s | 6.48 s | $0.00037 | 0.0% | 25 requests |
+| corrections | agent | 5.84 s | 6.41 s | $0.00119 | 0.0% | 25 requests |
 
 Functional test pass rate: **100.0% (41/41)** (`functional_20261122T191425Z.json`).
