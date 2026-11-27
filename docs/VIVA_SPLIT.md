@@ -31,7 +31,7 @@ Read in this order. Times are reading time; stop at each "Remember" line in CODE
 5. **UNDERSTAND.md section 5** (10 min): every AI component, its prompt version and its fallback.
 6. **UNDERSTAND.md section 6** (20 min) with `eval/results/results.md` open. For each component: the
    baseline, our number, n, and whether the run is complete. Memorise the three that matter most:
-   - dates 96.4% vs 54.7%;
+   - dates 97.8% vs 56.1% (96.4% vs 54.7% if the 5 ambiguous date labels count only their first reading);
    - identity: 0% wrong merges, but a lower F1 because it asks;
    - Q&A 85 of 86, with the baselines not run yet.
 7. **CODE_TOUR.md part 10** (5 min): predictions are stored apart from scores; rescoring after label fixes

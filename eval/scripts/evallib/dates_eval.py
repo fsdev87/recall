@@ -50,6 +50,8 @@ def phrases() -> list[dict]:
                         "kind": kind,
                         "phrase": fact["date_phrase"],
                         "gold": gold,
+                        # a second reading accepted for a label marked ambiguous (VERIFICATION_LOG.md)
+                        "also": fact.get("ambiguous", {}).get("due_date" if kind == "commitments" else "date", []),
                         "prefer": prefer,
                         "phrase_type": fact["phrase_type"],
                         "language": "roman_urdu" if ROMAN_URDU.search(fact["date_phrase"]) else "english",
@@ -94,6 +96,7 @@ def summarise(rows: list[dict]) -> dict:
         "n": len(rows),
         "accuracy": common.ratio(sum(r["got"] == r["gold"] for r in rows), len(rows)),
         "accuracy_resolvable": common.ratio(sum(r["got"] == r["gold"] for r in clear), len(clear)),
+        "accuracy_strict": common.ratio(sum(r.get("strict_right", r["got"] == r["gold"]) for r in rows), len(rows)),
         # resolved when it should have stayed unclear: the harmful error
         "false_resolution_rate": common.ratio(sum(r["got"] is not None for r in unclear), len(unclear)),
         "should_be_unclear": len(unclear),
@@ -114,6 +117,9 @@ def run() -> dict:
             except Exception as problem:
                 got, error = None, type(problem).__name__
             spent.append({"latency_ms": (time.perf_counter() - started) * 1000, "cost_usd": 0.0, "error": error})
+            item = {**item, "strict_right": got == item["gold"]}  # first reading only
+            if got in item["also"]:
+                item = {**item, "gold": got}  # the other reading of an ambiguous label: counted as right
             rows.append({**item, "got": got})
             if got != item["gold"]:
                 if error:

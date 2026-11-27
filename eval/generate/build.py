@@ -128,6 +128,18 @@ def read_fact(kind: str, body: str, persona: dict, entry: dict) -> None:
             "phrase_type": goldcalc.phrase_type(rule),
         }
 
+    def also(fact: dict, part: str, date_field: str) -> None:
+        # "also type=m" / "also date=-1" / "also date=?": a second reading the text equally supports. The label
+        # is marked ambiguous and the scorers accept either value (VERIFICATION_LOG.md, re-examination).
+        field, value = part[len("also "):].split("=", 1)
+        if field == "type":
+            fact.setdefault("ambiguous", {}).setdefault("event_type", []).append(EVENT_TYPES[value])
+        elif field == "date":
+            day = goldcalc.day_of(value, said_on, anchors)
+            fact.setdefault("ambiguous", {}).setdefault(date_field, []).append(day.isoformat() if day else None)
+        else:
+            raise ValueError(f"{entry['id']}: unknown 'also' field {field}")
+
     if kind == "E":
         type_code, modality, keys = first.split()
         people = [] if keys == "-" else keys.split(",")
@@ -151,6 +163,8 @@ def read_fact(kind: str, body: str, persona: dict, entry: dict) -> None:
                 event["place"] = part[1:]
             elif part.startswith("t="):
                 event["time_phrase"], event["time"] = part[2:].rsplit("~", 1)
+            elif part.startswith("also "):
+                also(event, part, "date")
             else:
                 event.update(dated(part))
         gold["events"].append(event)
@@ -171,6 +185,9 @@ def read_fact(kind: str, body: str, persona: dict, entry: dict) -> None:
             found = dated(rest[1])
             commitment.update(found, due_date=found["date"])
             del commitment["date"]
+        for part in rest[2:]:
+            need(part.startswith("also "), entry["id"], "unknown commitment part", part)
+            also(commitment, part, "due_date")
         gold["commitments"].append(commitment)
     elif kind == "W":
         gold["wishes"].append({"id": fact_id, "person": first, "person_surface": surfaces[first], "item": rest[0]})

@@ -60,9 +60,13 @@ def extraction(s: dict) -> list[str]:
         ("modality, LLM before the code rule", lambda v: counted(v["modality_accuracy_llm_alone"])),
         ("commitment direction accuracy", lambda v: counted(v["direction_accuracy"])),
         ("event type accuracy", lambda v: counted(v["event_type_accuracy"])),
+        ("event type, first reading only (strict)",
+         lambda v: counted(v["event_type_accuracy_strict"]) if "event_type_accuracy_strict" in v else "n/a"),
         ("event people accuracy", lambda v: counted(v["event_people_accuracy"])),
         ("date phrase copied exactly", lambda v: counted(v["date_phrase_exact"])),
         ("date right after code resolves it", lambda v: counted(v["date_end_to_end"])),
+        ("date, first reading only (strict)",
+         lambda v: counted(v["date_end_to_end_strict"]) if "date_end_to_end_strict" in v else "n/a"),
         ("zero-fact entries left empty", lambda v: counted(v["zero_fact_entries_left_empty"])),
         ("schema valid, first try", lambda v: counted(v["schema_valid_first_try"])),
         ("schema valid, after one retry", lambda v: counted(v["schema_valid_after_retry"])),
@@ -75,6 +79,8 @@ def dates(s: dict) -> list[str]:
         s,
         [
             ("accuracy (unclear counts as an answer)", lambda v: pct(v["overall"]["accuracy"])),
+            ("accuracy, first reading only (strict)",
+             lambda v: pct(v["overall"]["accuracy_strict"]) if "accuracy_strict" in v["overall"] else "n/a"),
             ("accuracy on resolvable phrases", lambda v: pct(v["overall"]["accuracy_resolvable"])),
             ("false resolution (should be unclear)", lambda v: pct(v["overall"]["false_resolution_rate"])),
             ("wrong date", lambda v: pct(v["overall"]["wrong_date_rate"])),
@@ -185,8 +191,11 @@ TITLES = {
     "corrections": "Conversational corrections",
 }
 NOTES = {
-    "extraction": "Attribute rows are scored on matched facts. Matching rules are in `evallib/extraction.py`.",
-    "dates": "Run on gold phrases, so extraction mistakes are not counted here.",
+    "extraction": "Attribute rows are scored on matched facts. Matching rules are in `evallib/extraction.py`. "
+    "8 labels the text supports two ways are marked ambiguous and accept either reading; the strict rows count "
+    "only the first reading (`eval/datasets/VERIFICATION_LOG.md`).",
+    "dates": "Run on gold phrases, so extraction mistakes are not counted here. 5 ambiguous date labels accept "
+    "either reading; the strict row counts only the first.",
     "identity": "Run on gold mentions in time order. The simulated user corrects each before the next.",
     "qa": "Run on gold memory. Exact, temporal and conflict answers and abstention are checked in code, "
     "the rest by `gemini-3.1-flash-lite` with `eval/judge_prompt.md`. Hallucination counts an answer "

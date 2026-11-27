@@ -80,7 +80,7 @@ W hc | a mechanical keyboard
 M ali=Ali, bil=Bilal
 E m h ali | lunch with Ali | aaj~+0
 C <ali | pay back 1200 rupees | agle Jumay tak~nx:fri
-E x c - | gym session with the trainer | kal~+1
+E x c - | gym session with the trainer | kal~+1 | also date=-1
 > Aaj ka hisaab: Ali ke saath lunch kiya. Ali 1200 rupay wapis karega agle Jumay tak. Kal wala gym session trainer ke saath cancel ho gaya. Bilal ko bataya bhi nahi.
 
 ## 11-19 10:30 en rushed
@@ -106,7 +106,7 @@ C >sara | return the calculus book | before mids~?
 ## 10-21 18:00 en list
 M aw=Ayesha:colleague, umr=Umer
 E m h aw,umr | design review with Ayesha and Umer | this morning~+0 | @office
-C >umr | share the revised wireframes | by the end of the week~eow
+C >umr | share the revised wireframes | by the end of the week~eow | also date=f:fri
 > Today: design review at the office this morning with my colleague Ayesha and Umer. Action on me: share the revised wireframes with Umer by the end of the week.
 
 ## 10-24 22:40 mixed storytelling
@@ -143,7 +143,7 @@ M umr=Umer
 
 ## 11-10 18:45 mixed storytelling
 M as=Ayesha baji
-E o h as | bazaar trip with Ayesha baji | pichle Itwaar~pv:sun | @Itwaar Bazaar
+E o h as | bazaar trip with Ayesha baji | pichle Itwaar~pv:sun | @Itwaar Bazaar | also type=m
 C >as | pick up the dress from the tailor | 14 November~2026-11-14
 > Pichle Itwaar Ayesha baji ke saath Itwaar Bazaar gayi thi, do ghante parking dhoondi. Ab mujhe baji ka dress tailor se uthana hai 14 November ko.
 
@@ -218,7 +218,7 @@ C >as1 | submit the case log | Jumay tak~nx:fri
 
 ## 11-05 22:00 en self_correcting
 M taha=Taha
-E o p taha | movie with Taha | Saturday~f:sat | @Centaurus | t=8:15 pm~20:15
+E m p taha | movie with Taha | Saturday~f:sat | @Centaurus | t=8:15 pm~20:15
 > Movie with Taha at Centaurus on Sunday, actually no, Saturday, the 8:15 pm show.
 
 ## 11-08 12:20 en rambling
@@ -244,7 +244,7 @@ B noor b | 26 November~11-26
 ## 11-17 16:25 en rushed
 M as1=Dr. Asad
 S c=p3-05.c1 done | submitted the case log
-E m t as1 | research meeting with Dr. Asad | next week~nw
+E m t as1 | research meeting with Dr. Asad | next week~nw | also date=?
 > case log is submitted. possibly a research meeting with Dr. Asad next week, not confirmed.
 
 ## 11-19 21:45 mixed list

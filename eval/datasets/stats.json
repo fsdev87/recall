@@ -47,19 +47,11 @@
     }
   },
   "transcription": {
-    "test": 60,
-    "speaker": {
-      "mustafa": 30,
-      "aleena": 30
-    },
+    "test": 50,
+    "source": "Google FLEURS test (real read speech, not ours); see transcription/public/SOURCES.md",
     "language": {
-      "en": 36,
-      "mixed": 24
-    },
-    "noise": {
-      "none": 23,
-      "low": 22,
-      "high": 15
+      "en": 25,
+      "ur": 25
     }
   },
   "screenshots": {

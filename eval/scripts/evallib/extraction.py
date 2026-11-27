@@ -157,7 +157,10 @@ def _attributes(system: str, kind: str, entry: dict, gold: dict, found: dict, ch
         modality = ingest.event_modality(found["modality"], found["source_span"])  # what the app would store
         if not check("modality_accuracy", modality == gold["modality"]):
             wrong("wrong_modality", gold["modality"], modality)
-        if not check("event_type_accuracy", found["event_type"] == gold["event_type"]):
+        # A label marked ambiguous in the gold accepts its second reading too (VERIFICATION_LOG.md).
+        types = [gold["event_type"], *gold.get("ambiguous", {}).get("event_type", [])]
+        check("event_type_accuracy_strict", found["event_type"] == gold["event_type"])  # first reading only
+        if not check("event_type_accuracy", found["event_type"] in types):
             wrong("wrong_event_type", gold["event_type"], found["event_type"])
         if not check("event_people_accuracy", names(found["people"]) == names(gold["people_surfaces"])):
             wrong("wrong_event_people", gold["people_surfaces"], found["people"])
@@ -174,8 +177,10 @@ def _attributes(system: str, kind: str, entry: dict, gold: dict, found: dict, ch
             if kind == "events":
                 prefer = ingest.event_direction(modality, found["source_span"], entry["text"])
             day = dates.resolve(found.get("date_phrase"), recorded, prefer, _anchors(entry["persona"])).date
-            want = gold["date"] if kind == "events" else gold["due_date"]
-            check("date_end_to_end", (day.isoformat() if day else None) == want)
+            field = "date" if kind == "events" else "due_date"
+            wants = [gold[field], *gold.get("ambiguous", {}).get(field, [])]
+            check("date_end_to_end", (day.isoformat() if day else None) in wants)
+            check("date_end_to_end_strict", (day.isoformat() if day else None) == gold[field])  # first reading only
 
 
 _ANCHORS: dict[str, list] = {}

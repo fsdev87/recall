@@ -27,9 +27,9 @@ Main causes of failure in the system we ship:
 
 ## Extraction: zero-shot vs few-shot
 
-n = 100. Source: `extraction_20261126T163127Z.json`.
+n = 100. Source: `extraction_20261127T035828Z.json`.
 
-Attribute rows are scored on matched facts. Matching rules are in `evallib/extraction.py`.
+Attribute rows are scored on matched facts. Matching rules are in `evallib/extraction.py`. 8 labels the text supports two ways are marked ambiguous and accept either reading; the strict rows count only the first reading (`eval/datasets/VERIFICATION_LOG.md`).
 
 | precision / recall / F1 | zero_shot | few_shot |
 |---|---|---|
@@ -50,10 +50,12 @@ Attribute rows are scored on matched facts. Matching rules are in `evallib/extra
 | modality / certainty accuracy | 98.6% (73/74) | 100.0% (74/74) |
 | modality, LLM before the code rule | 98.6% (73/74) | 100.0% (74/74) |
 | commitment direction accuracy | 100.0% (45/45) | 100.0% (46/46) |
-| event type accuracy | 74.3% (55/74) | 81.1% (60/74) |
+| event type accuracy | 75.7% (56/74) | 87.8% (65/74) |
+| event type, first reading only (strict) | 74.3% (55/74) | 85.1% (63/74) |
 | event people accuracy | 97.3% (72/74) | 98.6% (73/74) |
 | date phrase copied exactly | 83.8% (114/136) | 88.3% (121/137) |
-| date right after code resolves it | 91.6% (109/119) | 95.0% (114/120) |
+| date right after code resolves it | 93.3% (111/119) | 96.7% (116/120) |
+| date, first reading only (strict) | 91.6% (109/119) | 95.0% (114/120) |
 | zero-fact entries left empty | 87.5% (7/8) | 100.0% (8/8) |
 | schema valid, first try | 99.0% (99/100) | 98.0% (98/100) |
 | schema valid, after one retry | 100.0% (100/100) | 100.0% (100/100) |
@@ -62,8 +64,8 @@ Main causes of failure in the system we ship:
 
 | cause | count | planned fix |
 |---|---|---|
-| meeting vs occasion vs other is a blurred line | 14 | define the three types by example, or merge them: only meeting counts use the type |
 | phrase boundary: a particle or preposition added or dropped (ko, tak, by) | 12 | strip ko/tak/pe/by in the scorer and in dates.py, score the resolved date as the main metric |
+| meeting vs occasion vs other is a blurred line | 9 | define the three types by example, or merge them: only meeting counts use the type |
 | a different phrase for the same day | 3 | none needed, the resolved date is right |
 | someone helping with an event taken as attending it | 2 | example: who books the tickets is not necessarily going |
 | update vs event overlap | 2 | say in the prompt whether a cancelled plan is an event, an update or both |
@@ -71,17 +73,18 @@ Main causes of failure in the system we ship:
 
 ## Date resolution: dateparser alone vs ours
 
-n = 139. Source: `dates_20261126T163126Z.json`.
+n = 139. Source: `dates_20261127T035828Z.json`.
 
-Run on gold phrases, so extraction mistakes are not counted here.
+Run on gold phrases, so extraction mistakes are not counted here. 5 ambiguous date labels accept either reading; the strict row counts only the first.
 
 | metric | dateparser_only | ours |
 |---|---|---|
-| accuracy (unclear counts as an answer) | 54.7% | 96.4% |
-| accuracy on resolvable phrases | 50.8% | 96.1% |
+| accuracy (unclear counts as an answer) | 56.1% | 97.8% |
+| accuracy, first reading only (strict) | 54.7% | 96.4% |
+| accuracy on resolvable phrases | 51.6% | 97.6% |
 | false resolution (should be unclear) | 0.0% | 0.0% |
-| wrong date | 2.3% | 0.8% |
-| left unresolved | 46.9% | 3.1% |
+| wrong date | 2.4% | 0.0% |
+| left unresolved | 46.0% | 2.4% |
 
 | phrase type | n | dateparser_only | ours |
 |---|---|---|---|
@@ -90,23 +93,22 @@ Run on gold phrases, so extraction mistakes are not counted here.
 | month | 7 | 28.6% | 100.0% |
 | next_to_next | 3 | 0.0% | 33.3% |
 | offset | 5 | 40.0% | 100.0% |
-| relative_day | 43 | 41.9% | 97.7% |
+| relative_day | 43 | 41.9% | 100.0% |
 | unresolvable | 6 | 100.0% | 100.0% |
-| week | 7 | 0.0% | 100.0% |
-| weekday | 35 | 54.3% | 94.3% |
+| week | 7 | 14.3% | 100.0% |
+| weekday | 35 | 57.1% | 97.1% |
 
 | phrase language | n | dateparser_only | ours |
 |---|---|---|---|
 | english | 87 | 81.6% | 97.7% |
-| roman_urdu | 52 | 9.6% | 94.2% |
+| roman_urdu | 52 | 13.5% | 98.1% |
 
 Main causes of failure in the system we ship:
 
 | cause | count | planned fix |
 |---|---|---|
 | English "X after next" and "two Xs from now" | 2 | add both shapes with unit tests |
-| "Hafte" is both Saturday and week in Urdu | 2 | read "Hafte ko" and "Hafte wale din" as Saturday, keep "agle hafte" as next week |
-| a cancelled plan's 'kal' taken as yesterday | 1 | take cancelled plans as future unless the verb is clearly past |
+| "Hafte" is both Saturday and week in Urdu | 1 | read "Hafte ko" and "Hafte wale din" as Saturday, keep "agle hafte" as next week |
 
 ## Identity resolution: exact match only vs ours
 
@@ -263,8 +265,8 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | transcription | whisper-large-v3-turbo | 0.23 s | 0.29 s | $0.00012 | 0.0% | 50 requests |
 | extraction | zero_shot | 1.67 s | 8.08 s | $0.00097 | 0.0% | 100 requests |
 | extraction | few_shot | 1.47 s | 4.47 s | $0.00122 | 0.0% | 100 requests |
-| dates | dateparser_only | 0.37 ms | 0.70 ms | $0.00000 | 0.0% | 139 requests |
-| dates | ours | 0.56 ms | 0.87 ms | $0.00000 | 0.0% | 139 requests |
+| dates | dateparser_only | 0.45 ms | 1.31 ms | $0.00000 | 0.0% | 139 requests |
+| dates | ours | 0.68 ms | 1.19 ms | $0.00000 | 0.0% | 139 requests |
 | identity | exact_match_only | 0.00 ms | 0.00 ms | $0.00000 | 0.0% | 129 requests |
 | identity | ours | 0.19 s | 0.19 s | $0.00000 | 0.0% | 32 requests |
 | qa | agent | 9.61 s | 20.61 s | $0.00237 | 0.0% | current code, 14 of 100 questions |

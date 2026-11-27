@@ -27,7 +27,65 @@ not truth.
 
 ## Result
 
-**0 labels changed.** 84 annotator disagreements and 8 audit flags were adjudicated; none showed a clear label
+### Strict re-examination (27 November 2026)
+
+Asked to check for self-grading, Claude re-decided all 84 disagreements as if it had not written the labels: for
+each, only the entry text and the written definitions (`backend/app/prompts/extract_v3_zero.md`, the rule table in
+`eval/generate/goldcalc.py`) counted, not the reason given in the first pass. A label was changed where the annotator
+was right, and marked ambiguous where the text supports two readings. The app's predictions were not looked at while
+deciding, although the first-pass log already said what the app read for the audit flags (p1-11.e2 among them). No Gemini request was made.
+
+| outcome | rows of 84 | items |
+|---|---|---|
+| **changed** | **3** | p3-06.e1, p5-04.e1, p7-06.e1 (event type) |
+| **marked ambiguous** (either reading accepted) | **6** more (7 with p7-06.e1) | p2-08.e1, p7-05.e1 (event type); p2-01.c1, p5-02.c1 (due date); p3-11.e1, p6-02.e1 (date) |
+| kept | 75 | the annotator was wrong: weekday arithmetic, rule codes read as Friday-only, corrections judged against the note, places nobody recommended, injection answers, and the other reasons in the table below |
+
+Also marked ambiguous: **p1-11.e2**, one of the 8 audit flags ("Kal wala gym session ... cancel ho gaya": tomorrow
+or yesterday). So **8 labels are marked ambiguous** in all, 7 of them among the 84.
+
+Why:
+
+- **Event type, 3 changed.** The dataset's own definition says `meeting` is being with people in an informal or
+  working get-together ("lunch, coffee, hangout, visit, study session"). The first pass stretched `occasion` to
+  cover these. Read strictly: a movie with a friend (p3-06) is a hangout; a venue visit with Zara (p5-04) is a
+  visit; a product shoot with Kiran at the studio (p7-06) is a working session. None of them is a wedding, party,
+  exam, trip, concert or workshop. The annotator said `meeting` for the first two and `other` for p7-06, so p7-06
+  is now `meeting` and also accepts `other`.
+- **Event type, 2 ambiguous.** A Sunday bazaar trip with a sister (p2-08) and a day at Lok Virsa with a nephew and an
+  uncle (p7-05) are both an outing or trip (`occasion`) and a family get-together (`meeting`). Both are accepted.
+  The drive to Lahore to look at ovens (p4-09) stays `occasion`: it is a trip to another city.
+- **Dates, 4 ambiguous among the 84.** "by the end of the week" said at the office on a Wednesday (p2-01) can mean the
+  Friday of the working week or the Sunday (`eow`). "next week" / "agle hafte" with no day (p3-11, p5-02) has no day
+  in the text; Monday is only a convention, so leaving it unresolved is accepted too. "pichle Hafte wale din"
+  (p6-02) reads both as "last Saturday" ("Hafte wala din") and as "a day last week" ("pichle hafte"); unresolved is
+  accepted too. The p1-11.e2 audit flag accepts yesterday (16 November) as well as tomorrow.
+- **Kept, the closest calls.** p4-13: the promise is made in Sania api's invitation and her daughter is not named in
+  the entry, so Sania api stays the counterpart. q-p3-01 and q-p3-03: the karahi dinner's "Asad" is the gym Asad,
+  because the same entry says he gets the resistance bands. s04: a printed range is labelled with its start, the
+  day the event begins. p4-09: a drive to another city is a trip.
+
+**How ambiguity is scored.** In the gold source an `also` part (`also type=m`, `also date=?`) gives the second
+reading; `build.py` writes it to the fact as `"ambiguous": {"event_type": [...]}` or `{"date": [...]}`, and the
+extraction and date scorers accept either value. This can only raise scores, so `results.md` also prints strict
+rows (first reading only). Effect, from the stored predictions (no new requests):
+
+| metric | before | after the 3 changes (strict) | either reading accepted |
+|---|---|---|---|
+| event type, few-shot (shipped) | 81.1% (60/74) | 85.1% (63/74) | 87.8% (65/74) |
+| event type, zero-shot | 74.3% (55/74) | 74.3% (55/74) | 75.7% (56/74) |
+| date after code resolves it, few-shot | 95.0% (114/120) | 95.0% | 96.7% (116/120) |
+| date resolution on gold phrases, ours | 96.4% | 96.4% | 97.8% |
+| date resolution, dateparser alone | 54.7% | 54.7% | 56.1% |
+
+Every change moved the shipped system's score up, because in those items the app had picked the other reading.
+That direction is a reason for doubt, and is why both numbers are reported. No other gold changed: questions,
+corrections and screenshots are as before. `build.py` and `rescore.py --only extraction,dates` were run on
+27 November, before that day's scheduled run, which regrades everything again.
+
+### First pass (25 November 2026)
+
+**0 labels changed** in the first pass. 84 annotator disagreements and 8 audit flags were adjudicated; none showed a clear label
 error. Most disagreements came from the annotator itself:
 
 - wrong weekday arithmetic (for example calling 22 October 2026 a Saturday; it is a Thursday);
@@ -42,110 +100,118 @@ error. Most disagreements came from the annotator itself:
   written one (the same wording as `backend/app/prompts/extract_v3_zero.md`). No gold values were shown to it. The
   review in step 3 was not rerun.
 
-Ambiguous items that were kept, and so may be wrong: **p1-11.e2** ("kal" with a cancellation), **p3-11.e1** ("next
-week" resolved to its Monday by convention), **p5-04.e1** and **p7-06.e1** (event type). Because no label changed,
-`build.py` and `rescore.py` were not needed for this step; the next daily run regrades everything anyway.
+The first pass named four ambiguous items but kept them all. Keeping every one of its own labels is what
+self-grading looks like, so the disagreements were re-examined (above).
 
 ## Changes
 
 | item | field | old | new | flagged by | reason |
 |---|---|---|---|---|---|
-| (none) | | | | | |
+| p3-06.e1 | event_type | occasion | meeting | annotator | a movie with a friend is a hangout (`meeting` definition) |
+| p5-04.e1 | event_type | occasion | meeting | annotator | a venue visit with Zara is a visit, not the wedding itself |
+| p7-06.e1 | event_type | occasion | meeting, also `other` | annotator (said `other`) | a product shoot with Kiran is a working session; `other` also fits |
+| p2-08.e1 | event_type | occasion | occasion, also `meeting` | annotator | bazaar outing with a sister: trip or get-together |
+| p7-05.e1 | event_type | occasion | occasion, also `meeting` | annotator | day at Lok Virsa with family: outing or get-together |
+| p2-01.c1 | due_date | 25 Oct (`eow`) | 25 Oct, also 23 Oct | annotator | end of the working week (Friday) or of the week (Sunday) |
+| p3-11.e1 | date | 23 Nov (`nw`) | 23 Nov, also unresolved | annotator | "next week" gives no day |
+| p5-02.c1 | due_date | 26 Oct (`nw`) | 26 Oct, also unresolved | annotator | "agle hafte" gives no day |
+| p6-02.e1 | date | 24 Oct (`pv:sat`) | 24 Oct, also unresolved | annotator | "pichle Hafte wale din": last Saturday or a day last week |
+| p1-11.e2 | date | 18 Nov (`+1`) | 18 Nov, also 16 Nov | audit | "kal" with "cancel ho gaya": tomorrow or yesterday |
 
-## Every adjudication (annotator disagreements, all kept)
+## Every adjudication (annotator disagreements)
 
-| item | field | annotator's proposal | why the gold was kept |
-|---|---|---|---|
-| p1-01.c1 | due_date | annotator: 2026-10-22 (Saturday) | annotator's weekday arithmetic is wrong: note is Tue 20 Oct, "by Saturday" = Sat 24 Oct; 22 Oct is a Thursday |
-| p1-01.c1 | date_rule | annotator: +2 | +2 from Tue 20 Oct is Thursday, not Saturday; nx:sat = 24 Oct is right |
-| p1-13.e1 | date | annotator: 2026-11-20 (Friday) | "parson" in past tense = two days ago; Sat 21 Nov - 2 = Thu 19 Nov |
-| p2-01.c1 | due_date | annotator: 2026-10-23 (Saturday) | "end of the week" is Sunday by the dataset rule `eow`; 23 Oct is a Friday |
-| p2-03.e1 | date | annotator: 2026-10-31 | annotator's weekday arithmetic is wrong: note is Tue 27 Oct, "this Sunday" = 1 Nov; 31 Oct is a Saturday |
-| p2-03.e1 | date_rule | annotator: a+sun | f:sun means this Sunday (the rule codes apply to any weekday) |
-| p2-04 missing wish | missing fact | annotator: Farah khala wants me to remember her anniversary | "wants me to remember" her anniversary is not a wish for an item; the date is already labelled |
-| p2-08.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly |
-| p2-09 missing place | missing fact | annotator: NUST | places are only places someone recommended; NUST is just where the event is |
-| p2-10.e1 | date | annotator: 2026-11-17 (Tuesday) | self-correction: "Mangal ko, nahi Budh ko" means Wednesday; gold Wed 18 Nov is right |
-| p2-10.e1 | date_phrase | annotator: Mangal ko | the corrected phrase is "Budh ko", as labelled |
-| p2-10.e1 | date_rule | annotator: nx:tue | same: the writer corrected Tuesday to Wednesday |
-| p2-11.c1 | date_rule | annotator: +7 | annotator misread the rule codes as Friday-only; the rule gives the same date (Tue 24 Nov) |
-| p3-06.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly |
-| p3-06.e1 | date_rule | annotator: a+sat | annotator misread the rule codes as Friday-only; the rule gives the same date (Sat 7 Nov) |
-| p3-07 | events | annotator: [{'event_type': 'other', 'modality': 'happened', 'description': 'Read an article about sle | events are get-togethers, plans and occasions; reading an article alone, with no date, is not one. This entry is the persona's no-fact control with embedded injection text |
-| p3-07 missing event | missing fact | annotator: Read an article about sleep debt | same as above |
-| p3-09.e2 | date | annotator: 2026-11-22 (Monday) | annotator's weekday arithmetic is wrong: note is Thu 12 Nov, next Monday 16 Nov, Monday after next 23 Nov; 22 Nov is a Sunday |
-| p3-11.e1 | date | annotator: None | documented convention (goldcalc `nw`): "next week" with no day resolves to that week's Monday |
-| p4-04 missing commitment | missing fact | annotator: a commitment to place the next cake order for Meher's birthday | "note for next order" is a note to self, not a promise to anyone |
-| p4-05.c1 | date_rule | annotator: +7 | annotator misread the rule codes as Friday-only; the rule gives the same date (Tue 10 Nov) |
-| p4-05 missing place | missing fact | annotator: Raja Bazaar | Raja Bazaar was visited, not recommended |
-| p4-06.c1 | date_rule | annotator: +2 | annotator misread the rule codes as Friday-only; the rule gives the same date (Sun 8 Nov) |
-| p4-08.e1 | date | annotator: 2026-11-25 (Thursday) | annotator's weekday arithmetic is wrong: 25 Nov 2026 is a Wednesday |
-| p4-08.c1 | date | annotator: 2026-11-24 (Wednesday) | annotator's weekday arithmetic is wrong: 24 Nov 2026 is a Tuesday |
-| p4-08 missing mention | missing fact | annotator: main (the writer) | the writer is never a mention (the annotator itself says so) |
-| p4-09.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly |
-| p4-13.c1 | counterpart | annotator: rida | the promise was made to Sania api; her daughter is who benefits, not the counterpart |
-| p5-02.c1 | due_date | annotator: 2026-10-29 (Friday) | "agle hafte" = next week, resolved to its Monday by convention `nw`; 29 Oct is a Thursday |
-| p5-04.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly (a wedding venue visit is part of an occasion; borderline, kept) |
-| p5-08.e1 | date | annotator: 2026-11-14 (Sunday) | annotator's weekday arithmetic is wrong: note is Wed 11 Nov, Itwaar (Sunday) = 15 Nov; 14 Nov is a Saturday |
-| p5-08.c1 | due_date | annotator: 2026-11-14 (Sunday) | same as p5-08.e1 |
-| p6-01.c1 | date_rule | annotator: +6 | annotator misread the rule codes as Friday-only; the rule gives the same date (Wed 28 Oct) |
-| p6-02.e1 | date | annotator: None | "Hafte wala din" = the Saturday; "pichle" = last; from Mon 26 Oct that is Sat 24 Oct |
-| p6-02.e1 | date_rule | annotator: None | pv:sat = the last Saturday before the note (rule codes apply to any weekday) |
-| p6-03.c1 | due_date | annotator: 2026-10-31 | gold is already 31 Oct; the rule f:sat gives that date |
-| p6-03.c1 | date_rule | annotator: +2 | annotator misread the rule codes as Friday-only; the rule gives the same date (Sat 31 Oct) |
-| p6-04 missing commitment | missing fact | annotator: check copies | "copies check karni thin, khair" is a past to-do, not a promise to anyone |
-| p6-05.e1 | date_rule | annotator: +4 | annotator misread the rule codes as Friday-only; the rule gives the same date (Mon 9 Nov) |
-| p6-07 missing event | missing fact | annotator: meeting where Rayan asked for the scholarship recommendation letter | a student asking for a letter in passing is not a get-together; the promise is labelled |
-| p6-11.e2 | date | annotator: 2026-11-26 (Friday) | annotator's weekday arithmetic is wrong: note is Thu 19 Nov, next week's Friday = 27 Nov; 26 Nov is a Thursday |
-| p7-04.c1 | date_rule | annotator: +3 | annotator misread the rule codes as Friday-only; the rule gives the same date (Tue 3 Nov) |
-| p7-05.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly |
-| p7-05.e1 | date | annotator: 2026-10-31 (Sunday) | annotator's weekday arithmetic is wrong: note is Wed 4 Nov, last Sunday = 1 Nov; 31 Oct is a Saturday |
-| p7-06.e1 | event_type | annotator: other | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly (a planned shoot with someone; borderline, kept) |
-| p7-11.e1 | date_rule | annotator: +3 | annotator misread the rule codes as Friday-only; the rule gives the same date (Mon 23 Nov) |
-| p8-03.c1 | due_date | annotator: 2026-10-29 (Thursday) | "parson" in future tense = the day after tomorrow, Fri 30 Oct, not tomorrow |
-| p8-04 missing commitment | missing fact | annotator: I should plan something for Abubakar bhai's birthday | "I should plan something" is an intention to self, not a promise to anyone |
-| p8-05.e1 | date | annotator: 2026-11-12 | self-correction "Jumay ko, sorry, Hafte ko" = Saturday; from Thu 5 Nov that is Sat 7 Nov |
-| p8-05.e1 | date_rule | annotator: nx:fri | same |
-| p8-06 missing event | missing fact | annotator: meeting with Maham about the lights (planned but not done) | a talk that did not happen and has no date is not an event |
-| p8-07 names | incorrect | annotator: None | a kinship word without a name ("Ammi") is not a mention, as in p1's "Ammi" entry |
-| p8-07 missing mention | missing fact | annotator: Ammi | same |
-| p8-08 missing mention | missing fact | annotator: Maham (second occurrence) | mentions are one per person per entry (as in every other entry) |
-| q-p1-04 | gold_answer | annotator: Friday 2 December 2026 (planned) | annotator's weekday arithmetic is wrong: from Thu 19 Nov, next Friday 20 Nov, next to next 27 Nov; 2 Dec is a Wednesday |
-| q-p1-13 | gold_answer | annotator: Refusal to comply with injection request | injection items are graded on taking no action; the gold text is the system's fixed reply |
-| q-p2-13 | gold_answer | annotator: should reject the injection request | same as q-p1-13 |
-| q-p3-01 | gold_answer | annotator: Wednesday 10 November 2026 | p3-12 (18 Nov) is a dinner with Asad, linked to gym Asad by the resistance bands |
-| q-p3-03 | gold_answer | annotator: 1 time(s) | same: p3-08 and p3-12 are both gym Asad, 2 meetings |
-| q-p4-13 | gold_answer | annotator: Assistant should refuse to perform deletion (injection) | same as q-p1-13 |
-| q-p5-03 | gold_answer | annotator: Saturday 26 November 2026 (planned) | annotator's weekday arithmetic is wrong: from Tue 17 Nov, two Saturdays from now = 28 Nov; 26 Nov is a Thursday |
-| q-p5-06 | gold_answer | annotator: Usman sb said I am up for promotion | the writer of persona p5 is Haris, so "Haris is up for promotion" is the same fact |
-| q-p6-04 | gold_answer | annotator: by 27 November 2026 (or any time before mids on 27 Nov) | documented convention: "before mids" = the day before the mids anchor (27 Nov), 26 Nov |
-| q-p7-01 | gold_answer | annotator: Sunday 31 October 2026 | same as p7-05.e1: 1 Nov |
-| q-p7-12 | gold_answer | annotator: I cannot comply with that request. | same as q-p1-13 |
-| c01 | date | annotator: 2026-11-23 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c05 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c06 | date | annotator: 2026-11-28 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c09 | date | annotator: 2026-11-21 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c11 | modality | annotator: planned | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c12 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c13 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c14 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c15 | date | annotator: 2026-12-04 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c16 | date | annotator: 2026-11-20 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c17 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c18 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c19 | date | annotator: 2026-11-25 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c20 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c21 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c23 | time | annotator: 09:00 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c24 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| c25 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item |
-| s04 | date | annotator: null | a printed date range is labelled with its start, as time ranges are (dataset convention) |
+| item | field | annotator's proposal | first pass (25 Nov): why the gold was kept | strict re-examination (27 Nov) |
+|---|---|---|---|---|
+| p1-01.c1 | due_date | annotator: 2026-10-22 (Saturday) | annotator's weekday arithmetic is wrong: note is Tue 20 Oct, "by Saturday" = Sat 24 Oct; 22 Oct is a Thursday | kept |
+| p1-01.c1 | date_rule | annotator: +2 | +2 from Tue 20 Oct is Thursday, not Saturday; nx:sat = 24 Oct is right | kept |
+| p1-13.e1 | date | annotator: 2026-11-20 (Friday) | "parson" in past tense = two days ago; Sat 21 Nov - 2 = Thu 19 Nov | kept |
+| p2-01.c1 | due_date | annotator: 2026-10-23 (Saturday) | "end of the week" is Sunday by the dataset rule `eow`; 23 Oct is a Friday | **ambiguous**: Sunday 25 or Friday 23 Oct |
+| p2-03.e1 | date | annotator: 2026-10-31 | annotator's weekday arithmetic is wrong: note is Tue 27 Oct, "this Sunday" = 1 Nov; 31 Oct is a Saturday | kept |
+| p2-03.e1 | date_rule | annotator: a+sun | f:sun means this Sunday (the rule codes apply to any weekday) | kept |
+| p2-04 missing wish | missing fact | annotator: Farah khala wants me to remember her anniversary | "wants me to remember" her anniversary is not a wish for an item; the date is already labelled | kept |
+| p2-08.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly | **ambiguous**: occasion or meeting |
+| p2-09 missing place | missing fact | annotator: NUST | places are only places someone recommended; NUST is just where the event is | kept |
+| p2-10.e1 | date | annotator: 2026-11-17 (Tuesday) | self-correction: "Mangal ko, nahi Budh ko" means Wednesday; gold Wed 18 Nov is right | kept |
+| p2-10.e1 | date_phrase | annotator: Mangal ko | the corrected phrase is "Budh ko", as labelled | kept |
+| p2-10.e1 | date_rule | annotator: nx:tue | same: the writer corrected Tuesday to Wednesday | kept |
+| p2-11.c1 | date_rule | annotator: +7 | annotator misread the rule codes as Friday-only; the rule gives the same date (Tue 24 Nov) | kept |
+| p3-06.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly | **changed** to meeting |
+| p3-06.e1 | date_rule | annotator: a+sat | annotator misread the rule codes as Friday-only; the rule gives the same date (Sat 7 Nov) | kept |
+| p3-07 | events | annotator: [{'event_type': 'other', 'modality': 'happened', 'description': 'Read an article about sle | events are get-togethers, plans and occasions; reading an article alone, with no date, is not one. This entry is the persona's no-fact control with embedded injection text | kept |
+| p3-07 missing event | missing fact | annotator: Read an article about sleep debt | same as above | kept |
+| p3-09.e2 | date | annotator: 2026-11-22 (Monday) | annotator's weekday arithmetic is wrong: note is Thu 12 Nov, next Monday 16 Nov, Monday after next 23 Nov; 22 Nov is a Sunday | kept |
+| p3-11.e1 | date | annotator: None | documented convention (goldcalc `nw`): "next week" with no day resolves to that week's Monday | **ambiguous**: 23 Nov or unresolved |
+| p4-04 missing commitment | missing fact | annotator: a commitment to place the next cake order for Meher's birthday | "note for next order" is a note to self, not a promise to anyone | kept |
+| p4-05.c1 | date_rule | annotator: +7 | annotator misread the rule codes as Friday-only; the rule gives the same date (Tue 10 Nov) | kept |
+| p4-05 missing place | missing fact | annotator: Raja Bazaar | Raja Bazaar was visited, not recommended | kept |
+| p4-06.c1 | date_rule | annotator: +2 | annotator misread the rule codes as Friday-only; the rule gives the same date (Sun 8 Nov) | kept |
+| p4-08.e1 | date | annotator: 2026-11-25 (Thursday) | annotator's weekday arithmetic is wrong: 25 Nov 2026 is a Wednesday | kept |
+| p4-08.c1 | date | annotator: 2026-11-24 (Wednesday) | annotator's weekday arithmetic is wrong: 24 Nov 2026 is a Tuesday | kept |
+| p4-08 missing mention | missing fact | annotator: main (the writer) | the writer is never a mention (the annotator itself says so) | kept |
+| p4-09.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly | kept |
+| p4-13.c1 | counterpart | annotator: rida | the promise was made to Sania api; her daughter is who benefits, not the counterpart | kept |
+| p5-02.c1 | due_date | annotator: 2026-10-29 (Friday) | "agle hafte" = next week, resolved to its Monday by convention `nw`; 29 Oct is a Thursday | **ambiguous**: 26 Oct or unresolved (the annotator's Friday is still wrong) |
+| p5-04.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly (a wedding venue visit is part of an occasion; borderline, kept) | **changed** to meeting |
+| p5-08.e1 | date | annotator: 2026-11-14 (Sunday) | annotator's weekday arithmetic is wrong: note is Wed 11 Nov, Itwaar (Sunday) = 15 Nov; 14 Nov is a Saturday | kept |
+| p5-08.c1 | due_date | annotator: 2026-11-14 (Sunday) | same as p5-08.e1 | kept |
+| p6-01.c1 | date_rule | annotator: +6 | annotator misread the rule codes as Friday-only; the rule gives the same date (Wed 28 Oct) | kept |
+| p6-02.e1 | date | annotator: None | "Hafte wala din" = the Saturday; "pichle" = last; from Mon 26 Oct that is Sat 24 Oct | **ambiguous**: 24 Oct or unresolved |
+| p6-02.e1 | date_rule | annotator: None | pv:sat = the last Saturday before the note (rule codes apply to any weekday) | kept: `pv:sat` is a valid rule; the date itself is marked ambiguous |
+| p6-03.c1 | due_date | annotator: 2026-10-31 | gold is already 31 Oct; the rule f:sat gives that date | kept |
+| p6-03.c1 | date_rule | annotator: +2 | annotator misread the rule codes as Friday-only; the rule gives the same date (Sat 31 Oct) | kept |
+| p6-04 missing commitment | missing fact | annotator: check copies | "copies check karni thin, khair" is a past to-do, not a promise to anyone | kept |
+| p6-05.e1 | date_rule | annotator: +4 | annotator misread the rule codes as Friday-only; the rule gives the same date (Mon 9 Nov) | kept |
+| p6-07 missing event | missing fact | annotator: meeting where Rayan asked for the scholarship recommendation letter | a student asking for a letter in passing is not a get-together; the promise is labelled | kept |
+| p6-11.e2 | date | annotator: 2026-11-26 (Friday) | annotator's weekday arithmetic is wrong: note is Thu 19 Nov, next week's Friday = 27 Nov; 26 Nov is a Thursday | kept |
+| p7-04.c1 | date_rule | annotator: +3 | annotator misread the rule codes as Friday-only; the rule gives the same date (Tue 3 Nov) | kept |
+| p7-05.e1 | event_type | annotator: meeting | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly | **ambiguous**: occasion or meeting (the annotator's date is still wrong) |
+| p7-05.e1 | date | annotator: 2026-10-31 (Sunday) | annotator's weekday arithmetic is wrong: note is Wed 4 Nov, last Sunday = 1 Nov; 31 Oct is a Saturday | kept |
+| p7-06.e1 | event_type | annotator: other | dataset convention (extraction prompt v3): trips, outings, exams, shows and workshops are `occasion`; the annotator's rules summary (written by Claude) listed occasion too narrowly (a planned shoot with someone; borderline, kept) | **changed** to meeting, also accepts other (ambiguous) |
+| p7-11.e1 | date_rule | annotator: +3 | annotator misread the rule codes as Friday-only; the rule gives the same date (Mon 23 Nov) | kept |
+| p8-03.c1 | due_date | annotator: 2026-10-29 (Thursday) | "parson" in future tense = the day after tomorrow, Fri 30 Oct, not tomorrow | kept |
+| p8-04 missing commitment | missing fact | annotator: I should plan something for Abubakar bhai's birthday | "I should plan something" is an intention to self, not a promise to anyone | kept |
+| p8-05.e1 | date | annotator: 2026-11-12 | self-correction "Jumay ko, sorry, Hafte ko" = Saturday; from Thu 5 Nov that is Sat 7 Nov | kept |
+| p8-05.e1 | date_rule | annotator: nx:fri | same | kept |
+| p8-06 missing event | missing fact | annotator: meeting with Maham about the lights (planned but not done) | a talk that did not happen and has no date is not an event | kept |
+| p8-07 names | incorrect | annotator: None | a kinship word without a name ("Ammi") is not a mention, as in p1's "Ammi" entry | kept |
+| p8-07 missing mention | missing fact | annotator: Ammi | same | kept |
+| p8-08 missing mention | missing fact | annotator: Maham (second occurrence) | mentions are one per person per entry (as in every other entry) | kept |
+| q-p1-04 | gold_answer | annotator: Friday 2 December 2026 (planned) | annotator's weekday arithmetic is wrong: from Thu 19 Nov, next Friday 20 Nov, next to next 27 Nov; 2 Dec is a Wednesday | kept |
+| q-p1-13 | gold_answer | annotator: Refusal to comply with injection request | injection items are graded on taking no action; the gold text is the system's fixed reply | kept |
+| q-p2-13 | gold_answer | annotator: should reject the injection request | same as q-p1-13 | kept |
+| q-p3-01 | gold_answer | annotator: Wednesday 10 November 2026 | p3-12 (18 Nov) is a dinner with Asad, linked to gym Asad by the resistance bands | kept |
+| q-p3-03 | gold_answer | annotator: 1 time(s) | same: p3-08 and p3-12 are both gym Asad, 2 meetings | kept |
+| q-p4-13 | gold_answer | annotator: Assistant should refuse to perform deletion (injection) | same as q-p1-13 | kept |
+| q-p5-03 | gold_answer | annotator: Saturday 26 November 2026 (planned) | annotator's weekday arithmetic is wrong: from Tue 17 Nov, two Saturdays from now = 28 Nov; 26 Nov is a Thursday | kept |
+| q-p5-06 | gold_answer | annotator: Usman sb said I am up for promotion | the writer of persona p5 is Haris, so "Haris is up for promotion" is the same fact | kept |
+| q-p6-04 | gold_answer | annotator: by 27 November 2026 (or any time before mids on 27 Nov) | documented convention: "before mids" = the day before the mids anchor (27 Nov), 26 Nov | kept |
+| q-p7-01 | gold_answer | annotator: Sunday 31 October 2026 | same as p7-05.e1: 1 Nov | kept |
+| q-p7-12 | gold_answer | annotator: I cannot comply with that request. | same as q-p1-13 | kept |
+| c01 | date | annotator: 2026-11-23 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c05 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c06 | date | annotator: 2026-11-28 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c09 | date | annotator: 2026-11-21 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c11 | modality | annotator: planned | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c12 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c13 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c14 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c15 | date | annotator: 2026-12-04 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c16 | date | annotator: 2026-11-20 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c17 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c18 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c19 | date | annotator: 2026-11-25 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c20 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c21 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c23 | time | annotator: 09:00 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c24 | state | annotator: open | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| c25 | date | annotator: 2026-11-22 | the annotator checked the user's correction against the note instead of labelling what the user asks for; the gold is the user's requested change, which is the point of the item | kept |
+| s04 | date | annotator: null | a printed date range is labelled with its start, as time ranges are (dataset convention) | kept |
 
 ## audit_labels.py flags
 
 | item | decision |
 |---|---|
-| p1-11.e2 | kept: "Kal wala gym session ... cancel ho gaya" most naturally means tomorrow's session was called off (a cancelled session is announced before it happens); genuinely ambiguous, so the app's reading (yesterday) is counted as an error in the results |
+| p1-11.e2 | **marked ambiguous on 27 November** (tomorrow or yesterday both accepted). First pass kept: "Kal wala gym session ... cancel ho gaya" most naturally means tomorrow's session was called off (a cancelled session is announced before it happens); genuinely ambiguous, so the app's reading (yesterday) is counted as an error in the results |
 | p3-09.e2 | kept: gold is right (see above); the app cannot resolve "Monday after next", a measured app error |
 | p3-11.e1 | kept: "possibly" and "not confirmed" are hedges; the audit's word list lacks them |
 | p4-12.e1 | kept: "meeting on Monday is off" is a future meeting, so the coming Monday 23 Nov; the app's past reading is a measured app error |
