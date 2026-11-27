@@ -41,8 +41,8 @@ Latency failed twice more because deleting a test persona hit the database's sta
 now raises the limit for that one transaction, and the last pass timed the full 30-question sample (`e1888ab`).
 Gemini requests used on Friday: 257 of 450. **Nothing is left to evaluate.**
 
-**The complete results are on `main`, not under the tag.** Submit the main-branch link
-(https://github.com/fsdev87/recall) or decide to tag a later commit under a new name.
+**The complete results are on `main`, not under the tag, so the submission points at `main`**
+(`docs/submission/links.txt`, SUBMISSION.md item 6). Nobody pushes to main after the upload.
 
 ## What people must do (humans only)
 
