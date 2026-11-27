@@ -220,7 +220,7 @@ The first full runs were made on 22 and 23 November 2026 with `eval/scripts/run_
 | Transcription WER, Urdu (FLEURS real speech) | 56.9% (turbo) | 66.1% | 25 clips |
 | Label agreement, Cohen's kappa (two AI annotators: drafting model vs independent model) |  | 0.82 (82.6% raw agreement) | 230 labels |
 | Functional API tests |  | 41 of 41 passed | 41 cases |
-| Q&A latency p50 and p95; cost per question |  | 9.6 s and 20.6 s; US$0.0024 | current code, 14 of 100 questions |
+| Q&A latency p50 and p95; cost per question |  | 10.3 s and 12.5 s; US$0.0021 | current code, 4 of a 30-question sample |
 <!-- /sync:table10 -->
 
 On 27 November the 84 disagreements between the drafted labels and the independent AI annotator were re-examined strictly: 3 event types were changed and 8 labels the text supports two ways were marked ambiguous, so either reading is accepted. That raises the date accuracy from 96.4% to 97.8% and the few-shot event type accuracy from 85.1% to 87.8%; `results.md` shows both (`eval/datasets/VERIFICATION_LOG.md`).

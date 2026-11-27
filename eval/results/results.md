@@ -27,7 +27,7 @@ Main causes of failure in the system we ship:
 
 ## Extraction: zero-shot vs few-shot
 
-n = 100. Source: `extraction_20261127T035828Z.json`.
+n = 100. Source: `extraction_20261127T101048Z.json`.
 
 Attribute rows are scored on matched facts. Matching rules are in `evallib/extraction.py`. 8 labels the text supports two ways are marked ambiguous and accept either reading; the strict rows count only the first reading (`eval/datasets/VERIFICATION_LOG.md`).
 
@@ -73,7 +73,7 @@ Main causes of failure in the system we ship:
 
 ## Date resolution: dateparser alone vs ours
 
-n = 139. Source: `dates_20261127T035828Z.json`.
+n = 139. Source: `dates_20261127T091938Z.json`.
 
 Run on gold phrases, so extraction mistakes are not counted here. 5 ambiguous date labels accept either reading; the strict row counts only the first.
 
@@ -112,7 +112,7 @@ Main causes of failure in the system we ship:
 
 ## Identity resolution: exact match only vs ours
 
-n = 129. Source: `identity_20261123T191540Z.json`.
+n = 129. Source: `identity_20261127T101046Z.json`.
 
 Run on gold mentions in time order. The simulated user corrects each before the next.
 
@@ -138,7 +138,7 @@ Main causes of failure in the system we ship:
 
 **INCOMPLETE**: rescored from stored predictions. Still to grade: {'rag_only': 44}
 
-n = 100. Source: `qa_20261126T163130Z.json`.
+n = 100. Source: `qa_20261127T103311Z.json`.
 
 Run on gold memory. Exact, temporal and conflict answers and abstention are checked in code, the rest by `gemini-3.1-flash-lite` with `eval/judge_prompt.md`. Hallucination counts an answer to an unanswerable question that does not open by saying it is not recorded.
 
@@ -171,9 +171,9 @@ Progress, out of every question (a baseline is reported only once it is complete
 
 | system | graded | answered, waiting for the judge | not asked yet | asked on older gold memory |
 |---|---|---|---|---|
-| agent | 100 of 100 | 0 | 0 | 0 |
-| sql_only | 100 of 100 | 0 | 0 | 0 |
-| rag_only | 56 of 100 | 0 | 44 | 0 |
+| agent | 100 of 100 | 0 | 0 | 75 |
+| sql_only | 100 of 100 | 0 | 0 | 75 |
+| rag_only | 56 of 100 | 0 | 44 | 43 |
 
 Main causes of failure in the system we ship:
 
@@ -209,7 +209,7 @@ Main causes of failure in the system we ship:
 
 ## Screenshots: vision model vs OCR + LLM
 
-n = 50. Source: `screenshots_20261126T163129Z.json`.
+n = 50. Source: `screenshots_20261127T103306Z.json`.
 
 Baseline engine: rapidocr + LLM.
 
@@ -265,12 +265,12 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | transcription | whisper-large-v3-turbo | 0.23 s | 0.29 s | $0.00012 | 0.0% | 50 requests |
 | extraction | zero_shot | 1.67 s | 8.08 s | $0.00097 | 0.0% | 100 requests |
 | extraction | few_shot | 1.47 s | 4.47 s | $0.00122 | 0.0% | 100 requests |
-| dates | dateparser_only | 0.45 ms | 1.31 ms | $0.00000 | 0.0% | 139 requests |
-| dates | ours | 0.68 ms | 1.19 ms | $0.00000 | 0.0% | 139 requests |
-| identity | exact_match_only | 0.00 ms | 0.00 ms | $0.00000 | 0.0% | 129 requests |
-| identity | ours | 0.19 s | 0.19 s | $0.00000 | 0.0% | 32 requests |
-| qa | agent | 9.61 s | 20.61 s | $0.00237 | 0.0% | current code, 14 of 100 questions |
-| qa | agent | 12.89 s | 34.93 s | $0.00259 | 0.0% | older code, before the latency work |
+| dates | dateparser_only | 0.47 ms | 1.64 ms | $0.00000 | 0.0% | 139 requests |
+| dates | ours | 0.67 ms | 1.85 ms | $0.00000 | 0.0% | 139 requests |
+| identity | exact_match_only | 0.00 ms | 0.02 ms | $0.00000 | 0.0% | 129 requests |
+| identity | ours | 0.21 s | 0.25 s | $0.00000 | 0.0% | 32 requests |
+| qa | agent | 10.29 s | 12.47 s | $0.00215 | 0.0% | current code, 4 of a 30-question sample |
+| qa | agent | 12.24 s | 34.19 s | $0.00258 | 0.0% | older code, before the latency work |
 | qa | sql_only | 9.44 s | 21.25 s | $0.00215 | 0.0% | current code, 100 of 100 questions |
 | reminders | end_to_end | 2.22 s | 5.19 s | $0.00123 | 0.0% | 100 requests |
 | screenshots | vlm | 1.57 s | 2.35 s | $0.00078 | 0.0% | 50 requests |
