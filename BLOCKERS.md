@@ -20,7 +20,7 @@ backend tests and preview all passed, and the second push made no git deployment
 
 ## B2 The Gemini free quota is smaller than the evaluation (22 Nov 2026)
 
-**Status:** open by design: we stay on the free tier. It finishes by running once a day.
+**Status:** closed on 27 November 2026: the evaluation finished on the free tier (the last runs on main, `e1888ab`). Kept below for the record.
 
 The free tier allows 500 requests a day for each model, reset at midnight Pacific time (13:00 in Pakistan;
 12:00 while the US is on daylight time). The deployed app and the evaluation now use different keys
