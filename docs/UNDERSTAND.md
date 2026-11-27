@@ -454,16 +454,16 @@ Run on gold memory, so extraction errors don't count. How each type is checked:
 | latency p50 / p95 (current code, 4 of a 30-question sample) | 10.3 s / 12.5 s |
 | latency p50 / p95, code before 24 Nov | 12.2 s / 34.2 s |
 
-| accuracy | sql only | agent |
-|---|---|---|
-| all questions | 81% (81/100) | 99% (99/100) |
-| conflict | 100% | 100% |
-| exact | 100% | 100% |
-| fuzzy | 19% | 100% |
-| injection | 88% | 100% |
-| partial | 88% | 100% |
-| temporal | 88% | 100% |
-| unanswerable | 95% | 95% |
+| accuracy | sql only | rag only | agent |
+|---|---|---|---|
+| all questions | 81% (81/100) | 99% (99/100) | 99% (99/100) |
+| conflict | 100% | 100% | 100% |
+| exact | 100% | 100% | 100% |
+| fuzzy | 19% | 100% | 100% |
+| injection | 88% | 100% | 100% |
+| partial | 88% | 100% | 100% |
+| temporal | 88% | 100% | 100% |
+| unanswerable | 95% | 95% | 95% |
 <!-- /sync:qa -->
 
 Where that time went, from the calls stored with these 86 answers (from Pakistan, sum of call times):
@@ -541,7 +541,7 @@ Correct target = the proposal points at the gold fact. Then we also check the ne
 and count current facts: duplicates must be 0.
 
 <!-- sync:corrections -->
-**Interim** (`gemini-3.1-flash-lite`, n = 25): recognised 25/25, right fact 25/25, right value 25/25, duplicates **0**. Not yet run on the shipped model.
+**Shipped model**, n = 25 of 25: recognised 100% (25/25), right fact 96% (24/25), right value 96% (24/25), duplicates **0**.
 <!-- /sync:corrections -->
 
 The correction inputs are clear and short. Vaguer real ones will be harder.
