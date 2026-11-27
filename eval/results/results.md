@@ -27,7 +27,7 @@ Main causes of failure in the system we ship:
 
 ## Extraction: zero-shot vs few-shot
 
-n = 100. Source: `extraction_20261127T114356Z.json`.
+n = 100. Source: `extraction_20261127T115856Z.json`.
 
 Attribute rows are scored on matched facts. Matching rules are in `evallib/extraction.py`. 8 labels the text supports two ways are marked ambiguous and accept either reading; the strict rows count only the first reading (`eval/datasets/VERIFICATION_LOG.md`).
 
@@ -73,7 +73,7 @@ Main causes of failure in the system we ship:
 
 ## Date resolution: dateparser alone vs ours
 
-n = 139. Source: `dates_20261127T114355Z.json`.
+n = 139. Source: `dates_20261127T115854Z.json`.
 
 Run on gold phrases, so extraction mistakes are not counted here. 5 ambiguous date labels accept either reading; the strict row counts only the first.
 
@@ -136,7 +136,7 @@ Main causes of failure in the system we ship:
 
 ## Q&A: SQL only vs RAG only vs agent
 
-n = 100. Source: `qa_20261127T114400Z.json`.
+n = 100. Source: `qa_20261127T115858Z.json`.
 
 Run on gold memory. Exact, temporal and conflict answers and abstention are checked in code, the rest by `gemini-3.1-flash-lite` with `eval/judge_prompt.md`. Hallucination counts an answer to an unanswerable question that does not open by saying it is not recorded.
 
@@ -207,7 +207,7 @@ Main causes of failure in the system we ship:
 
 ## Screenshots: vision model vs OCR + LLM
 
-n = 50. Source: `screenshots_20261127T114358Z.json`.
+n = 50. Source: `screenshots_20261127T115857Z.json`.
 
 Baseline engine: rapidocr + LLM.
 
@@ -234,7 +234,7 @@ Main causes of failure in the system we ship:
 
 ## Conversational corrections
 
-n = 25. Source: `corrections_20261127T114400Z.json`.
+n = 25. Source: `corrections_20261127T115858Z.json`.
 
 | metric | result |
 |---|---|
@@ -261,8 +261,8 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | transcription | whisper-large-v3-turbo | 0.23 s | 0.29 s | $0.00012 | 0.0% | 50 requests |
 | extraction | zero_shot | 1.67 s | 8.08 s | $0.00097 | 0.0% | 100 requests |
 | extraction | few_shot | 1.47 s | 4.47 s | $0.00122 | 0.0% | 100 requests |
-| dates | dateparser_only | 1.86 ms | 4.45 ms | $0.00000 | 0.0% | 139 requests |
-| dates | ours | 2.41 ms | 5.20 ms | $0.00000 | 0.0% | 139 requests |
+| dates | dateparser_only | 0.41 ms | 1.05 ms | $0.00000 | 0.0% | 139 requests |
+| dates | ours | 0.56 ms | 1.40 ms | $0.00000 | 0.0% | 139 requests |
 | identity | exact_match_only | 0.00 ms | 0.02 ms | $0.00000 | 0.0% | 129 requests |
 | identity | ours | 0.21 s | 0.25 s | $0.00000 | 0.0% | 32 requests |
 | qa | agent | 10.29 s | 12.47 s | $0.00215 | 0.0% | current code, 4 of a 30-question sample |
