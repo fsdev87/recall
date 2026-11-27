@@ -2,7 +2,8 @@ Recall (AI-4009 Assignment 3, Pure Product track)
 Team: Aleena Babar (23I-0628), Mustafa Faraz (23I-0631)
 
 Repository: https://github.com/fsdev87/recall
-Tag:        a3-submission
+Branch:     main (https://github.com/fsdev87/recall/tree/main), the complete and final version.
+            The tag a3-submission is an earlier snapshot made before the evaluation finished; please use main.
 App:        https://recall-six-pearl.vercel.app
 API:        https://recall-api-ojmv.onrender.com (interactive docs at /docs)
 
