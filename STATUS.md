@@ -19,7 +19,7 @@ every document and tag the submission. What people still do is at the end of thi
 
 | | result |
 |---|---|
-| Label verification | an independent AI annotator (`openai/gpt-oss-120b` on Groq, a different family from Claude and Gemini) reviewed every gold item; Claude adjudicated all 84 disagreements and 8 audit flags; **0 labels changed**, every decision logged in [eval/datasets/VERIFICATION_LOG.md](eval/datasets/VERIFICATION_LOG.md). Groq serves no Llama chat model any more, hence gpt-oss (D83) |
+| Label verification | an independent AI annotator (`openai/gpt-oss-120b` on Groq, a different family from Claude and Gemini) reviewed every gold item; Claude adjudicated all 84 disagreements and 8 audit flags; the first pass changed none, and a strict re-examination on 27 November **changed 3 event types and marked 8 labels ambiguous** (either reading accepted, strict scores reported too); every decision logged in [eval/datasets/VERIFICATION_LOG.md](eval/datasets/VERIFICATION_LOG.md). Groq serves no Llama chat model any more, hence gpt-oss (D83) |
 | Label agreement | the same annotator labels the 20% overlap blind; Cohen's kappa between the two AI annotators goes to `eval/results/label_agreement.json` |
 | Transcription | 50 public Google FLEURS test clips (25 English, 25 Urdu, CC BY 4.0), streamed, 31 MB (D84). No own recordings, no synthetic audio. Code-mixed speech is not evaluated in A3 (planned for A4). The recording tools are archived in `eval/archive/` |
 | Q&A | agent 100 of 100 and SQL-only 100 of 100 answered; RAG-only 56 of 100 (44 left for Friday). Thursday's 13:20 run was stopped by a shutdown and rerun by hand at 20:09; it used the full 450 and pushed |

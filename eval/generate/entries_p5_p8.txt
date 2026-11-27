@@ -17,7 +17,7 @@ C >us1 | write the migration plan | by Friday~f:fri
 ## 10-25 23:00 mixed storytelling
 M us2=Usman:school friend, saad=Sa'ad
 E m h us2,saad | shawarma with Usman and Sa'ad | kal raat~-1
-C <us2 | return my power bank | agle hafte~nw
+C <us2 | return my power bank | agle hafte~nw | also date=?
 > Kal raat school friend Usman achanak aa gaya, phir main, woh aur Sa'ad shawarma khane nikle aur fajar tak baatein. Usman ne kaha mera power bank agle hafte wapis kar de ga.
 
 ## 10-28 13:15 en list
@@ -29,7 +29,7 @@ W na | a pressure cooker
 
 ## 11-01 21:35 en rambling
 M zara=Zara
-E o p zara | venue visit with Zara | Tuesday~nx:tue | @Serena Hotel | t=5:30 pm~17:30
+E m p zara | venue visit with Zara | Tuesday~nx:tue | @Serena Hotel | t=5:30 pm~17:30
 > Wedding planning is a full time job, I swear every hall looks the same and costs a fortune, anyway, we're doing the venue visit at Serena Hotel on Tuesday 5:30 pm, me and Zara.
 
 ## 11-04 10:05 mixed rushed
@@ -93,7 +93,7 @@ C >sn1 | submit the exam paper | by next Wednesday~nx:wed
 
 ## 10-26 20:15 mixed storytelling
 M sn2=Sana:college friend
-E m h sn2 | momos with Sana | pichle Hafte wale din~pv:sat
+E m h sn2 | momos with Sana | pichle Hafte wale din~pv:sat | also date=?
 P Himalayan Momos < sn2
 > Pichle Hafte wale din meri college friend Sana mili, saalon baad, pehchana hi nahi usne pehle. Sana ne kaha Himalayan Momos zaroor try karo, phir hum ne momos khaye.
 
@@ -184,12 +184,12 @@ P Saddar Camera House < am
 
 ## 11-04 21:25 mixed storytelling
 M al2=Ali:nephew, am=Asif mamu
-E o h al2,am | Lok Virsa with Ali and Asif mamu | pichle Itwaar~pv:sun | @Lok Virsa
+E o h al2,am | Lok Virsa with Ali and Asif mamu | pichle Itwaar~pv:sun | @Lok Virsa | also type=m
 > Pichle Itwaar nephew Ali aur Asif mamu ke saath Lok Virsa gaya, mamu har truck art wale se behas karte rahe aur Ali ne poora din mera camera pakra raha.
 
 ## 11-06 09:40 en self_correcting
 M kiran=Kiran
-E o p kiran | product shoot with Kiran | 24 November~2026-11-24 | @studio
+E m p kiran | product shoot with Kiran | 24 November~2026-11-24 | @studio | also type=x
 > Product shoot with Kiran at the studio on the 22nd, scratch that, 24 November.
 
 ## 11-09 15:10 en rushed
