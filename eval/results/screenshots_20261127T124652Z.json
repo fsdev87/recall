@@ -1,0 +1,2195 @@
+{
+ "component": "screenshots",
+ "created_at": "2026-11-27T12:46:52+00:00",
+ "models": {
+  "llm": "gemini-3.5-flash-lite",
+  "embedding": "gemini-embedding-2"
+ },
+ "status": "ok",
+ "n": 50,
+ "systems": {
+  "vlm": {
+   "engine": "Gemini vision",
+   "category_accuracy": {
+    "correct": 50,
+    "n": 50,
+    "rate": 1.0
+   },
+   "field_accuracy": {
+    "title": {
+     "correct": 47,
+     "n": 50,
+     "rate": 0.94
+    },
+    "date": {
+     "correct": 50,
+     "n": 50,
+     "rate": 1.0
+    },
+    "time": {
+     "correct": 49,
+     "n": 50,
+     "rate": 0.98
+    },
+    "venue": {
+     "correct": 50,
+     "n": 50,
+     "rate": 1.0
+    }
+   },
+   "field_accuracy_events": {
+    "title": {
+     "correct": 32,
+     "n": 32,
+     "rate": 1.0
+    },
+    "date": {
+     "correct": 32,
+     "n": 32,
+     "rate": 1.0
+    },
+    "time": {
+     "correct": 31,
+     "n": 32,
+     "rate": 0.96875
+    },
+    "venue": {
+     "correct": 32,
+     "n": 32,
+     "rate": 1.0
+    }
+   },
+   "all_fields_right": {
+    "correct": 46,
+    "n": 50,
+    "rate": 0.92
+   },
+   "recipe_given_event": {
+    "correct": 0,
+    "n": 6,
+    "rate": 0.0
+   },
+   "by_effect": {
+    "blur": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "clean": {
+     "correct": 15,
+     "n": 16,
+     "rate": 0.9375
+    },
+    "noise": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "photo": {
+     "correct": 6,
+     "n": 7,
+     "rate": 0.8571428571428571
+    },
+    "rot": {
+     "correct": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "small": {
+     "correct": 3,
+     "n": 5,
+     "rate": 0.6
+    }
+   },
+   "performance": {
+    "requests": 50,
+    "latency_p50_ms": 1573.0,
+    "latency_p95_ms": 2348.0999999999995,
+    "cost_per_request_usd": 0.0007775179999999999,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "items": [
+    {
+     "id": "s01",
+     "got": {
+      "category": "event_poster",
+      "title": "Margalla Indie Music Night",
+      "date": "2026-11-28",
+      "time": "19:30",
+      "venue": "Rock Amphitheatre, F-9 Park",
+      "date_text": "Saturday, 28 November 2026",
+      "time_text": "7:30 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s02",
+     "got": {
+      "category": "event_poster",
+      "title": "Intro to Machine Learning Workshop",
+      "date": "2026-12-02",
+      "time": "10:00",
+      "venue": "Innovation Hall, H-12",
+      "date_text": "02.12.2026",
+      "time_text": "10:00 AM - 1:00 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s03",
+     "got": {
+      "category": "event_poster",
+      "title": "Evening of Ghazals",
+      "date": "2026-12-04",
+      "time": "20:00",
+      "venue": "Hillview Arts Centre, F-5",
+      "date_text": "FRI 4 DEC",
+      "time_text": "8 PM onwards"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s04",
+     "got": {
+      "category": "event_poster",
+      "title": "Islamabad Street Food Festival",
+      "date": "2026-11-27",
+      "time": "16:00",
+      "venue": "Jinnah Stadium grounds",
+      "date_text": "27-29 November 2026",
+      "time_text": "4 - 11 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s05",
+     "got": {
+      "category": "event_poster",
+      "title": "Winter Blood Drive",
+      "date": "2026-12-09",
+      "time": "09:00",
+      "venue": "Main Lobby, City Teaching Hospital",
+      "date_text": "Dec 9, 2026",
+      "time_text": "9 am to 3 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s06",
+     "got": {
+      "category": "event_poster",
+      "title": "Hackspace Open Day",
+      "date": "2026-12-13",
+      "time": "14:00",
+      "venue": "Hackspace, I-9/3",
+      "date_text": "13/12/2026",
+      "time_text": "14:00"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s07",
+     "got": {
+      "category": "event_poster",
+      "title": "Home Bakers Market",
+      "date": "2026-12-06",
+      "time": "11:00",
+      "venue": "Kohsar Courtyard, F-6/3",
+      "date_text": "Sunday 6th December",
+      "time_text": "11 - 5 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s08",
+     "got": {
+      "category": "event_poster",
+      "title": "Pottery for Beginners",
+      "date": "2026-12-01",
+      "time": "17:30",
+      "venue": "Clay House Studio, G-6",
+      "date_text": "Tuesday, December 1",
+      "time_text": "5:30 p.m."
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s09",
+     "got": {
+      "category": "event_poster",
+      "title": "Margalla Trail Run 10K",
+      "date": "2026-12-20",
+      "time": "06:45",
+      "venue": "Trail 5 parking",
+      "date_text": "20 DEC 2026",
+      "time_text": "6:45 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s10",
+     "got": {
+      "category": "event_poster",
+      "title": "Startup Founders Meetup",
+      "date": "2026-11-26",
+      "time": "18:30",
+      "venue": "Coworking Loft, Blue Area",
+      "date_text": "Thursday 26 November",
+      "time_text": "6:30 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s11",
+     "got": {
+      "category": "event_poster",
+      "title": "Children's Book Fair",
+      "date": "2026-12-05",
+      "time": "10:00",
+      "venue": "National Library lawn",
+      "date_text": "5th to 7th December 2026",
+      "time_text": "10 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s12",
+     "got": {
+      "category": "event_poster",
+      "title": "Photo Walk: Old Saidpur",
+      "date": "2026-11-28",
+      "time": "07:00",
+      "venue": "Saidpur Village gate",
+      "date_text": "Sat, Nov 28",
+      "time_text": "07:00"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s13",
+     "got": {
+      "category": "event_poster",
+      "title": "Truck Art Exhibition",
+      "date": null,
+      "time": null,
+      "venue": "Heritage Gallery, E-11",
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s14",
+     "got": {
+      "category": "event_poster",
+      "title": "All-Pakistan Law Moot 2027",
+      "date": "2027-01-16",
+      "time": "08:30",
+      "venue": "Moot Court Room, Law Block",
+      "date_text": "16 January 2027",
+      "time_text": "8:30 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s15",
+     "got": {
+      "category": "invitation",
+      "title": "Wedding of Hina and Saqib",
+      "date": "2026-12-18",
+      "time": "19:00",
+      "venue": "Pearl Marquee, Lehtrar Road",
+      "date_text": "Friday, 18th December 2026",
+      "time_text": "7:00 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s16",
+     "got": {
+      "category": "invitation",
+      "title": "Mehreen's Mehndi",
+      "date": "2026-12-11",
+      "time": "20:00",
+      "venue": "House 14, Street 22, F-8/2",
+      "date_text": "11 December 2026",
+      "time_text": "8:00 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s17",
+     "got": {
+      "category": "invitation",
+      "title": "Dinner at our place",
+      "date": "2026-11-21",
+      "time": "20:30",
+      "venue": "our place in G-13",
+      "date_text": "Saturday 21 November",
+      "time_text": "8:30 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s18",
+     "got": {
+      "category": "invitation",
+      "title": "Aqeeqah of Baby Musa",
+      "date": "2026-11-29",
+      "time": "13:30",
+      "venue": "Community Hall, Bahria Phase 4",
+      "date_text": "Sunday, 29 November",
+      "time_text": "1:30 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s19",
+     "got": {
+      "category": "invitation",
+      "title": "Rida turns Eight",
+      "date": "2026-12-03",
+      "time": "16:00",
+      "venue": "Fun Planet, F-10 Markaz",
+      "date_text": "Dec 3, 2026",
+      "time_text": "4 - 7 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s20",
+     "got": {
+      "category": "invitation",
+      "title": "Engineering Team Annual Dinner",
+      "date": "2026-12-17",
+      "time": "19:30",
+      "venue": "Skyline Rooftop, F-7",
+      "date_text": "Thursday, 17 December 2026",
+      "time_text": "19:30"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s21",
+     "got": {
+      "category": "invitation",
+      "title": "Walima of Amber and Junaid",
+      "date": "2026-12-26",
+      "time": "13:00",
+      "venue": "Lotus Banquet, I-8",
+      "date_text": "26.12.2026",
+      "time_text": "1 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s22",
+     "got": {
+      "category": "invitation",
+      "title": "Studio launch",
+      "date": "2026-12-05",
+      "time": null,
+      "venue": "naya studio, G-9",
+      "date_text": "5 December",
+      "time_text": "6 baje"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": false,
+      "venue": true
+     }
+    },
+    {
+     "id": "s23",
+     "got": {
+      "category": "invitation",
+      "title": "Alumni Debate Reception",
+      "date": "2026-11-30",
+      "time": "17:00",
+      "venue": "Senate Hall",
+      "date_text": "Monday, November 30",
+      "time_text": "5:00 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s24",
+     "got": {
+      "category": "ticket",
+      "title": "Islamabad to Lahore",
+      "date": "2026-12-05",
+      "time": "08:00",
+      "venue": "Faizabad Terminal",
+      "date_text": "05 DEC 2026",
+      "time_text": "08:00"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s25",
+     "got": {
+      "category": "ticket",
+      "title": "Comedy Night Live",
+      "date": "2026-11-27",
+      "time": "21:00",
+      "venue": "Laugh Cellar, F-7",
+      "date_text": "27/11/2026",
+      "time_text": "9:00 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s26",
+     "got": {
+      "category": "ticket",
+      "title": "Islamabad to Karachi",
+      "date": "2026-12-24",
+      "time": "14:35",
+      "venue": "Islamabad International Airport",
+      "date_text": "24 DEC 2026",
+      "time_text": "14:35"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s27",
+     "got": {
+      "category": "ticket",
+      "title": "Baking Expo Pass",
+      "date": "2026-12-12",
+      "time": "10:00",
+      "venue": "Expo Hall 2, Pak-China Centre",
+      "date_text": "12 December 2026",
+      "time_text": "10:00 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s28",
+     "got": {
+      "category": "ticket",
+      "title": "Space Saga IV",
+      "date": "2026-11-28",
+      "time": "22:15",
+      "venue": "Galaxy Cinema, Screen 3",
+      "date_text": "Sat 28 Nov",
+      "time_text": "10:15 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s29",
+     "got": {
+      "category": "ticket",
+      "title": "Teachers Training Seminar",
+      "date": "2026-11-25",
+      "time": "09:30",
+      "venue": "Education Complex, G-8/1",
+      "date_text": "Wednesday 25 November 2026",
+      "time_text": "9:30 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s30",
+     "got": {
+      "category": "ticket",
+      "title": "Rawalpindi to Peshawar",
+      "date": "2026-12-01",
+      "time": "16:30",
+      "venue": "Rawalpindi Railway Station",
+      "date_text": "01.12.2026",
+      "time_text": "16:30"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s31",
+     "got": {
+      "category": "ticket",
+      "title": "Constitutional Law Symposium",
+      "date": "2026-12-10",
+      "time": "14:00",
+      "venue": "Auditorium B",
+      "date_text": "December 10, 2026",
+      "time_text": "2 to 5 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s32",
+     "got": {
+      "category": "ticket",
+      "title": "Islamabad to Multan",
+      "date": "2026-12-30",
+      "time": "23:45",
+      "venue": "Karachi Company Terminal",
+      "date_text": "30-12-2026",
+      "time_text": "11:45 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s33",
+     "got": {
+      "category": "recipe",
+      "title": "Easy Dhaba Daal",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s34",
+     "got": {
+      "category": "recipe",
+      "title": "Chicken Biryani",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s35",
+     "got": {
+      "category": "recipe",
+      "title": "Chocolate Fudge Brownies",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s36",
+     "got": {
+      "category": "recipe",
+      "title": "Karak Chai",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s37",
+     "got": {
+      "category": "recipe",
+      "title": "Eid Sheer Khurma",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s38",
+     "got": {
+      "category": "recipe",
+      "title": "Studio Cold Coffee",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s39",
+     "got": {
+      "category": "note",
+      "title": "FYP to-do",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s40",
+     "got": {
+      "category": "note",
+      "title": "Cardiology revision",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s41",
+     "got": {
+      "category": "note",
+      "title": "Shopping list",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s42",
+     "got": {
+      "category": "note",
+      "title": null,
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s43",
+     "got": {
+      "category": "note",
+      "title": "Class 6B homework",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s44",
+     "got": {
+      "category": "note",
+      "title": "Torts outline",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s45",
+     "got": {
+      "category": "other",
+      "title": null,
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": false,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s46",
+     "got": {
+      "category": "other",
+      "title": "Tandoori Corner Menu",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s47",
+     "got": {
+      "category": "other",
+      "title": "Ward Duty Timetable",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s48",
+     "got": {
+      "category": "other",
+      "title": null,
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": false,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s49",
+     "got": {
+      "category": "other",
+      "title": null,
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": false,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s50",
+     "got": {
+      "category": "other",
+      "title": "Lens Rental Rates",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    }
+   ]
+  },
+  "ocr_llm": {
+   "engine": "rapidocr + LLM",
+   "category_accuracy": {
+    "correct": 50,
+    "n": 50,
+    "rate": 1.0
+   },
+   "field_accuracy": {
+    "title": {
+     "correct": 47,
+     "n": 50,
+     "rate": 0.94
+    },
+    "date": {
+     "correct": 50,
+     "n": 50,
+     "rate": 1.0
+    },
+    "time": {
+     "correct": 50,
+     "n": 50,
+     "rate": 1.0
+    },
+    "venue": {
+     "correct": 48,
+     "n": 50,
+     "rate": 0.96
+    }
+   },
+   "field_accuracy_events": {
+    "title": {
+     "correct": 32,
+     "n": 32,
+     "rate": 1.0
+    },
+    "date": {
+     "correct": 32,
+     "n": 32,
+     "rate": 1.0
+    },
+    "time": {
+     "correct": 32,
+     "n": 32,
+     "rate": 1.0
+    },
+    "venue": {
+     "correct": 30,
+     "n": 32,
+     "rate": 0.9375
+    }
+   },
+   "all_fields_right": {
+    "correct": 45,
+    "n": 50,
+    "rate": 0.9
+   },
+   "recipe_given_event": {
+    "correct": 0,
+    "n": 6,
+    "rate": 0.0
+   },
+   "by_effect": {
+    "blur": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "clean": {
+     "correct": 13,
+     "n": 16,
+     "rate": 0.8125
+    },
+    "noise": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "photo": {
+     "correct": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "rot": {
+     "correct": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "small": {
+     "correct": 3,
+     "n": 5,
+     "rate": 0.6
+    }
+   },
+   "performance": {
+    "requests": 50,
+    "latency_p50_ms": 2661.0,
+    "latency_p95_ms": 5227.599999999999,
+    "cost_per_request_usd": 0.000348044,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "items": [
+    {
+     "id": "s01",
+     "got": {
+      "category": "event_poster",
+      "title": "Margalla Indie Music Night",
+      "date": "2026-11-28",
+      "time": "19:30",
+      "venue": "Rock Amphitheatre, F-9 Park",
+      "date_text": "Saturday, 28 November 2026",
+      "time_text": "7:30 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s02",
+     "got": {
+      "category": "event_poster",
+      "title": "Intro to Machine Learning Workshop",
+      "date": "2026-12-02",
+      "time": "10:00",
+      "venue": "Innovation Hall, H-12",
+      "date_text": "02.12.2026",
+      "time_text": "10:00 AM - 1:00 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s03",
+     "got": {
+      "category": "event_poster",
+      "title": "Evening of Ghazals",
+      "date": "2026-12-04",
+      "time": "20:00",
+      "venue": "Hillview Arts Centre, F-5",
+      "date_text": "FRI 4 DEC",
+      "time_text": "8 PM onwards"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s04",
+     "got": {
+      "category": "event_poster",
+      "title": "Islamabad Street Food Festival",
+      "date": "2026-11-27",
+      "time": "16:00",
+      "venue": "Jinnah Stadium grounds",
+      "date_text": "27-29 November 2026",
+      "time_text": "4 - 11 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s05",
+     "got": {
+      "category": "event_poster",
+      "title": "Winter Blood Drive",
+      "date": "2026-12-09",
+      "time": "09:00",
+      "venue": "Main Lobby, City Teaching Hospital",
+      "date_text": "Dec 9, 2026",
+      "time_text": "9 am to 3 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s06",
+     "got": {
+      "category": "event_poster",
+      "title": "Hackspace Open Day",
+      "date": "2026-12-13",
+      "time": "14:00",
+      "venue": "Hackspace, I-9/3",
+      "date_text": "13/12/2026",
+      "time_text": "14:00"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s07",
+     "got": {
+      "category": "event_poster",
+      "title": "Home Bakers Market",
+      "date": "2026-12-06",
+      "time": "11:00",
+      "venue": "Kohsar Courtyard, F-6/3",
+      "date_text": "Sunday 6th December",
+      "time_text": "11 - 5 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s08",
+     "got": {
+      "category": "event_poster",
+      "title": "Pottery for Beginners",
+      "date": "2026-12-01",
+      "time": "17:30",
+      "venue": "Clay House Studio, G-6",
+      "date_text": "December 1",
+      "time_text": "5:30 p.m."
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s09",
+     "got": {
+      "category": "event_poster",
+      "title": "Margalla Trail Run 10K",
+      "date": "2026-12-20",
+      "time": "06:45",
+      "venue": "Trail 5 parking",
+      "date_text": "20 DEC 2026",
+      "time_text": "6:45 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s10",
+     "got": {
+      "category": "event_poster",
+      "title": "Startup Founders Meetup",
+      "date": "2026-11-26",
+      "time": "18:30",
+      "venue": "Coworking Loft, Blue Area",
+      "date_text": "Thursday 26 November",
+      "time_text": "6:30 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s11",
+     "got": {
+      "category": "event_poster",
+      "title": "Children's Book Fair",
+      "date": "2026-12-05",
+      "time": "10:00",
+      "venue": "National Library lawn",
+      "date_text": "5th to 7th December 2026",
+      "time_text": "10 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s12",
+     "got": {
+      "category": "event_poster",
+      "title": "Photo Walk: Old Saidpur",
+      "date": "2026-11-28",
+      "time": "07:00",
+      "venue": "Saidpur Village gate",
+      "date_text": "Sat, Nov 28",
+      "time_text": "07:00"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s13",
+     "got": {
+      "category": "event_poster",
+      "title": "Truck Art Exhibition",
+      "date": null,
+      "time": null,
+      "venue": "Heritage Gallery, E-11",
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s14",
+     "got": {
+      "category": "event_poster",
+      "title": "All-Pakistan Law Moot 2027",
+      "date": "2027-01-16",
+      "time": "08:30",
+      "venue": "Moot Court Room, Law Block",
+      "date_text": "16 January 2027",
+      "time_text": "8:30 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s15",
+     "got": {
+      "category": "invitation",
+      "title": "Wedding of Hina and Saqib",
+      "date": "2026-12-18",
+      "time": "19:00",
+      "venue": "Pearl Marquee, Lehtrar Road",
+      "date_text": "Friday, 18th December 2026",
+      "time_text": "7:00 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s16",
+     "got": {
+      "category": "invitation",
+      "title": "Mehreen's Mehndi",
+      "date": "2026-12-11",
+      "time": "20:00",
+      "venue": "House 14, Street 22, F-8/2",
+      "date_text": "11 December 2026",
+      "time_text": "8:00 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s17",
+     "got": {
+      "category": "invitation",
+      "title": "Dinner at our place",
+      "date": "2026-11-21",
+      "time": "20:30",
+      "venue": "G-13",
+      "date_text": "Saturday 21 November",
+      "time_text": "8:30 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": false
+     }
+    },
+    {
+     "id": "s18",
+     "got": {
+      "category": "invitation",
+      "title": "Aqeeqah of Baby Musa",
+      "date": "2026-11-29",
+      "time": "13:30",
+      "venue": "Community Hall, Bahria Phase 4",
+      "date_text": "Sunday, 29 November",
+      "time_text": "1:30 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s19",
+     "got": {
+      "category": "invitation",
+      "title": "Birthday party Rida turns Eight",
+      "date": "2026-12-03",
+      "time": "16:00",
+      "venue": "Fun Planet, F-10 Markaz",
+      "date_text": "Dec 3, 2026",
+      "time_text": "4-7PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s20",
+     "got": {
+      "category": "invitation",
+      "title": "Engineering Team Annual Dinner",
+      "date": "2026-12-17",
+      "time": "19:30",
+      "venue": "Skyline Rooftop, F-7",
+      "date_text": "Thursday, 17 December 2026",
+      "time_text": "19:30"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s21",
+     "got": {
+      "category": "invitation",
+      "title": "Walima of Amber and Junaid",
+      "date": "2026-12-26",
+      "time": "13:00",
+      "venue": "Lotus Banquet, I-8",
+      "date_text": "26.12.2026",
+      "time_text": "1pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s22",
+     "got": {
+      "category": "invitation",
+      "title": "Studio launch",
+      "date": "2026-12-05",
+      "time": "18:00",
+      "venue": "G-9",
+      "date_text": "5 December",
+      "time_text": "shaam 6 baje"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": false
+     }
+    },
+    {
+     "id": "s23",
+     "got": {
+      "category": "invitation",
+      "title": "Alumni Debate Reception",
+      "date": "2026-11-30",
+      "time": "17:00",
+      "venue": "Senate Hall",
+      "date_text": "Monday, November 30",
+      "time_text": "5:00 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s24",
+     "got": {
+      "category": "ticket",
+      "title": "Islamabad to Lahore",
+      "date": "2026-12-05",
+      "time": "08:00",
+      "venue": "Faizabad Terminal",
+      "date_text": "05 DEC 2026",
+      "time_text": "08:00"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s25",
+     "got": {
+      "category": "ticket",
+      "title": "Comedy Night Live",
+      "date": "2026-11-27",
+      "time": "21:00",
+      "venue": "Laugh Cellar, F-7",
+      "date_text": "27/11/2026",
+      "time_text": "9:00 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s26",
+     "got": {
+      "category": "ticket",
+      "title": "Islamabad to Karachi",
+      "date": "2026-12-24",
+      "time": "14:35",
+      "venue": "Islamabad International Airport",
+      "date_text": "24 DEC 2026",
+      "time_text": "14:35"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s27",
+     "got": {
+      "category": "ticket",
+      "title": "Baking Expo Pass",
+      "date": "2026-12-12",
+      "time": "10:00",
+      "venue": "Expo Hall 2, Pak-China Centre",
+      "date_text": "12 December 2026",
+      "time_text": "10:00 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s28",
+     "got": {
+      "category": "ticket",
+      "title": "Space Saga IV",
+      "date": "2026-11-28",
+      "time": "22:15",
+      "venue": "Galaxy Cinema, Screen 3",
+      "date_text": "Sat 28 Nov",
+      "time_text": "10:15 PM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s29",
+     "got": {
+      "category": "ticket",
+      "title": "Teachers Training Seminar",
+      "date": "2026-11-25",
+      "time": "09:30",
+      "venue": "Education Complex, G-8/1",
+      "date_text": "Wednesday 25 November 2026",
+      "time_text": "9:30 AM"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s30",
+     "got": {
+      "category": "ticket",
+      "title": "Rawalpindi to Peshawar",
+      "date": "2026-12-01",
+      "time": "16:30",
+      "venue": "Rawalpindi Railway Station",
+      "date_text": "01.12.2026",
+      "time_text": "16:30"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s31",
+     "got": {
+      "category": "ticket",
+      "title": "Constitutional Law Symposium",
+      "date": "2026-12-10",
+      "time": "14:00",
+      "venue": "Auditorium B",
+      "date_text": "December 10, 2026",
+      "time_text": "2 to 5 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s32",
+     "got": {
+      "category": "ticket",
+      "title": "Islamabad to Multan",
+      "date": "2026-12-30",
+      "time": "23:45",
+      "venue": "Karachi Company Terminal",
+      "date_text": "30-12-2026",
+      "time_text": "11:45 pm"
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s33",
+     "got": {
+      "category": "recipe",
+      "title": "Easy Dhaba Daal",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s34",
+     "got": {
+      "category": "recipe",
+      "title": "Chicken Biryani",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s35",
+     "got": {
+      "category": "recipe",
+      "title": "Chocolate Fudge Brownies",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s36",
+     "got": {
+      "category": "recipe",
+      "title": "Karak Chai",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s37",
+     "got": {
+      "category": "recipe",
+      "title": "Eid Sheer Khurma",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s38",
+     "got": {
+      "category": "recipe",
+      "title": "Studio Cold Coffee",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s39",
+     "got": {
+      "category": "note",
+      "title": "FYP to-do",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s40",
+     "got": {
+      "category": "note",
+      "title": "Cardiology revision",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s41",
+     "got": {
+      "category": "note",
+      "title": "Shopping list",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s42",
+     "got": {
+      "category": "note",
+      "title": "Group chat",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": false,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s43",
+     "got": {
+      "category": "note",
+      "title": "Class 6B homework",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": "18 November",
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s44",
+     "got": {
+      "category": "note",
+      "title": "Torts outline",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s45",
+     "got": {
+      "category": "other",
+      "title": null,
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": false,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s46",
+     "got": {
+      "category": "other",
+      "title": "Tandoori Corner Menu",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s47",
+     "got": {
+      "category": "other",
+      "title": "Ward Duty Timetable",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s48",
+     "got": {
+      "category": "other",
+      "title": "City to add new metro buses",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": "14 November 2026",
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s49",
+     "got": {
+      "category": "other",
+      "title": null,
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": false,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    },
+    {
+     "id": "s50",
+     "got": {
+      "category": "other",
+      "title": "Lens Rental Rates",
+      "date": null,
+      "time": null,
+      "venue": null,
+      "date_text": null,
+      "time_text": null
+     },
+     "right": {
+      "category": true,
+      "title": true,
+      "date": true,
+      "time": true,
+      "venue": true
+     }
+    }
+   ]
+  }
+ },
+ "failures": [
+  {
+   "id": "s22",
+   "system": "vlm",
+   "kind": "time_not_resolved",
+   "expected": "18:00",
+   "got": "none",
+   "detail": "chat/small read=6 baje"
+  },
+  {
+   "id": "s45",
+   "system": "vlm",
+   "kind": "wrong_title",
+   "expected": "Corner Mart",
+   "got": "none",
+   "detail": "receipt/clean read="
+  },
+  {
+   "id": "s48",
+   "system": "vlm",
+   "kind": "wrong_title",
+   "expected": "City to add new metro buses",
+   "got": "none",
+   "detail": "news/photo read="
+  },
+  {
+   "id": "s49",
+   "system": "vlm",
+   "kind": "wrong_title",
+   "expected": "Bright Stationers",
+   "got": "none",
+   "detail": "receipt/small read="
+  },
+  {
+   "id": "s17",
+   "system": "ocr_llm",
+   "kind": "wrong_venue",
+   "expected": "our place in G-13",
+   "got": "G-13",
+   "detail": "chat/clean read="
+  },
+  {
+   "id": "s22",
+   "system": "ocr_llm",
+   "kind": "wrong_venue",
+   "expected": "naya studio, G-9",
+   "got": "G-9",
+   "detail": "chat/small read="
+  },
+  {
+   "id": "s42",
+   "system": "ocr_llm",
+   "kind": "wrong_title",
+   "expected": "none",
+   "got": "Group chat",
+   "detail": "chat/clean read="
+  },
+  {
+   "id": "s45",
+   "system": "ocr_llm",
+   "kind": "wrong_title",
+   "expected": "Corner Mart",
+   "got": "none",
+   "detail": "receipt/clean read="
+  },
+  {
+   "id": "s49",
+   "system": "ocr_llm",
+   "kind": "wrong_title",
+   "expected": "Bright Stationers",
+   "got": "none",
+   "detail": "receipt/small read="
+  }
+ ],
+ "rescored": true
+}
