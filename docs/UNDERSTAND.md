@@ -477,8 +477,11 @@ Where that time went, from the calls stored with these 86 answers (from Pakistan
 
 So on 24 November (D78) the intent call was moved beside the agent's first call, a reply's tool calls run
 at once, and the query embedding is made while the full-text query runs. Replayed on the same timings,
-p50 drops to about **10.0 s** and p95 to about **28.4 s**: a projection, not a measurement. The test-set
-number comes from the next daily run, timed as wall-clock minus rate-limit waits on the new code. On
+p50 dropped to about 10.0 s and p95 to about 28.4 s, but that was only a projection, and **it did not
+hold**. Measured on 27 November on the fixed 30-question sample (D85), wall-clock minus rate-limit waits,
+the new code took **15.7 s at p50 and 40.6 s at p95**, slower than the older code's 11.1 s and 34.9 s on
+all 100 questions. The sample is not the full set, so this is not a like-for-like comparison, and the
+cause is not yet known; finding it is A4 work. On
 Render the database is next door, so the tool share is far smaller for real users. What remains is mostly
 the agent's sequential model calls; cutting those would change answers, so it was left.
 
@@ -671,8 +674,9 @@ Say these before the examiner finds them.
 19. Transcription is tested on read English and Urdu, not on code-mixed or noisy speech.
 20. The judge is an LLM from the same family as the system.
 21. Unit tests run on SQLite. `scripts/verify_*.py` covers real Postgres.
-22. Questions are slow: 12.9 s typical and 34.9 s at p95 from Pakistan on the old code. The 24 November
-    changes are projected to bring that to about 10 s and 28 s, not yet measured on the test set.
+22. Questions are slow: 15.7 s at p50 and 40.6 s at p95 from Pakistan on the current code (30-question
+    sample). The 24 November changes were projected to bring it to about 10 s and 28 s; the measurement
+    did not confirm that, and the cause is not yet known.
 23. An honorific before a name ("Madam Sana") doesn't yet pick between two Sanas in a question.
 24. The router picks the labelled route only 43% of the time on mixed questions, though the answers were right.
 

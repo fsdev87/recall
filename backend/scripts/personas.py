@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import delete, update
+from sqlalchemy import delete, text, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -41,6 +41,10 @@ def remove(db: Session, name: str) -> bool:
         return False
     if user.name != PREFIX + name:
         raise RuntimeError("that user was not created by this script, refusing to delete it")
+    if db.get_bind().dialect.name == "postgresql":
+        # A persona with many rows cascades for longer than the server's default statement timeout,
+        # which cancelled the deletes on 27 November. This raises it for this one transaction only.
+        db.execute(text("SET LOCAL statement_timeout = '300s'"))
     db.execute(update(Person).where(Person.user_id == user_id).values(merged_into_id=None))
     db.execute(delete(User).where(User.id == user_id))  # cascades to that user's rows only
     db.commit()

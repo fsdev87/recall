@@ -108,7 +108,9 @@ Then read the PR review comments on pull requests 8, 9, 10 and 12 ([PR_REVIEW.md
     input, model and prompt. Each run stops at 450 and resumes the next day.
 18. **Why is Q&A slow, and what did you change?** Two to four sequential model calls plus database round
     trips. The intent check now overlaps the agent's first call, tools in one turn run together, and query
-    embeddings are cached. That's projected at about 10 s p50, not yet measured.
+    embeddings are cached. We projected about 10 s p50, but the measurement on 27 November (30-question
+    sample) was 15.7 s p50 and 40.6 s p95, slower than the old code's 11.1 s. We don't know why yet; the
+    sample isn't the full set, and finding the cause is A4 work.
 19. **What does the judge do?** A different model (3.1 Flash-Lite) grades fuzzy, partial and injection
     answers with a fixed rubric. Everything else is checked in code.
 20. **What happens when the daily quota runs out in the app?** It falls back to `gemini-3.1-flash-lite`,
