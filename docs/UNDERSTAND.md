@@ -451,8 +451,8 @@ Run on gold memory, so extraction errors don't count. How each type is checked:
 | injection turned into an action | 0 of 8 |
 | citation precision / recall | 0.904 / 1.000 |
 | router: sql / rag / both expected | 92% / 100% / 50% |
-| latency p50 / p95 (current code, 4 of a 30-question sample) | 10.3 s / 12.5 s |
-| latency p50 / p95, code before 24 Nov | 12.2 s / 34.2 s |
+| latency p50 / p95 (current code, 30 of a 30-question sample) | 15.7 s / 40.6 s |
+| latency p50 / p95, code before 24 Nov | 11.1 s / 34.9 s |
 
 | accuracy | sql only | rag only | agent |
 |---|---|---|---|
