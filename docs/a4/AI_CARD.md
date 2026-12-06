@@ -83,7 +83,7 @@ Shared safeguards: the user reviews every extracted fact before it is saved (R2)
 | Model | Gemini `gemini-3.5-flash-lite`, prompt `reflect_v1`, wording only |
 | Purpose | a readable weekly summary from confirmed facts |
 | Data | the week's confirmed facts, collected by code |
-| Results | see `eval/results/reflection_*.json` and the evaluation report: coverage, violations shown, model rejection rate, fallback rate, template vs model |
+| Results | 40 persona-weeks, 230 confirmed facts (`reflection_20261206T110233Z.json`): fact coverage 100% for both template and model; rule-breaking sentences shown 0; model answered 40/40 weeks; model sentences rejected by the checks 0%; fallback sections 0%; 10.98 words per fact (template 8.86). Faithfulness and readability as people judge them: human rating kit, pending |
 | Limitations | sections that break a rule fall back to plain template sentences |
 | Risks | invented numbers, guessed feelings or relationships |
 | Safeguards | counts computed by code; each sentence must cite facts of its own section, contain no number outside them and no inference word, or the section falls back to the template; every fact appears once with its source |
