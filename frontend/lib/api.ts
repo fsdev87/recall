@@ -304,6 +304,20 @@ export interface PersonDetail extends Person {
   recent_interactions: MemoryEvent[];
   /** Where the person is named. The split screen picks from these. */
   mentions: { id: number; entry_id: number; surface_text: string; source_span: string; recorded_at: IsoDateTime }[];
+  /** F8 (A4): counted by code from confirmed facts. */
+  overview: PersonOverview | null;
+}
+
+export interface PersonOverview {
+  first_seen: IsoDate | null;
+  times_met: number;
+  entries_mentioning: number;
+  meetings_by_month: { month: string; count: number }[];
+  places_together: { name: string; count: number }[];
+  seen_with: { id: number; display_name: string; disambiguator: string | null; count: number }[];
+  upcoming_plans: MemoryEvent[];
+  kept_commitments: Commitment[];
+  next_important_date: { date: IsoDate; kind: string; days_until: number; entry_id: number } | null;
 }
 
 export type PersonEdit = Partial<Pick<Person, "display_name" | "disambiguator" | "relation" | "notes">> & {
