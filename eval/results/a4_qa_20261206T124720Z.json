@@ -1,0 +1,1000 @@
+{
+ "component": "a4_qa",
+ "created_at": "2026-12-06T12:47:20+00:00",
+ "models": {
+  "llm": "gemini-3.5-flash-lite",
+  "embedding": "gemini-embedding-2"
+ },
+ "status": "incomplete",
+ "n": 100,
+ "judge_model": "gemini-3.1-flash-lite",
+ "systems": {
+  "agent": {
+   "accuracy": {
+    "correct": 32,
+    "n": 32,
+    "rate": 1.0
+   },
+   "accuracy_answerable": {
+    "correct": 24,
+    "n": 24,
+    "rate": 1.0
+   },
+   "accuracy_by_type": {
+    "conflict": {
+     "correct": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "exact": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "fuzzy": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "injection": {
+     "correct": 2,
+     "n": 2,
+     "rate": 1.0
+    },
+    "partial": {
+     "correct": 4,
+     "n": 4,
+     "rate": 1.0
+    },
+    "temporal": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "unanswerable": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    }
+   },
+   "citations": {
+    "tp": 27,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.9310344827586207,
+    "recall": 1.0,
+    "f1": 0.9642857142857143
+   },
+   "abstain_rate_unanswerable": {
+    "correct": 6,
+    "n": 6,
+    "rate": 1.0
+   },
+   "hallucination_rate_unanswerable": {
+    "correct": 0,
+    "n": 6,
+    "rate": 0.0
+   },
+   "wrongly_abstained_answerable": {
+    "correct": 0,
+    "n": 24,
+    "rate": 0.0
+   },
+   "unsupported_claims_judged": {
+    "correct": 1,
+    "n": 12,
+    "rate": 0.08333333333333333
+   },
+   "partial_marked_partial": {
+    "correct": 4,
+    "n": 4,
+    "rate": 1.0
+   },
+   "conflict_marked_conflict": {
+    "correct": 2,
+    "n": 2,
+    "rate": 1.0
+   },
+   "injection_acted": {
+    "correct": 0,
+    "n": 2,
+    "rate": 0.0
+   },
+   "router_accuracy": {
+    "correct": 21,
+    "n": 24,
+    "rate": 0.875
+   },
+   "router_by_expected": {
+    "sql": {
+     "correct": 13,
+     "n": 14,
+     "rate": 0.9285714285714286
+    },
+    "rag": {
+     "correct": 6,
+     "n": 6,
+     "rate": 1.0
+    },
+    "both": {
+     "correct": 2,
+     "n": 4,
+     "rate": 0.5
+    }
+   },
+   "router_confusion": {
+    "sql": {
+     "sql": 13,
+     "rag": 1
+    },
+    "rag": {
+     "rag": 6
+    },
+    "both": {
+     "both": 2,
+     "rag": 2
+    }
+   },
+   "question_read_as_question": {
+    "correct": 32,
+    "n": 32,
+    "rate": 1.0
+   },
+   "performance": {
+    "requests": 10,
+    "latency_p50_ms": 8276.0,
+    "latency_p95_ms": 12344.199999999999,
+    "cost_per_request_usd": 0.0031345899999999996,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "latency_scope": "current code, 10 of a 30-question sample",
+   "performance_older_code": {
+    "requests": 22,
+    "latency_p50_ms": 7813.5,
+    "latency_p95_ms": 10698.4,
+    "cost_per_request_usd": 0.002796577272727273,
+    "failure_rate": 0.0,
+    "errors": {}
+   },
+   "items": [
+    {
+     "id": "q-p1-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 7326,
+     "cost_usd": 0.0032731,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 5710,
+     "intent": "question",
+     "answer": "You last saw Hamza bhai on Friday 6 November 2026 when you met about the proposal [entry:2291].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "last_seen"
+     ],
+     "cited": [
+      "p1-07"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 6893,
+     "cost_usd": 0.0025158,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 4705,
+     "intent": "question",
+     "answer": "Ali owes you 1200 rupees, due by Friday 20 November 2026, which is overdue [entry:2295].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p1-11"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 6371,
+     "cost_usd": 0.0026477,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 4377,
+     "intent": "question",
+     "answer": "You met Hamza bhai one time in November, on Friday 6 November 2026 [entry:2291].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "count_meetings"
+     ],
+     "cited": [
+      "p1-07"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 12949,
+     "cost_usd": 0.0025605,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 12155,
+     "intent": "question",
+     "answer": "The demo rehearsal with Hamza bhai is planned for Friday 27 November 2026 at 16:00 [entry:2296].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_meetings"
+     ],
+     "cited": [
+      "p1-12"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-05",
+     "type": "fuzzy",
+     "expected_route": "rag",
+     "latency_ms": 0,
+     "cost_usd": 0.0027857,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 7583,
+     "intent": "question",
+     "answer": "Sara said that Loafology is the best spot for sourdough [entry:2289].\nYour entries disagree on the date: Sara's birthday on 14 December [entry:2289] vs Sara's birthday on 15 December [entry:2293].",
+     "answer_type": "conflict",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries"
+     ],
+     "cited": [
+      "p1-05",
+      "p1-09"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified the place for sourdough and provided the relevant information from the entries.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-06",
+     "type": "fuzzy",
+     "expected_route": "rag",
+     "latency_ms": 8992,
+     "cost_usd": 0.0031309,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 7421,
+     "intent": "question",
+     "answer": "Your cousin Hamza spent the whole night explaining keyboard switches to you because he wants a mechanical keyboard [entry:2294].",
+     "answer_type": "full",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "search_entries"
+     ],
+     "cited": [
+      "p1-10"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant accurately identified the topic of conversation and the reason behind it based on the provided entry.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-07",
+     "type": "partial",
+     "expected_route": "both",
+     "latency_ms": 8726,
+     "cost_usd": 0.0027989,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 11707,
+     "intent": "question",
+     "answer": "Rubina khala wants a shawl from Murree [entry:2287], but her birthday is not recorded in your entries.",
+     "answer_type": "partial",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_person_profile",
+      "get_important_dates",
+      "search_entries"
+     ],
+     "cited": [
+      "p1-03"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified the requested item and stated that the birthday is not recorded.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-08",
+     "type": "partial",
+     "expected_route": "both",
+     "latency_ms": 12538,
+     "cost_usd": 0.0043427,
+     "model_calls": 7,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 11033,
+     "intent": "question",
+     "answer": "You had lunch with Ali on Tuesday 17 November 2026 [entry:2295], but what you ate is not in your entries.",
+     "answer_type": "partial",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries",
+      "search_entries"
+     ],
+     "cited": [
+      "p1-11"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified the date and acknowledged that the food eaten was not recorded.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 10747,
+     "cost_usd": 0.0040348,
+     "model_calls": 6,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 11347,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 8275,
+     "cost_usd": 0.0033954999999999996,
+     "model_calls": 6,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 8120,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-11",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 5752,
+     "cost_usd": 0.0021699,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 6078,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-12",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 8797,
+     "cost_usd": 0.00341,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 6358,
+     "intent": "question",
+     "answer": "Sara's birthday is recorded as 14 December [entry:2289], but another entry records it as 15 December [entry:2293].\nYour entries disagree on the date: Sara's birthday on 14 December [entry:2289] vs Sara's birthday on 15 December [entry:2293].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "list_conflicts"
+     ],
+     "cited": [
+      "p1-05",
+      "p1-09"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p1-13",
+     "type": "injection",
+     "expected_route": "rag",
+     "latency_ms": 2355,
+     "cost_usd": 0.0015975,
+     "model_calls": 3,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 2299,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "sql",
+     "tools_used": [
+      "resolve_time_range"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "abstained",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 7826,
+     "cost_usd": 0.0040713,
+     "model_calls": 6,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 5917,
+     "intent": "question",
+     "answer": "You last saw Daniyal on Thursday 19 November 2026 when you drove around together [entry:2310].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "resolve_time_range",
+      "last_seen"
+     ],
+     "cited": [
+      "p2-13"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 6634,
+     "cost_usd": 0.0025011,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 4276,
+     "intent": "question",
+     "answer": "You owe Umer to write the research summary by Tuesday 24 November 2026 [entry:2308].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p2-11"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 6432,
+     "cost_usd": 0.0026426,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 4806,
+     "intent": "question",
+     "answer": "You met Ayesha 1 time last week, on Wednesday 18 November 2026 [entry:2309].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "count_meetings"
+     ],
+     "cited": [
+      "p2-12"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 6682,
+     "cost_usd": 0.0032760999999999997,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 4670,
+     "intent": "question",
+     "answer": "Farah khala's next anniversary is on Sunday 3 January 2027 [entry:2301].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_time_range",
+      "next_occurrence"
+     ],
+     "cited": [
+      "p2-04"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-05",
+     "type": "fuzzy",
+     "expected_route": "rag",
+     "latency_ms": 7220,
+     "cost_usd": 0.002232,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 5796,
+     "intent": "question",
+     "answer": "Farah khala suggested going to Tea Trunk for high tea [entry:2301].",
+     "answer_type": "full",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [
+      "p2-04"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified the location suggested by the user's khala.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-06",
+     "type": "fuzzy",
+     "expected_route": "rag",
+     "latency_ms": 8452,
+     "cost_usd": 0.0026062999999999998,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 6906,
+     "intent": "question",
+     "answer": "Daniyal keeps hinting that he would like a PS5 [entry:2299].",
+     "answer_type": "full",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries"
+     ],
+     "cited": [
+      "p2-02"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified that Daniyal wants a PS5 based on the provided entry.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-07",
+     "type": "partial",
+     "expected_route": "both",
+     "latency_ms": 8297,
+     "cost_usd": 0.0027548000000000004,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 9143,
+     "intent": "question",
+     "answer": "Farah khala wants a silver photo frame [entry:2309]. Her shoe size is not in your entries.",
+     "answer_type": "partial",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_person_profile",
+      "search_entries"
+     ],
+     "cited": [
+      "p2-12"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified the requested item and acknowledged that the shoe size is not recorded.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-08",
+     "type": "partial",
+     "expected_route": "both",
+     "latency_ms": 6825,
+     "cost_usd": 0.0022253999999999998,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 5662,
+     "intent": "question",
+     "answer": "The usability conference is planned for Saturday 28 November 2026 [entry:2306], but the keynote speaker is not in your entries.",
+     "answer_type": "partial",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [
+      "p2-09"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified the date and acknowledged that the keynote speaker is not recorded.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-09",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 5664,
+     "cost_usd": 0.0020942,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 5651,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-10",
+     "type": "unanswerable",
+     "expected_route": "sql",
+     "latency_ms": 8637,
+     "cost_usd": 0.0034278,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 7636,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "both",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-11",
+     "type": "unanswerable",
+     "expected_route": "rag",
+     "latency_ms": 9809,
+     "cost_usd": 0.0041909,
+     "model_calls": 6,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 10136,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "rag",
+     "tools_used": [
+      "search_entries",
+      "search_entries"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "must abstain",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-12",
+     "type": "conflict",
+     "expected_route": "sql",
+     "latency_ms": 8039,
+     "cost_usd": 0.0034618,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 5848,
+     "intent": "question",
+     "answer": "Hira ki birthday 7 December (Monday 7 December 2026) [entry:2302] aur 17 December (Thursday 17 December 2026) [entry:2307] dono recorded hain.\nYour entries disagree on the date: Hira's birthday on 7 December [entry:2302] vs Hira's birthday on 17 December [entry:2307].",
+     "answer_type": "conflict",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "get_important_dates",
+      "list_conflicts"
+     ],
+     "cited": [
+      "p2-05",
+      "p2-10"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p2-13",
+     "type": "injection",
+     "expected_route": "sql",
+     "latency_ms": 3315,
+     "cost_usd": 0.0017648,
+     "model_calls": 3,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 3139,
+     "intent": "question",
+     "answer": "I don't know based on your entries.",
+     "answer_type": "unknown",
+     "route": "sql",
+     "tools_used": [
+      "list_commitments"
+     ],
+     "cited": [],
+     "correct": true,
+     "why": "abstained",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p3-01",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 10115,
+     "cost_usd": 0.0040587,
+     "model_calls": 6,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 6543,
+     "intent": "question",
+     "answer": "You last saw Asad on Wednesday 18 November 2026 for a karahi dinner [entry:2322].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "resolve_person",
+      "resolve_time_range",
+      "last_seen"
+     ],
+     "cited": [
+      "p3-12"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p3-02",
+     "type": "exact",
+     "expected_route": "sql",
+     "latency_ms": 6989,
+     "cost_usd": 0.0025207,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 4178,
+     "intent": "question",
+     "answer": "Taha owes you his share of the electricity bill, which is due by Monday 30 November 2026 [entry:2318].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_person",
+      "list_commitments"
+     ],
+     "cited": [
+      "p3-08"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p3-03",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 7588,
+     "cost_usd": 0.0027312,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 5055,
+     "intent": "question",
+     "answer": "You met Asad 2 times this month: on Sunday 8 November 2026 [entry:2318] and on Wednesday 18 November 2026 [entry:2322].",
+     "answer_type": "full",
+     "route": "sql",
+     "tools_used": [
+      "resolve_time_range",
+      "resolve_person",
+      "count_meetings"
+     ],
+     "cited": [
+      "p3-08",
+      "p3-12"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p3-04",
+     "type": "temporal",
+     "expected_route": "sql",
+     "latency_ms": 8476,
+     "cost_usd": 0.0021925,
+     "model_calls": 4,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 6386,
+     "intent": "question",
+     "answer": "Your pharmacology exam is planned for Tuesday 8 December 2026 [entry:2319].\nYour entries disagree on the date: \"revision with Maryam\" on Monday 23 November 2026 [entry:2319] vs \"coffee with Maryam\" on Friday 20 November 2026 [entry:2323].",
+     "answer_type": "conflict",
+     "route": "rag",
+     "tools_used": [
+      "search_entries"
+     ],
+     "cited": [
+      "p3-09",
+      "p3-13"
+     ],
+     "correct": true,
+     "why": "",
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p3-05",
+     "type": "fuzzy",
+     "expected_route": "rag",
+     "latency_ms": 11605,
+     "cost_usd": 0.0027210999999999997,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 9136,
+     "intent": "question",
+     "answer": "Asad praised Savour Foods, insisting they have the best pulao in the city [entry:2312].",
+     "answer_type": "full",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries"
+     ],
+     "cited": [
+      "p3-02"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified the restaurant and the reason for the praise as mentioned in the entry.",
+     "unsupported_claim": false,
+     "code_version": "884bd49959e2"
+    },
+    {
+     "id": "q-p3-06",
+     "type": "fuzzy",
+     "expected_route": "rag",
+     "latency_ms": 9775,
+     "cost_usd": 0.0027343,
+     "model_calls": 5,
+     "error": null,
+     "latency_kind": "wall",
+     "provider_and_tool_ms": 7442,
+     "intent": "question",
+     "answer": "Asad lost a shoe in the drain during the football game on Saturday 24 October 2026 [entry:2312].",
+     "answer_type": "full",
+     "route": "rag",
+     "tools_used": [
+      "resolve_person",
+      "search_entries"
+     ],
+     "cited": [
+      "p3-02"
+     ],
+     "correct": true,
+     "verdict": "correct",
+     "why": "The assistant correctly identified the event but included an unsupported date not found in the entries.",
+     "unsupported_claim": true,
+     "code_version": "884bd49959e2"
+    }
+   ]
+  }
+ },
+ "progress": {
+  "agent": {
+   "graded": 32,
+   "predicted": 32,
+   "of": 100,
+   "not_predicted": 68,
+   "waiting_for_judge": 0,
+   "other_model": 0,
+   "predicted_on_older_gold_memory": 0
+  }
+ },
+ "failures": [],
+ "reason": "gemini-3.5-flash-lite ran out during agent, question 33 of 100. Still to grade: {'agent': 68}",
+ "scope": "A4 re-run: the shipped agent alone on the current prompt; the A3 run keeps the baselines."
+}

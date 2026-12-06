@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: frontend
     env:
-      NEXT_PUBLIC_API_URL: https://recall-api-ojmv.onrender.com
+      NEXT_PUBLIC_API_URL: https://recall-api-us.onrender.com
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4

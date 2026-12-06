@@ -181,56 +181,56 @@ Main causes of failure in the system we ship:
 
 ## Commitments and reminders
 
-n = 100. Source: `reminders_20261123T100714Z.json`.
+n = 100. Source: `reminders_20261206T120606Z.json`.
 
 End to end from text, with a fake calendar. The real one is tested by `backend/scripts/verify_p3.py`.
 
 | metric | end to end |
 |---|---|
-| missed commitments | 1 of 47 (2.1%) |
+| missed commitments | 0 of 47 (0.0%) |
 | suggestion precision / recall | 1.000 / 0.964 |
 | missed suggestions | 3 |
 | incorrect suggestions | 0 |
 | tentative or cancelled wrongly suggested | 0 |
 | duplicate events (everything approved twice) | 0 |
 | **events created without approval (must be 0)** | **0** |
-| 'done' in an entry proposed on the right fact | 50.0% (5/10) |
+| 'done' in an entry proposed on the right fact | 60.0% (6/10) |
 
 Main causes of failure in the system we ship:
 
 | cause | count | planned fix |
 |---|---|---|
-| 'done' not matched to its commitment | 5 | match on verb stems and embeddings, not word overlap alone |
+| 'done' not matched to its commitment | 4 | match on verb stems and embeddings, not word overlap alone |
 | English "X after next" and "two Xs from now" | 2 | add both shapes with unit tests |
 | date or extraction mistake lost a suggestion | 1 | fix the date rules, then make unclear dates prominent on review |
-| commitment not extracted | 1 | add an example in that shape |
 
 ## Screenshots: vision model vs OCR + LLM
 
-n = 50. Source: `screenshots_20261127T124652Z.json`.
+n = 50. Source: `screenshots_20261206T121602Z.json`.
 
 Baseline engine: rapidocr + LLM.
 
 | metric | vlm | ocr_llm |
 |---|---|---|
-| category accuracy | 100.0% (50/50) | 100.0% (50/50) |
-| title, all 50 | 94.0% (47/50) | 94.0% (47/50) |
+| category accuracy | 94.0% (47/50) | 94.0% (47/50) |
+| title, all 50 | 100.0% (50/50) | 96.0% (48/50) |
 | date, all 50 | 100.0% (50/50) | 100.0% (50/50) |
-| time, all 50 | 98.0% (49/50) | 100.0% (50/50) |
-| venue, all 50 | 100.0% (50/50) | 96.0% (48/50) |
+| time, all 50 | 98.0% (49/50) | 98.0% (49/50) |
+| venue, all 50 | 98.0% (49/50) | 96.0% (48/50) |
 | title, events only | 100.0% (32/32) | 100.0% (32/32) |
 | date, events only | 100.0% (32/32) | 100.0% (32/32) |
-| time, events only | 96.9% (31/32) | 100.0% (32/32) |
-| venue, events only | 100.0% (32/32) | 93.8% (30/32) |
-| every field right | 92.0% (46/50) | 90.0% (45/50) |
+| time, events only | 96.9% (31/32) | 96.9% (31/32) |
+| venue, events only | 96.9% (31/32) | 93.8% (30/32) |
+| every field right | 92.0% (46/50) | 86.0% (43/50) |
 | recipe treated as an event | 0.0% (0/6) | 0.0% (0/6) |
 
 Main causes of failure in the system we ship:
 
 | cause | count | planned fix |
 |---|---|---|
-| title wording or a missing title | 3 | return null when the image has no headline |
+| category boundary | 3 | define invitation vs ticket vs poster by who it is addressed to |
 | printed time format without a rule | 1 | add the format with a test |
+| venue boundary | 1 | ask for venue and area as one string |
 
 ## Conversational corrections
 
@@ -248,6 +248,37 @@ Main causes of failure in the system we ship:
 | cause | count | planned fix |
 |---|---|---|
 | asked instead of proposing | 1 | use relation words to narrow the candidates |
+
+## Q&A, A4 re-run: the agent on its current prompt
+
+**INCOMPLETE**: gemini-3.5-flash-lite ran out during agent, question 33 of 100. Still to grade: {'agent': 68}
+
+n = 100. Source: `a4_qa_20261206T124720Z.json`. A4 re-run: the shipped agent alone on the current prompt; the A3 run keeps the baselines.
+
+| metric | agent |
+|---|---|
+| **accuracy, all questions asked** | 100.0% (32/32) |
+| accuracy: conflict | 100.0% (2/2) |
+| accuracy: exact | 100.0% (6/6) |
+| accuracy: fuzzy | 100.0% (6/6) |
+| accuracy: injection | 100.0% (2/2) |
+| accuracy: partial | 100.0% (4/4) |
+| accuracy: temporal | 100.0% (6/6) |
+| accuracy: unanswerable | 100.0% (6/6) |
+| citation precision / recall | 0.931 / 1.000 |
+| abstain rate on unanswerable | 100.0% (6/6) |
+| hallucination on unanswerable | 0.0% (0/6) |
+| wrongly abstained on answerable | 0.0% (0/24) |
+| unsupported claims in judged answers | 8.3% (1/12) |
+| injection turned into an action | 0.0% (0/2) |
+
+Router accuracy (answerable questions): **87.5% (21/24)**.
+
+| expected route | accuracy | chosen |
+|---|---|---|
+| sql | 92.9% (13/14) | {'sql': 13, 'rag': 1} |
+| rag | 100.0% (6/6) | {'rag': 6} |
+| both | 50.0% (2/4) | {'both': 2, 'rag': 2} |
 
 ## System: latency, cost, failures
 
@@ -269,9 +300,10 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | qa | agent | 11.10 s | 34.89 s | $0.00255 | 0.0% | older code, before the latency work |
 | qa | sql_only | 9.44 s | 21.25 s | $0.00215 | 0.0% | current code, 100 of 100 questions |
 | qa | rag_only | 11.84 s | 21.63 s | $0.00181 | 0.0% | current code, 100 of 100 questions |
-| reminders | end_to_end | 2.22 s | 5.19 s | $0.00123 | 0.0% | 100 requests |
-| screenshots | vlm | 1.57 s | 2.35 s | $0.00078 | 0.0% | 50 requests |
-| screenshots | ocr_llm | 2.66 s | 5.23 s | $0.00035 | 0.0% | 50 requests |
+| reminders | end_to_end | 2.05 s | 2.84 s | $0.00124 | 0.0% | 100 requests |
+| screenshots | vlm | 2.06 s | 2.73 s | $0.00082 | 0.0% | 50 requests |
+| screenshots | ocr_llm | 1.44 s | 1.71 s | $0.00039 | 0.0% | 50 requests |
 | corrections | agent | 5.84 s | 6.41 s | $0.00119 | 0.0% | 25 requests |
+| qa (A4 re-run) | agent | 8.28 s | 12.34 s | $0.00313 | 0.0% | current code, 10 of a 30-question sample |
 
 Functional test pass rate: **100.0% (41/41)** (`functional_20261122T191425Z.json`).

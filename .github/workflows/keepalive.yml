@@ -20,4 +20,4 @@ jobs:
         run: |
           if [ "$(date -u +%Y%m%d)" -gt 20270115 ]; then echo "past the evaluation period, not pinging"; exit 0; fi
           curl --silent --show-error --fail --max-time 90 --retry 2 --retry-delay 20 \
-            https://recall-api-ojmv.onrender.com/health
+            https://recall-api-us.onrender.com/health

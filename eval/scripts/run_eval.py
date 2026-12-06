@@ -175,6 +175,9 @@ def main() -> int:
     parser.add_argument("--keep-data", action="store_true", help="leave the eval personas in the database")
     parser.add_argument("--latency-sample", type=int, default=0,
                         help="time latency on a fixed N-question sample instead of all 100 (D85); stays chosen")
+    parser.add_argument("--a4-agent-only", action="store_true",
+                        help="qa only: ask the shipped agent alone and save as qa_a4, so the complete A3 run with "
+                             "its baselines stays the main Q&A result (D94)")
     args = parser.parse_args()
     common.setup()
     spend = budget.install(args.budget)
@@ -194,6 +197,11 @@ def main() -> int:
         # The judge is this model, and it must not grade itself: only the types that code can grade.
         state |= {"needs_embeddings": True, "qa_modes": ("agent",),
                   "qa_types": ("exact", "temporal", "conflict", "unanswerable")}
+    if args.a4_agent_only:
+        if args.task != "qa":
+            parser.error("--a4-agent-only works with the qa task only")
+        state |= {"qa_modes": ("agent",), "qa_types": None}
+        prefix = "a4_"
     broken = []
     try:
         for name in chosen:
@@ -201,8 +209,10 @@ def main() -> int:
             result, finished = attempt_component(name, state)
             if not finished:
                 broken.append(name)
-            if name == "qa" and prefix:
+            if name == "qa" and args.task == "interim":
                 result["scope"] = "Agent only, and only question types that code grades."
+            if args.a4_agent_only:
+                result["scope"] = "A4 re-run: the shipped agent alone on the current prompt; the A3 run keeps the baselines."
             common.save(prefix + name, result)
         if args.task == "daily":
             common.say("== latency on the current code (e)")
