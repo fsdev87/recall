@@ -10,7 +10,7 @@ Choose **Create account**, enter your name, email and a password of at least 8 c
 
 ## 2. Capture (home page)
 
-- **Voice**: press record, speak naturally in English, Roman Urdu or both, press stop. Up to 25 MB.
+- **Voice**: press record, speak naturally in English, Urdu or both, press stop. Up to 25 MB. Speech in pure Urdu is written out in Roman Urdu (English letters), so check names on Review; your recording is kept.
 - **Text**: type a note, as you would to a friend: "Promised Ali I'd send the ML notes by Friday."
 - **Screenshot**: upload a PNG, JPEG or WebP of a poster, invitation, ticket, appointment, receipt, business card, recipe or note.
 

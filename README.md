@@ -214,5 +214,5 @@ a prompt, add a new file in `app/prompts/` and update `PROMPT_VERSION` in the ma
   `ALLOW_SIGNUP=false` after the demo.
 - Gemini refuses Render's Singapore region, so the API runs in Oregon (D92), which adds latency from
   Pakistan.
-- Urdu speech is sometimes transcribed in Hindi script (no language hint is sent to Whisper).
+- Pure Urdu speech is transcribed in Urdu (sometimes Hindi) script; since D96 it is converted to Roman Urdu before extraction, which is checked by code but not yet measured on a test set.
 - Date phrases are understood in English, plus `aaj`, `kal` and `parson`.
