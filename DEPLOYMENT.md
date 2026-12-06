@@ -2,11 +2,11 @@
 
 | part | host | URL |
 |---|---|---|
-| API | Render (Docker, free plan, Singapore, root `backend/`) | https://recall-api-ojmv.onrender.com |
+| API | Render (Docker, free plan, Singapore, root `backend/`) | https://recall-api-us.onrender.com |
 | Frontend | Vercel (Hobby, root `frontend/`, deployed by GitHub Actions) | https://recall-six-pearl.vercel.app |
 | Database | Supabase Postgres + pgvector (Singapore) | configured through `DATABASE_URL` |
 
-API docs: https://recall-api-ojmv.onrender.com/docs
+API docs: https://recall-api-us.onrender.com/docs
 
 ## Before you share the URL
 

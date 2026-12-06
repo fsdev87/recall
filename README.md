@@ -21,7 +21,7 @@ voice / text / screenshot -> extraction (LLM proposes) -> code resolves dates an
 | | URL |
 |---|---|
 | Frontend | https://recall-six-pearl.vercel.app |
-| API | https://recall-api-ojmv.onrender.com ([health](https://recall-api-ojmv.onrender.com/health), [docs](https://recall-api-ojmv.onrender.com/docs)) |
+| API | https://recall-api-us.onrender.com ([health](https://recall-api-us.onrender.com/health), [docs](https://recall-api-us.onrender.com/docs)) |
 
 The API sleeps when idle, so the first request can take about a minute. Redeploy and configuration
 steps are in [DEPLOYMENT.md](DEPLOYMENT.md). There is no login yet: use synthetic data only.

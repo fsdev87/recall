@@ -610,7 +610,7 @@ The same diagram as an image: [diagrams/fact_lifecycle.png](diagrams/fact_lifecy
 
 | part | where | how it deploys |
 |---|---|---|
-| API | Render, free, Docker, Singapore, https://recall-api-ojmv.onrender.com | push to `main` touching `backend/` |
+| API | Render, free, Docker, Singapore, https://recall-api-us.onrender.com | push to `main` touching `backend/` |
 | Frontend | Vercel, https://recall-six-pearl.vercel.app | push to `main` by the account owner (see BLOCKERS.md, B1) |
 | Database | Supabase Postgres, Singapore | `alembic upgrade head`. On Render only with `RUN_MIGRATIONS=true` |
 

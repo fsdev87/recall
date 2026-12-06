@@ -10,7 +10,7 @@ every document and tag the submission. What people still do is at the end of thi
 | | URL | state |
 |---|---|---|
 | App | https://recall-six-pearl.vercel.app | all ten screens of SPEC section 8 |
-| API | https://recall-api-ojmv.onrender.com ([docs](https://recall-api-ojmv.onrender.com/docs)) | live, serving the presentation user (D81) |
+| API | https://recall-api-us.onrender.com ([docs](https://recall-api-us.onrender.com/docs)) | live, serving the presentation user (D81) |
 | Database | Supabase Postgres, Singapore | revision `0001_v2`, row-level security on every table |
 
 **The API has no login. Anyone with the URL can read and change the demo data. Use synthetic data only.**
