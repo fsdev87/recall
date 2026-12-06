@@ -411,7 +411,7 @@ export function FactEditForm<T extends FactType>({
             <Select
               value={draft.category}
               onChange={set("category")}
-              options={["event_poster", "invitation", "ticket", "recipe", "note", "other"]}
+              options={["event_poster", "invitation", "ticket", "appointment", "recipe", "note", "receipt", "contact", "other"]}
             />
           </Field>
           {text("title", "Title")}

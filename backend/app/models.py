@@ -40,7 +40,9 @@ MODALITIES = ("happened", "planned", "tentative", "cancelled")
 DIRECTIONS = ("i_owe", "owed_to_me")
 COMMITMENT_STATES = ("open", "done", "cancelled")
 DATE_KINDS = ("birthday", "anniversary", "other")
-CATEGORIES = ("event_poster", "invitation", "ticket", "recipe", "note", "other")
+CATEGORIES = (  # A4 added appointment, receipt, contact
+    "event_poster", "invitation", "ticket", "appointment", "recipe", "note", "receipt", "contact", "other"
+)
 FACT_TYPES = ("event", "place", "commitment", "wish", "important_date", "screenshot_item")
 CONFLICT_STATUSES = ("open", "resolved")
 CONFLICT_RESOLUTIONS = ("a", "b", "both_valid", "edited")
