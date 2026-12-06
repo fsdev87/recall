@@ -155,12 +155,13 @@ what it reads, and keyword search catches exact names and Roman Urdu words that 
 - **Data:** 100 entries end to end from text, with a fake calendar (the real one is tested by
   `backend/scripts/verify_p3.py`).
 
-| metric | A3 | A4 (after F9) |
+| metric | A3 (`reminders_20261123T100714Z.json`) | A4 after F9 (`reminders_20261206T120606Z.json`) |
 |---|---|---|
-| missed commitments | 1 of 47 (2.1%) | REM_MISSED |
-| suggestion precision / recall | 1.000 / 0.964 | REM_PR |
-| **events created without approval** | **0** | REM_NOAPPROVAL |
-| "done" in an entry proposed on the right fact | 50.0% (5/10) | REM_DONE |
+| missed commitments | 1 of 47 (2.1%) | 0 of 47 (0%) |
+| suggestion precision / recall | 1.000 / 0.964 | 1.000 / 0.964 |
+| **events created without approval** | **0** | **0** |
+| "done" in an entry proposed on the right fact | 50.0% (5/10) | 60.0% (6/10) |
+| duplicate events | 0 | 0 |
 
 ### 3.8 Screenshots (vision model)
 

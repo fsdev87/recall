@@ -1,10 +1,14 @@
 ﻿cause,planned_fix,system,id,kind,expected,got,detail
+OCR dropped the word that made the time unambiguous,"baseline, not fixed (if it were ours: use the vision model, OCR is the baseline)",ocr_llm,s22,time_not_resolved,18:00,none,chat/small read=6 baje
+category boundary,"baseline, not fixed (if it were ours: define invitation vs ticket vs poster by who it is addressed to)",ocr_llm,s45,wrong_category,other,receipt,receipt/clean read=
+category boundary,"baseline, not fixed (if it were ours: define invitation vs ticket vs poster by who it is addressed to)",ocr_llm,s47,wrong_category,other,note,table/clean read=
+category boundary,"baseline, not fixed (if it were ours: define invitation vs ticket vs poster by who it is addressed to)",ocr_llm,s49,wrong_category,other,receipt,receipt/small read=
+category boundary,define invitation vs ticket vs poster by who it is addressed to,vlm,s45,wrong_category,other,receipt,receipt/clean read=
+category boundary,define invitation vs ticket vs poster by who it is addressed to,vlm,s49,wrong_category,other,receipt,receipt/small read=
+category boundary,define invitation vs ticket vs poster by who it is addressed to,vlm,s50,wrong_category,other,note,menu/blur read=
 printed time format without a rule,add the format with a test,vlm,s22,time_not_resolved,18:00,none,chat/small read=6 baje
 title wording or a missing title,"baseline, not fixed (if it were ours: return null when the image has no headline)",ocr_llm,s42,wrong_title,none,Group chat,chat/clean read=
-title wording or a missing title,"baseline, not fixed (if it were ours: return null when the image has no headline)",ocr_llm,s45,wrong_title,Corner Mart,none,receipt/clean read=
-title wording or a missing title,"baseline, not fixed (if it were ours: return null when the image has no headline)",ocr_llm,s49,wrong_title,Bright Stationers,none,receipt/small read=
-title wording or a missing title,return null when the image has no headline,vlm,s45,wrong_title,Corner Mart,none,receipt/clean read=
-title wording or a missing title,return null when the image has no headline,vlm,s48,wrong_title,City to add new metro buses,none,news/photo read=
-title wording or a missing title,return null when the image has no headline,vlm,s49,wrong_title,Bright Stationers,none,receipt/small read=
+title wording or a missing title,"baseline, not fixed (if it were ours: return null when the image has no headline)",ocr_llm,s48,wrong_title,City to add new metro buses,Capital Gazette,news/photo read=
 venue boundary,"baseline, not fixed (if it were ours: ask for venue and area as one string)",ocr_llm,s17,wrong_venue,our place in G-13,G-13,chat/clean read=
 venue boundary,"baseline, not fixed (if it were ours: ask for venue and area as one string)",ocr_llm,s22,wrong_venue,"naya studio, G-9",G-9,chat/small read=
+venue boundary,ask for venue and area as one string,vlm,s22,wrong_venue,"naya studio, G-9",G-9,chat/small read=
