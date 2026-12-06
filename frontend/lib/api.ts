@@ -382,8 +382,32 @@ export class ApiError extends Error {
   }
 }
 
+// ---------- Session (D89) ----------
+
+const TOKEN_KEY = "recall.token";
+
+export function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string | null): void {
+  if (token) window.localStorage.setItem(TOKEN_KEY, token);
+  else window.localStorage.removeItem(TOKEN_KEY);
+}
+
+/** Pages listen for this to send the user to /login. */
+export const SIGNED_OUT_EVENT = "recall:signed-out";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
+  const token = getToken();
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init, headers });
+  if (response.status === 401 && typeof window !== "undefined" && !path.startsWith("/auth/login")) {
+    setToken(null);
+    window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const message = typeof body?.detail === "string" ? body.detail : `Request failed (${response.status})`;
@@ -453,9 +477,10 @@ export function deleteEntry(id: number): Promise<void> {
   return request(`/entries/${id}`, { method: "DELETE" });
 }
 
-/** Full URL for audio_url or image_url. */
+/** Full URL for audio_url or image_url. <audio> and <img> cannot send headers, so the token rides along. */
 export function fileUrl(path: string): string {
-  return `${API_URL}${path}`;
+  const token = getToken();
+  return token ? `${API_URL}${path}?token=${encodeURIComponent(token)}` : `${API_URL}${path}`;
 }
 
 // Review
@@ -582,4 +607,125 @@ export function exportData(): Promise<Record<string, unknown>> {
 /** Permanent. */
 export function deleteMyData(): Promise<void> {
   return request("/me/data", { method: "DELETE" });
+}
+
+// ---------- Accounts (D89) ----------
+
+export interface UserSettings {
+  reflection_email: boolean;
+  reminder_email: boolean;
+}
+
+export interface Me {
+  id: string;
+  name: string;
+  email: string | null;
+  settings: UserSettings;
+  /** false on servers without accounts (local development, evaluation). */
+  auth_enabled: boolean;
+  /** false until the server has SMTP settings: then reflections and reminders stay in the app. */
+  mail_enabled: boolean;
+}
+
+export interface Session {
+  token: string;
+  user: Me;
+}
+
+export function getMe(): Promise<Me> {
+  return request("/auth/me");
+}
+
+export async function signIn(email: string, password: string): Promise<Me> {
+  const session: Session = await send("POST", "/auth/login", { email, password });
+  setToken(session.token);
+  return session.user;
+}
+
+export async function signUp(name: string, email: string, password: string): Promise<Me> {
+  const session: Session = await send("POST", "/auth/signup", { name, email, password });
+  setToken(session.token);
+  return session.user;
+}
+
+export function signOut(): void {
+  setToken(null);
+}
+
+export function updateSettings(settings: UserSettings): Promise<Me> {
+  return send("PUT", "/auth/me/settings", settings);
+}
+
+// ---------- Weekly reflection (F7, D90) ----------
+
+export interface ReflectionSentence {
+  text: string;
+  /** Fact refs ("F3"): look them up in content.facts for the entry link. */
+  refs: string[];
+}
+
+export interface ReflectionFact {
+  ref: string;
+  type: FactType;
+  id: number;
+  entry_id: number;
+  section: string;
+  data: Record<string, string | null>;
+}
+
+export interface ReflectionContent {
+  week_start: IsoDate;
+  week_end: IsoDate;
+  summary: string;
+  sections: { key: string; title: string; sentences: ReflectionSentence[] }[];
+  facts: ReflectionFact[];
+  generator: "llm" | "template";
+  fallback_sections: string[];
+}
+
+export interface Reflection {
+  id: number;
+  week_start: IsoDate;
+  content: ReflectionContent;
+  model: string | null;
+  prompt_version: string | null;
+  emailed_at: IsoDateTime | null;
+  created_at: IsoDateTime;
+}
+
+export function listReflections(): Promise<Reflection[]> {
+  return request("/reflections");
+}
+
+/** Any day of the week; default the last full week. Takes a few seconds (one model call). */
+export function buildReflection(weekStart?: IsoDate): Promise<Reflection> {
+  return send("POST", "/reflections", weekStart ? { week_start: weekStart } : {});
+}
+
+export function emailReflection(id: number): Promise<Reflection> {
+  return send("POST", `/reflections/${id}/email`);
+}
+
+// ---------- Reminder notifications (F6) ----------
+
+export interface AppNotification {
+  id: number;
+  kind: "due_soon" | "overdue" | "event_soon" | "birthday";
+  title: string;
+  due_date: IsoDate | null;
+  fact_type: FactType | null;
+  fact_id: number | null;
+  created_at: IsoDateTime;
+}
+
+export function listNotifications(): Promise<AppNotification[]> {
+  return request("/notifications");
+}
+
+export function readNotification(id: number): Promise<void> {
+  return send("POST", `/notifications/${id}/read`);
+}
+
+export function readAllNotifications(): Promise<void> {
+  return send("POST", "/notifications/read-all");
 }

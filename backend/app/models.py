@@ -6,6 +6,7 @@ import uuid
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CheckConstraint,
+    LargeBinary,
     Column,
     Computed,
     Date,
@@ -99,6 +100,11 @@ class User(Created, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(Text)
+    # A4 (D89): sign-in. Eval personas and the A3 demo user may have no email or password.
+    email: Mapped[str | None] = mapped_column(Text, unique=True)
+    password_hash: Mapped[str | None] = mapped_column(Text)
+    # {"reflection_email": bool, "reminder_email": bool, "email_to": str | None}
+    settings: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'"))
 
 
 class UserAnchor(Owned, Base):
@@ -425,3 +431,46 @@ class Call(Created, Base):
     tokens_out: Mapped[int | None]
     cost_usd: Mapped[float | None] = mapped_column(Numeric(12, 8, asdecimal=False))
     ok: Mapped[bool]
+    # A4: the exception type of a failed call (never its message, which can hold user text).
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class StoredFile(Created, Base):
+    """Upload bytes when STORAGE_BACKEND=database (D88). Owned through the entry that names the file."""
+
+    __tablename__ = "stored_files"
+
+    name: Mapped[str] = mapped_column(Text, primary_key=True)
+    content_type: Mapped[str] = mapped_column(Text)
+    size: Mapped[int]
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class Reflection(Owned, Created, Base):
+    """F7: one weekly reflection, built from confirmed facts only (D90)."""
+
+    __tablename__ = "reflections"
+    __table_args__ = (Index("ux_reflections_user_week", "user_id", "week_start", unique=True),)
+
+    week_start: Mapped[dt.date] = mapped_column(Date)
+    # {"sections": [...], "facts": [...]} as built by services/reflection.py
+    content: Mapped[dict] = mapped_column(JSONB)
+    model: Mapped[str | None] = mapped_column(Text)
+    prompt_version: Mapped[str | None] = mapped_column(Text)
+    emailed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Notification(Owned, Created, Base):
+    """F6 reminder notifications: one row per (fact, reason, day), so nothing is sent twice."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (Index("ux_notifications_key", "user_id", "key", unique=True),)
+
+    key: Mapped[str] = mapped_column(Text)  # e.g. "commitment:12:due:2026-12-10"
+    kind: Mapped[str] = mapped_column(Text)  # due_soon | overdue | birthday | event_soon
+    title: Mapped[str] = mapped_column(Text)
+    due_date: Mapped[dt.date | None] = mapped_column(Date)
+    fact_type: Mapped[str | None] = mapped_column(Text)
+    fact_id: Mapped[int | None]
+    read_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    emailed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))

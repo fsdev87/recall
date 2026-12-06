@@ -6,6 +6,8 @@
 Only one user is touched: DEMO_ID below, named "[demo] Recall presentation". It is created here, and the
 script refuses to delete any user whose id or name differ. The deployed API must serve it, so Render's
 DEMO_USER_ID is set to DEMO_ID once (`python scripts/deploy_render.py deploy --demo-user-id <DEMO_ID>`).
+With accounts on (A4, D89) the demo user signs in with DEMO_EMAIL and DEMO_PASSWORD from .env; this script
+sets them on the user, and uses them to call the API.
 
 What it costs: the 10 text entries are stored from hand-checked extractions (as the evaluation loads gold
 memory), so extraction makes no model call; dates are still resolved by code, names by the identity
@@ -34,9 +36,10 @@ from app import logs
 from app.config import get_settings
 from app.models import CalendarSuggestion, Entry, Person, User, UserAnchor
 from app.schemas import CommitIn, Extraction
-from app.services import audit, changes, ingest, review
+from app.services import audit, auth, changes, ingest, review
 from evallib import goldload
 from scripts import personas
+from scripts.live_auth import demo_login, sign_in
 
 DEMO_ID = uuid.uuid5(personas.NAMESPACE, "recall-presentation")
 DEMO_NAME = "[demo] Recall presentation"
@@ -177,7 +180,9 @@ def reset(db) -> None:
         db.execute(update(Person).where(Person.user_id == DEMO_ID).values(merged_into_id=None))
         db.delete(user)  # cascades to that user's rows only
         db.commit()
-    db.add(User(id=DEMO_ID, name=DEMO_NAME))
+    email, password = demo_login()
+    db.add(User(id=DEMO_ID, name=DEMO_NAME, email=email,
+                password_hash=auth.hash_password(password) if password else None))
     db.flush()
     for anchor in personas.DEFAULT_ANCHORS:
         db.add(UserAnchor(user_id=DEMO_ID, **anchor))
@@ -287,6 +292,9 @@ def main(force_reset: bool = False) -> int:
                 break
             except httpx.HTTPError:
                 time.sleep(20)
+        if problem := sign_in(client):
+            say(problem)
+            return 1
         if not api_serves_demo_user(client):
             say(f"the deployed API does not serve the demo user yet. Run once, then this script again:\n"
                 f"    python scripts/deploy_render.py deploy --demo-user-id {DEMO_ID}")

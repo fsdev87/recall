@@ -1,10 +1,53 @@
 "use client";
 
 import { useState } from "react";
-import { type Anchor, deleteMyData, exportData, listAnchors, setAnchorDate } from "@/lib/api";
+import { type Anchor, deleteMyData, exportData, listAnchors, setAnchorDate, updateSettings } from "@/lib/api";
+import { useAuth } from "@/components/AuthGate";
 import { formatDate, todayIso } from "@/lib/format";
 import { notifyInboxChanged, useAction, useLoad } from "@/lib/hooks";
 import { Button, Card, ErrorState, InlineError, Loading, PageHeader, Section, inputClass } from "@/components/ui";
+
+function EmailSettings() {
+  const { me, refresh } = useAuth();
+  const { busy, error, run } = useAction();
+  if (!me) return null;
+
+  async function toggle(key: "reflection_email" | "reminder_email") {
+    if (!me) return;
+    await run(key, () => updateSettings({ ...me.settings, [key]: !me.settings[key] }));
+    await refresh();
+  }
+
+  return (
+    <Section title="Email">
+      <Card>
+        {!me.auth_enabled || !me.email ? (
+          <p className="text-sm text-stone-600">Email needs an account with an email address.</p>
+        ) : (
+          <>
+            <p className="text-sm text-stone-600">
+              Sent to {me.email}. Reflections go out on Monday mornings for the week before; reminders once a day.
+              {!me.mail_enabled && " Email is not set up on this server yet, so both stay in the app for now."}
+            </p>
+            {(["reflection_email", "reminder_email"] as const).map((key) => (
+              <label key={key} className="mt-3 flex items-center gap-3 text-sm text-stone-800">
+                <input
+                  type="checkbox"
+                  checked={me.settings[key]}
+                  disabled={busy !== null}
+                  onChange={() => toggle(key)}
+                  className="h-4 w-4 rounded border-stone-300"
+                />
+                {key === "reflection_email" ? "Email me my weekly reflection" : "Email me reminders for promises and birthdays"}
+              </label>
+            ))}
+            <InlineError error={error} />
+          </>
+        )}
+      </Card>
+    </Section>
+  );
+}
 
 function AnchorRow({ anchor, onSaved }: { anchor: Anchor; onSaved: (a: Anchor) => void }) {
   const [value, setValue] = useState(anchor.date ?? "");
@@ -89,6 +132,8 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Settings" />
 
+      <EmailSettings />
+
       <Section title="Important dates">
         <Card>
           <p className="mb-2 text-sm text-stone-600">
@@ -124,7 +169,7 @@ export default function SettingsPage() {
           </ul>
           <p className="mt-3 text-sm text-stone-600">
             This build uses free API tiers, which may use submitted data to improve their models. Use synthetic data only.
-            A fully local mode, where audio and text never leave your device, is planned for later.
+            A fully local mode, where audio and text never leave your device, is a planned extension (not in this version).
           </p>
         </Card>
       </Section>
