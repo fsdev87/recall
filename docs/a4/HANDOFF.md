@@ -43,12 +43,12 @@ The plan and rubric are in [`docs/A4_PLAN.md`](../A4_PLAN.md). This file covers 
 | file | state |
 |---|---|
 | `docs/a4/PRD.md`, `USER_GUIDE.md`, `RUNBOOK.md`, `ARCHITECTURE.md`, `API.md` + `openapi.json` (49 operations) | done |
-| `docs/a4/AI_CARD.md` | done, except card 7 (F7) "Results", which still says "see results": fill it from the reflection result file |
+| `docs/a4/AI_CARD.md` | done |
 | `README.md`, `DEPLOYMENT.md`, `SPEC.md` (§4, §5, D91–D93) | updated |
 | `docs/a4/paper/recall_demo.tex` (IEEEtran) + `numbers.tex` + `make_numbers.py` + `recall_demo.pdf` | **compiles cleanly, 4 pages** (target 4–6). Every number comes from `make_numbers.py`, which reads `eval/results`; missing results print as *pending*. All 11 references were checked against arXiv/Crossref. Do not add a reference without checking that it exists |
 | `eval/scripts/retrieval_eval.py` → `eval/results/retrieval_20261206T103435Z.json` | done |
 | `eval/scripts/production_stats.py` → `eval/results/production_20261206T102333Z.json` | done |
-| `eval/scripts/reflection_eval.py` | **was running on Mustafa's laptop at handoff** (see §5) |
+| `eval/scripts/reflection_eval.py` | done (see §5) |
 | `eval/scripts/robustness_eval.py` | written, **never run** |
 | `eval/scripts/make_rating_sheets.py`, `score_ratings.py`, `eval/human_rating/GUIDE.md` | written; sheets not generated yet |
 
@@ -87,11 +87,20 @@ The A3 figures are in `eval/results/results.md`. The test labels were AI-made, s
 
 ## 5. The running reflection eval (Mustafa's laptop)
 
-The command `backend/.venv/Scripts/python eval/scripts/reflection_eval.py` was started at 15:36 PKT. It writes `eval/results/reflection_<UTC>.json` when it finishes and removes the persona users in its `finally` block.
+**Done and committed:** `eval/results/reflection_20261206T110233Z.json`. Results:
+- 40 persona-weeks, 230 facts;
+- fact coverage 100% for template and model;
+- violations shown 0;
+- model answered 40/40;
+- model sentences rejected 0%;
+- fallback sections 0%;
+- words per fact: model 10.98, template 8.86.
 
-- If that file appears, Mustafa commits and pushes it to `a4/eval-and-oregon`.
-- If it never appears, Aleena reruns it once (needs the secrets, takes about 20–40 min, uses the eval key). Before rerunning, check that no persona users are left over; goldload resets them anyway.
-- Do not start `robustness_eval.py` while it runs.
+`numbers.tex` and the paper PDF are regenerated, and AI_CARD card 7 is filled in. Do not rerun it. Use these numbers in the evaluation report.
+
+One honest caveat for the report: a 0% rejection rate means the checks never fired on this set. It does not prove the checks work; the unit tests in `test_reflection.py` cover that.
+
+`robustness_eval.py` can now run, since nothing else is using the persona users.
 
 ## 6. What is left, in priority order (the deadline is tight, so do 1–6 first)
 
@@ -144,7 +153,7 @@ The command `backend/.venv/Scripts/python eval/scripts/reflection_eval.py` was s
 6. **Supervisor email draft** (`docs/a4/SUPERVISOR_EMAIL.md`) on the scope changes: the agent was kept (D91), the Oregon move (D92), X1–X4 deferred, and the human ratings. Only the humans send it.
 7. **`docs/submission/ai_tool_declaration.md`:** Mustafa had local edits that are not committed. Ask him for his version before changing it. Add the A4 use of Claude Code honestly: what it wrote and what the humans did.
 8. **Self-evaluation form draft** (the humans fill it in and sign it), and update `STATUS.md` and `BLOCKERS.md`.
-9. **AI_CARD card 7 and paper numbers:** once the reflection result exists, run `make_numbers.py` and recompile.
+9. **Paper numbers:** reflection numbers are in; after any new result (robustness, human ratings), run `make_numbers.py` and recompile. 15 macros are still pending (robustness and human ratings).
 10. If time and quota allow (lowest priority): run `python eval/scripts/robustness_eval.py`, then `make_numbers.py` and recompile.
 11. **Ship:** commit to `a4/eval-and-oregon`, `git pull --rebase`, push, open a PR to `main`, wait for green CI, then merge. Render and Vercel deploy `main` automatically. Check `curl https://recall-api-us.onrender.com/health`.
 
