@@ -50,6 +50,7 @@ A static version of the A3 diagram is in `docs/diagrams/architecture.png`; the f
 | Auth | `services/auth.py`, `routers/auth.py`, `deps.py` | sign-up/sign-in, scrypt hashes, HS256 tokens, per-request user | no |
 | Storage | `services/storage.py` | audio and images in a folder, the database or Supabase Storage | no |
 | Transcription | `services/transcribe.py` | voice → text (Groq Whisper) | **yes** |
+| Script conversion | `services/romanise.py`, `prompts/romanise_v1.md` | Urdu or Hindi script → Roman Urdu before extraction, checked by code (D96) | **yes** |
 | Extraction | `services/extract.py`, `prompts/extract_v3_*` | text → people, events, commitments, wishes, dates, places, status updates, each with its source span | **yes** |
 | Date resolution | `services/dates.py` | "last Tuesday", "after exams", "kal" → exact dates against the recording time and the user's anchors | no |
 | Identity | `services/identity.py`, `services/identity_hint.py` | aliases, honorifics, fuzzy names, same-name people; optional checked model hint (F3) | rules; hint **yes** |
@@ -69,6 +70,7 @@ A static version of the A3 diagram is in `docs/diagrams/architecture.png`; the f
 | Task | Done by | Why |
 |---|---|---|
 | Speech to text | Whisper | unstructured audio |
+| Urdu or Hindi script → Roman Urdu | Gemini, then checked by code (letters, length, numbers) | transliteration needs a language model; the checks catch a changed text |
 | Finding facts in text | Gemini, structured output, few-shot | informal English and Roman Urdu |
 | Is each fact grounded in the text? | code (span must appear in the entry) | stop invented facts |
 | Turning "last Tuesday" into a date | code | models miscalculate dates (R1) |
@@ -87,7 +89,7 @@ Every fact table (`events`, `places`, `commitments`, `wishes`, `important_dates`
 
 ## 5. Request flows
 
-**Capture → memory.** Upload → stored by `storage` → Whisper (voice) or vision (screenshot) → extraction → spans checked → dates resolved by code → names resolved by rules → entry `review`. The user confirms on the review page → facts `confirmed`, conflicts detected, calendar suggestions created, status updates proposed. A failure leaves the entry `failed` with **Try again** (B4).
+**Capture → memory.** Upload → stored by `storage` → Whisper (voice) or vision (screenshot) → Urdu or Hindi script converted to Roman Urdu and checked (D96) → extraction → spans checked → dates resolved by code → names resolved by rules → entry `review`. The user confirms on the review page → facts `confirmed`, conflicts detected, calendar suggestions created, status updates proposed. A failure leaves the entry `failed` with **Try again** (B4).
 
 **Question → answer.** `/ask` → intent (question or correction) → agent with read-only tools (at most 5 calls): `resolve_person`, `resolve_time_range`, SQL tools, `search_entries`, `fact_history` → answer; code drops citations not returned by tools and replaces an answer with no valid citation by "I don't know based on your entries."
 

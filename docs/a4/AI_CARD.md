@@ -14,9 +14,21 @@ Shared safeguards: the user reviews every extracted fact before it is saved (R2)
 | Purpose | turn a voice note into text |
 | Data | the user's audio, sent to Groq; not used for training under Groq's API terms |
 | Results | WER 5.2% English, 66.1% Urdu overall; 19.4% on Urdu that Whisper writes in Urdu script; n = 50 real FLEURS clips |
-| Limitations | Urdu speech is sometimes written in Hindi script (no language hint is sent); names and fast speech |
+| Limitations | pure Urdu speech comes out in Urdu script, sometimes Hindi script (converted to Roman Urdu by card 1b); names and fast speech |
 | Risks | a wrong word becomes a wrong fact |
 | Safeguards | the transcript is shown beside the facts on review and can be edited before confirming; the audio is kept for playback |
+
+### 1b. Script conversion (A4, D96)
+
+| | |
+|---|---|
+| Model | Gemini `gemini-3.5-flash-lite`, structured output, prompt `romanise_v1`; only for text containing Urdu or Hindi script |
+| Purpose | turn Urdu-script (or Hindi-script) text into Roman Urdu, so extraction, the span check, date rules and search work on it |
+| Data | the entry text |
+| Results | added after the evaluation; checked by unit tests only, not measured on a test set |
+| Limitations | names may be spelled differently from earlier entries (identity resolution then asks) |
+| Risks | a word changed or dropped in conversion becomes a wrong fact |
+| Safeguards | transliterate, never translate; code rejects output that is not in Latin letters, has an implausible length or loses a number, and then keeps the original; the original text is kept in the audit log and the audio for playback; facts still need the user's confirmation |
 
 ### 2. Fact extraction
 

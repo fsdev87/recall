@@ -49,19 +49,18 @@ Two presenters: **M** is Mustafa, **A** is Aleena. Both present; the rubric give
 
 ## The two failure cases (shown live)
 
-**Failure 1: Urdu speech written in Hindi script (M, about 1 minute).**
+**Failure 1: pure Urdu speech (M, about 1 minute).**
 1. Capture → Voice. Speak one sentence in **plain Urdu** (not English words), for example about meeting Hamza bhai
    at home.
-2. Whisper sometimes writes Urdu speech in Hindi (Devanagari) script, because the app sends no language hint.
-   On FLEURS this happened on 10 of 25 Urdu clips (WER 140.7% on those, 19.4% when it writes Urdu script).
-3. On Review, the transcript is in the wrong script and extraction finds little. Open the entry (Timeline →
-   the entry), **Edit text**, type it in Roman Urdu and save: extraction runs again on the corrected text and it
-   goes back to Review with the facts (D43).
-4. Say: the fix is to send `language=ur` to Whisper when the user's language is Urdu; code-mixed WER is not
-   measured yet because it needs real recordings.
-
-If Whisper happens to write Urdu script correctly, say so and show the FLEURS numbers instead: the failure is
-intermittent, which is the point.
+2. Whisper writes pure Urdu speech in Urdu script, and on 10 of 25 FLEURS Urdu clips in Hindi (Devanagari)
+   script (WER 140.7% on those, 19.4% in Urdu script). Before D96 such an entry failed: the extractor quoted names
+   in English letters, which are not in Urdu-script text, so the span check rejected it.
+3. Now Recall converts the text to Roman Urdu (checked by code: letters, length, numbers) before extraction. Show
+   the Roman Urdu transcript on Review and point at what can still go wrong: a name spelled differently from
+   earlier entries, so identity resolution asks, or a misheard word. Fix it with **Edit text** (D43), or reject
+   the wrong fact.
+4. If the conversion fails its checks, the entry shows **could not extract** with **Try again**: it fails visibly
+   and never invents facts. Code-mixed WER is not measured yet because it needs real recordings.
 
 **Failure 2: a slow answer or a cold start (A, about 1 minute).**
 1. Ask a mixed question that needs both SQL and search: `What did Bilal recommend and when did I last see him?`
