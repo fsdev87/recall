@@ -108,7 +108,7 @@ The day before:
 One hour before:
 
 - [ ] `cd backend` and `python scripts/demo_reset.py`. All 12 checks must say ok.
-- [ ] Open https://recall-api-ojmv.onrender.com/health (should say `{"status":"ok"}`).
+- [ ] Open https://recall-api-us.onrender.com/health (should say `{"status":"ok"}`).
 
 Ten minutes before, open these tabs in this order:
 

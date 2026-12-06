@@ -23,7 +23,10 @@ BACKEND = Path(__file__).resolve().parents[1]
 ROOT = BACKEND.parent
 
 API = "https://api.render.com/v1"
-NAME = "recall-api"
+# A4: moved from Singapore to Oregon on 6 Dec 2026, when Gemini started refusing Singapore calls ("User
+# location is not supported"). The old service "recall-api" is suspended, not deleted.
+NAME = "recall-api-us"
+REGION = "oregon"
 REPO = "https://github.com/fsdev87/recall"
 SECRET_FILE = "service-account.json"
 TERMINAL = {"live", "build_failed", "update_failed", "canceled", "pre_deploy_failed", "deactivated"}
@@ -123,7 +126,7 @@ def create(render: Render, env: list[dict], secret: str) -> tuple[dict, str | No
             "serviceDetails": {
                 "runtime": "docker",
                 "plan": "free",
-                "region": "singapore",
+                "region": REGION,
                 "healthCheckPath": "/health",
                 "envSpecificDetails": {"dockerfilePath": "./Dockerfile", "dockerContext": "."},
             },

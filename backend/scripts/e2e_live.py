@@ -19,7 +19,7 @@ import httpx
 from scripts.live_auth import sign_in
 from scripts.seed import calendar_event_count, ok
 
-API = "https://recall-api-ojmv.onrender.com"
+API = "https://recall-api-us.onrender.com"
 WEB = "https://recall-six-pearl.vercel.app"
 
 
