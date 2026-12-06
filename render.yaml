@@ -1,10 +1,10 @@
 # Render Blueprint for the API (SPEC P6). Secrets are entered in Render, never here.
 services:
   - type: web
-    name: recall-api
+    name: recall-api-us
     runtime: docker
     plan: free
-    region: singapore
+    region: oregon  # Gemini refuses Singapore since Dec 2026
     branch: main
     rootDir: backend
     dockerfilePath: ./Dockerfile
