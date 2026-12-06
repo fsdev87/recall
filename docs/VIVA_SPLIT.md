@@ -16,6 +16,34 @@ answers.
 | 6. Proposal: business, funding, risks, plan | Aleena | 3 min | cost per user and the funding fit |
 | 7. Limitations and A4 plan | Aleena | 1 min | the 24 weaknesses in UNDERSTAND.md section 10 |
 
+## A4 additions: who explains what
+
+The A4 code was written with Claude Code (disclosed in the AI tool declaration). Each of us must still explain
+every part below; the "explains" column is who leads the answer.
+
+| A4 item | where in the code | decision | explains | the other must still say |
+|---|---|---|---|---|
+| Accounts and per-user data | `services/auth.py`, `routers/auth.py`, `frontend/app/login`, `components/AuthGate.tsx` | D89 | Mustafa | scrypt hashes, signed token, every route filters by the current user |
+| File storage in the database | `services/storage.py` | D88 | Mustafa | why not Render's disk (wiped on redeploy) |
+| **F7 weekly reflection** | `services/reflection.py`, `prompts/reflect_v1.md`, `frontend/app/reflection` | D90 | **Aleena (her proposal lead)** | code picks facts and counts; the model only words them; three checks reject a sentence |
+| F6 reminder notifications | `services/notifications.py`, `services/mailer.py`, `.github/workflows` cron → `/jobs/*` | D90 | Aleena | stored once per fact, reason and date, so never repeated |
+| F3 identity hint | `services/identity_hint.py`, `prompts/hint_v1.md`, "Ask AI for a hint" in `MentionDecider.tsx` | — | Aleena | the hint explains, the user still chooses (R5) |
+| F4 "what did I originally say" | `fact_history` tool in `services/agent.py`, `prompts/agent_v5.md` | — | Mustafa | facts are versioned; old versions are kept (R4) |
+| F5 more screenshot categories | `prompts/vision_v2.md`, `services/vision.py` | — | Mustafa | categories are checked, events still need review |
+| F8 person overview | `services/history.py` (`overview`), `frontend/app/people/[id]` | — | Aleena | every number is computed by code and linked to entries |
+| F9 better "done" matching | `services/corrections.py` (stems, synonyms, Roman Urdu verbs) | — | Mustafa | "gave back" and "returned" map to one word; with one open promise to that person, that one is meant; never applied silently |
+| B4 retry for failed entries | `routers/entries.py` (retry), "Try again" on Capture/Review | — | Aleena | the text is kept; nothing half-saved |
+| Move to Oregon | `DEPLOYMENT.md` | D92 | Mustafa | Gemini refused the Singapore region |
+| A4 evaluation: retrieval, F7, robustness, human rating, production stats | `eval/scripts/*_eval.py`, `production_stats.py`, `eval/human_rating/` | D93 | Mustafa (results), Aleena (F7 and human rating) | what each number means, its n, and that labels are AI-made |
+| Pitch and Lean Canvas | `docs/a4/pitch/` | — | Aleena (market, model, costs, funding), Mustafa (demo, evidence) | cost per user and the ask |
+
+**Aleena, F7 first** (30 min): read `services/reflection.py` top to bottom, then `prompts/reflect_v1.md`, then
+`backend/tests/test_reflection.py` (each test breaks one rule). Be able to say: which facts go in (confirmed,
+current, that week), which sections exist, the three rejection rules (wrong or no refs, a number not in the facts,
+an inference word), what happens on a rejection (that section falls back to the template), and the F7 result
+(40 weeks, 230 facts, 100% coverage, 0 violations shown, 0% rejected: the checks never fired, so the unit tests
+are the evidence they work).
+
 ## Aleena's crash course: backend, AI and evaluation (about 2 hours)
 
 Read in this order. Times are reading time; stop at each "Remember" line in CODE_TOUR.md and say it aloud.
@@ -33,15 +61,18 @@ Read in this order. Times are reading time; stop at each "Remember" line in CODE
    baseline, our number, n, and whether the run is complete. Memorise the three that matter most:
    - dates 97.8% vs 56.1% (96.4% vs 54.7% if the 5 ambiguous date labels count only their first reading);
    - identity: 0% wrong merges, but a lower F1 because it asks;
-   - Q&A 85 of 86, with the baselines not run yet.
+   - Q&A on 100 questions: agent 99%, SQL-only 81%, RAG-only 99%; 0% hallucination on unanswerable; unsupported
+     claims 2.5% (agent) vs 7.5% (RAG-only), which is why the agent stays (D91).
 7. **CODE_TOUR.md part 10** (5 min): predictions are stored apart from scores; rescoring after label fixes
    costs no API calls.
 
 Practise saying these out loud:
 - **"AI proposes, code decides, you confirm":** give one example of each.
 - **Why the identity F1 is lower than the baseline's,** and why that's correct (R5).
-- **What the Q&A latency is and why:** 12.9 s at p50. The model makes 2 to 4 calls in a row, and the tools
-  were run from Pakistan against Singapore.
+- **What the Q&A latency is and why:** agent 15.7 s p50 and 40.6 s p95 on the laptop sample; in production
+  (Render) p50 8.7 s for SQL questions, 11.9 s for search, 17.3 s for both. The model makes 2 to 4 calls in a
+  row on the free tier with rate-limit backoff, the free server sleeps, and since D92 the API is in Oregon.
+  The 8 s p95 target is missed, and we say so.
 
 ## Mustafa's crash course: frontend and business (about 1.5 hours)
 
@@ -88,7 +119,7 @@ Then read the PR review comments on pull requests 8, 9, 10 and 12 ([PR_REVIEW.md
 8. **Can the agent invent an answer?** Citations not returned by a tool are dropped. With no valid citation
    the answer is "I don't know based on your entries."
 9. **Can text inside an entry make it delete things?** No. All tools are read-only; the only write is a
-   proposed correction the user must apply. 0 of 6 injection items became an action.
+   proposed correction the user must apply. 0 of 8 injection items became an action.
 10. **Where are calendar writes possible?** Only in the approve endpoint. A test fails if any other module
     imports the calendar service.
 11. **How do you avoid duplicate calendar events?** The event id is a hash of the fact's first version, so
@@ -108,9 +139,10 @@ Then read the PR review comments on pull requests 8, 9, 10 and 12 ([PR_REVIEW.md
     input, model and prompt. Each run stops at 450 and resumes the next day.
 18. **Why is Q&A slow, and what did you change?** Two to four sequential model calls plus database round
     trips. The intent check now overlaps the agent's first call, tools in one turn run together, and query
-    embeddings are cached. We projected about 10 s p50, but the measurement on 27 November (30-question
-    sample) was 15.7 s p50 and 40.6 s p95, slower than the old code's 11.1 s. We don't know why yet; the
-    sample isn't the full set, and finding the cause is A4 work.
+    embeddings are cached. We projected about 10 s p50, but the 30-question sample measured 15.7 s p50 and
+    40.6 s p95. Production `calls` rows (A4) show p50 8.7 s for SQL routes and 17.3 s for "both", with p95
+    above 40 s: the free tier's rate limits and sequential calls dominate. Fixes: paid tier, one-call SQL
+    answers, streaming.
 19. **What does the judge do?** A different model (3.1 Flash-Lite) grades fuzzy, partial and injection
     answers with a fixed rubric. Everything else is checked in code.
 20. **What happens when the daily quota runs out in the app?** It falls back to `gemini-3.1-flash-lite`,
