@@ -276,6 +276,45 @@ class PersonDetail(PersonOut):
     recommended_places: list[PlaceOut]
     recent_interactions: list[EventOut]
     mentions: list["PersonMention"]
+    overview: "PersonOverview | None" = None
+
+
+class MonthCount(BaseModel):
+    month: str
+    count: int
+
+
+class NamedCount(BaseModel):
+    name: str
+    count: int
+
+
+class PersonCount(BaseModel):
+    id: int
+    display_name: str
+    disambiguator: str | None
+    count: int
+
+
+class NextDate(BaseModel):
+    date: dt.date
+    kind: str
+    days_until: int
+    entry_id: int
+
+
+class PersonOverview(BaseModel):
+    """F8 (A4): counted by code from current facts."""
+
+    first_seen: dt.date | None
+    times_met: int
+    entries_mentioning: int
+    meetings_by_month: list[MonthCount]
+    places_together: list[NamedCount]
+    seen_with: list[PersonCount]
+    upcoming_plans: list[EventOut]
+    kept_commitments: list[CommitmentOut]
+    next_important_date: NextDate | None
 
 
 class PersonMention(BaseModel):
