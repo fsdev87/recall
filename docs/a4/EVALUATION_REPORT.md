@@ -318,7 +318,7 @@ deadline; BLOCKERS.md B4 says how to finish. The unsupported-claim rate (1 of 12
 
 | problem | evidence | cause | fix |
 |---|---|---|---|
-| Urdu speech written in Hindi script | 10 of 25 Urdu clips; WER 140.7% on those vs 19.4% in Urdu script | no language hint sent to Whisper | send `language=ur` when the user's language is Urdu |
+| Urdu speech written in Hindi script | 10 of 25 Urdu clips; WER 140.7% on those vs 19.4% in Urdu script | no language hint sent to Whisper | send `language=ur` when the user's language is Urdu. Added after this evaluation (D96): Urdu- and Hindi-script text is converted to Roman Urdu before extraction, so such entries no longer fail; not measured here |
 | slow answers | agent p95 40.6 s (laptop), 41–65 s (production) | sequential model calls on the free tier, backoff, cold starts | paid tier, single-call SQL answers, streaming |
 | router picks "both" only half the time | 8/16 "both" questions went to RAG only | the routing rule in the prompt | did not cost accuracy (RAG covered them); kept as a known weakness, no tuning on the test set (D70) |
 | "done" matched to the right commitment | 5/10 in A3 | word overlap only | F9 maps past forms, synonyms and Roman Urdu verbs to one word, and takes the only open promise to that person; A4 figure in section 3.7 |

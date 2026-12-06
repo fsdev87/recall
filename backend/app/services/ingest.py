@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.models import Commitment, Entry, Event, ImportantDate, Mention, Person, Place, UserAnchor, Wish
 from app.schemas import Extraction, MentionCandidates
-from app.services import audit, dates, embed, extract, identity, storage, transcribe
+from app.services import audit, dates, embed, extract, identity, romanise, storage, transcribe
 
 log = logging.getLogger("recall.ingest")
 
@@ -46,6 +46,13 @@ def process_entry(db: Session, entry: Entry) -> None:
             entry.status = "failed"  # silence
             db.commit()
             return
+
+        romanised = romanise.romanise(raw_text, entry_id)  # D96: Urdu or Hindi script → Roman Urdu
+        if romanised != raw_text:
+            audit.record(db, user_id, "system", "entry.romanised", "entry", entry_id,
+                         before={"raw_text": raw_text}, after={"prompt_version": romanise.PROMPT_VERSION})
+            entry.raw_text = raw_text = romanised
+            db.commit()
 
         entry.prompt_version = extract.PROMPT_VERSION
         entry.model = get_settings().gemini_model
