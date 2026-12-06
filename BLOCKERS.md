@@ -80,9 +80,9 @@ run (agent, SQL-only, RAG-only on 100) stays the main Q&A result. To finish: aft
 
 **Status:** open, for Mustafa and Aleena.
 
-- **Human ratings (D6):** `eval/human_rating/sheet_mustafa.xlsx` and `sheet_aleena.xlsx`, each rated alone with
-  `GUIDE.md`, then `python eval/scripts/score_ratings.py`, `make_numbers.py` and recompile. Claude never rates.
-  Until then the report and paper describe the method only.
+- **Human ratings (D6):** done with one rater (D95). The two sheets came back identical, so no inter-rater
+  agreement is claimed. If a second person rates `sheet_mustafa.xlsx` again from a blank sheet, alone, then
+  `score_ratings.py`, `make_numbers.py` and a recompile add the agreement figures automatically.
 - **Code-mixed speech WER (TA point 1):** needs real Urdu/English recordings by people; TTS is not allowed.
 - **Supervisor email, declaration, self-evaluation:** drafts in `docs/a4/`; only the team sends and signs.
 - **`docs/submission/ai_tool_declaration.md`** has uncommitted local edits (the A3 signatures) that were not

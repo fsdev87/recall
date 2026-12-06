@@ -27,7 +27,7 @@ file is named next to each table. Nothing was typed in by hand from memory.
 | Prompt injection | **0/8** turned into an action | — |
 | Robustness (A4) | noisy entries F1 0.750 (clean 0.978, n=25); irrelevant left empty 10/10; out-of-scope handled 15/15 | — |
 | A4 re-measurements | "done" matching 6/10 (A3 5/10); screenshots every field 92% (A3 92%); Q&A agent on `agent_v5` 32/32 on the first 32 questions (budget stop) | A3 figures |
-| Human rating (A4) | method and sheets ready; **not rated at the time of writing** (section 8) | — |
+| Human rating (A4) | one rater, 30 Q&A answers: 96.7% correct, 3.3% with an unsupported claim; 30 reflection sections: 100% correct; LLM judge agrees with the rater on 96.3% (n=27). Second sheet not independent, so no inter-rater agreement (section 8, D95) | — |
 
 ## 2. Functional tests
 
@@ -335,13 +335,26 @@ deadline; BLOCKERS.md B4 says how to finish. The unsupported-claim rate (1 of 12
   criteria in `eval/human_rating/GUIDE.md` (verdict: correct / partly / wrong; unsupported: yes / no).
   `eval/scripts/score_ratings.py` then reports agreement and Cohen's kappa between the two raters and how well
   the LLM judge matches them where they agree.
-- **Results:** not available at the time of writing. The sheets are generated
-  (`eval/human_rating/sheet_mustafa.xlsx`, `sheet_aleena.xlsx`: 30 Q&A answers and 30 reflection sentences
-  each); Claude Code never fills in a rating. When both are rated, `score_ratings.py` writes
-  `eval/results/human_rating.json`, `docs/a4/paper/make_numbers.py` picks it up and the paper prints the
-  figures; until then the paper describes the method only.
+- **What happened:** both sheets came back filled, but `sheet_mustafa.xlsx` matches `sheet_aleena.xlsx` on all
+  60 verdicts, all 60 "unsupported" marks and a free-text comment, and was saved after it. It was not an
+  independent rating, so **no inter-rater agreement or kappa is reported** (D95). Aleena's sheet, the first one
+  saved, is reported as a single rater. Claude Code filled in no rating.
+- **Results** (`eval/scripts/score_single_rater.py` → `eval/results/human_rating_single.json`):
+
+  | part | n | rated correct | partly | unsupported claim |
+  |---|---|---|---|---|
+  | Q&A answers (agent) | 30 | 96.7% (29) | 1 | 3.3% |
+  | Weekly reflection sections | 30 | 100% (30) | 0 | 0% |
+
+  The LLM judge agrees with the rater on **96.3%** of the 27 Q&A answers it graded. Cohen's kappa is 0.0 and is
+  not informative: almost every verdict is "correct", so chance agreement is already near 100%.
+- **Reading it:** one person's judgement supports the automatic results: the agent's answers and the reflection
+  are faithful on this sample, and the judge matches a person on it. It does not measure how much two people
+  agree, and a sample this easy cannot test the judge on wrong answers.
 
 ## 9. What this evaluation does not cover
+
+- **Inter-rater agreement** is not measured: one independent rating only (section 8).
 
 - **Code-mixed Urdu/English speech** is not measured (needs real recordings by people; no TTS).
 - **Labels are AI-made**, so all accuracy figures are an upper bound.
