@@ -2,18 +2,22 @@
 
 | part | host | URL |
 |---|---|---|
-| API | Render (Docker, free plan, Singapore, root `backend/`) | https://recall-api-us.onrender.com |
+| API | Render (Docker, free plan, **Oregon** since 6 Dec 2026 (D92), root `backend/`) | https://recall-api-us.onrender.com |
 | Frontend | Vercel (Hobby, root `frontend/`, deployed by GitHub Actions) | https://recall-six-pearl.vercel.app |
 | Database | Supabase Postgres + pgvector (Singapore) | configured through `DATABASE_URL` |
 
 API docs: https://recall-api-us.onrender.com/docs
 
-## Before you share the URL
+## Accounts (A4)
 
-There is no login in A3 (SPEC section 10). **Anyone who has the API URL can read, change, export and
-delete the demo user's data, approve writes to the test calendar, and spend the free API quota.**
-CORS only restricts browsers, it is not access control. Use synthetic data only until Supabase Auth
-(A4) is in place. To take the API offline, use "Suspend service" in the Render dashboard.
+Since A4 the deployed API has accounts (D89): every data route needs a token from `/auth/login` or
+`/auth/signup`, and each account sees only its own data. Anyone can still sign up (`ALLOW_SIGNUP`), so
+the free model quota can be spent by strangers; set `ALLOW_SIGNUP=false` in `deploy.env` and redeploy to
+close sign-up after the demo. The presentation user signs in with `DEMO_EMAIL` / `DEMO_PASSWORD` from
+`deploy.env` (set by `scripts/demo_reset.py`). To take the API offline, use "Suspend service" in Render.
+
+**Region.** Gemini refuses requests from Render's Singapore region ("User location is not supported"),
+so the API runs in Oregon as `recall-api-us`. The old Singapore service `recall-api` is suspended.
 
 ## How deploys happen
 
@@ -48,7 +52,7 @@ Run it again if the Vercel token changes. To check a run: GitHub > Actions, or `
 
 Render's free instance sleeps after 15 minutes without traffic and takes about a minute to wake.
 `.github/workflows/keepalive.yml` pings `/health` every 10 minutes from 08:00 to 23:00 Pakistan time, until
-30 November 2026 (delete the file after the demo week). GitHub can start scheduled runs a few minutes
+15 January 2027 (delete the file after the A4 demo). GitHub can start scheduled runs a few minutes
 late. On start the API also opens two database connections in the background, so the first question
 after a wake-up does not pay for them.
 
@@ -96,6 +100,7 @@ Render variables:
 | `RUN_MIGRATIONS` | `false` |
 | `DEMO_USER_ID` | **the presentation user** (D81), not the one in `backend/.env`. `deploy_render.py` keeps Render's value unless `--demo-user-id` is given. To serve the development user again: `python scripts/deploy_render.py deploy --demo-user-id <id from backend/.env>` |
 | `GEMINI_EVAL_API_KEY` | **never sent**: `deploy_render.py` leaves it out. It is the evaluation's own key and stays in `backend/.env` on the laptop (D74) |
+| `AUTH_SECRET`, `JOBS_SECRET`, `STORAGE_BACKEND` (`database`), optional `ALLOW_SIGNUP`, `SMTP_*`, `MAIL_FROM`, `SUPABASE_*` | **from `deploy.env`**, not `backend/.env`, so local runs, tests and the evaluation keep accounts off (`RENDER_ONLY` in `deploy_render.py`) |
 | `GEMINI_FALLBACK_MODEL` | unset, so the default `gemini-3.1-flash-lite`: it answers only when the main model's 500 free daily requests are used up |
 
 Vercel variable: `NEXT_PUBLIC_API_URL` (production and preview) is the Render URL. Next.js builds it
@@ -124,7 +129,7 @@ comma-separated, if you need it.
 
 The container migrates only when `RUN_MIGRATIONS` is `true`, and only ever upwards.
 
-1. Commit a new revision in `backend/migrations/versions/`. Never edit `0001_v2`.
+1. Commit a new revision in `backend/migrations/versions/`. Never edit an applied revision (`0001_v2`, `0002_a4`).
 2. Set `RUN_MIGRATIONS=true` in the Render dashboard and let it deploy.
 3. Set it back to `false`.
 
@@ -133,8 +138,11 @@ The container migrates only when `RUN_MIGRATIONS` is `true`, and only ever upwar
 - The API sleeps after 15 idle minutes, and the next request can take about a minute. Open `/health`
   before a demo.
 - Render's free instance hours are shared by every free service in the workspace.
-- Uploaded audio and images are on the container's disk and are lost on every deploy or restart. The
-  transcript, the text read from images and the facts stay in Postgres. Supabase Storage is A4.
+- Uploaded audio and images are stored in Postgres (`STORAGE_BACKEND=database`, D88), so they survive
+  deploys and restarts. `supabase` (Supabase Storage) works too once `SUPABASE_URL` and
+  `SUPABASE_SERVICE_KEY` are in `deploy.env`.
+- Scheduled reminders and weekly reflections run from `.github/workflows/jobs.yml` (GitHub Actions cron),
+  which calls `/jobs/*` with the repository secret `JOBS_SECRET`. Render's free plan has no cron.
 
 ## Check the container locally
 

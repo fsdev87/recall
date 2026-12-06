@@ -23,13 +23,29 @@ voice / text / screenshot -> extraction (LLM proposes) -> code resolves dates an
 | Frontend | https://recall-six-pearl.vercel.app |
 | API | https://recall-api-us.onrender.com ([health](https://recall-api-us.onrender.com/health), [docs](https://recall-api-us.onrender.com/docs)) |
 
-The API sleeps when idle, so the first request can take about a minute. Redeploy and configuration
-steps are in [DEPLOYMENT.md](DEPLOYMENT.md). There is no login yet: use synthetic data only.
+The API sleeps when idle, so the first request can take about a minute. Create an account on the sign-in
+page (A4). Redeploy and configuration steps are in [DEPLOYMENT.md](DEPLOYMENT.md) and
+[docs/a4/RUNBOOK.md](docs/a4/RUNBOOK.md).
+
+## A4 documents
+
+| document | |
+|---|---|
+| [Product requirements](docs/a4/PRD.md) | users, features, acceptance criteria |
+| [Architecture](docs/a4/ARCHITECTURE.md) | diagram, components, AI vs code, data model |
+| [AI card](docs/a4/AI_CARD.md) | every AI component: model, data, results, risks, safeguards |
+| [Product evaluation report](docs/a4/EVALUATION_REPORT.md) | functional tests, AI evaluation, latency, cost, safety |
+| [API reference](docs/a4/API.md) + [openapi.json](docs/a4/openapi.json) | generated from the code |
+| [User guide](docs/a4/USER_GUIDE.md), [runbook](docs/a4/RUNBOOK.md) | using and operating Recall |
+| [Demo paper](docs/a4/paper/) | LaTeX source and PDF |
 
 ## Status
 
 Every endpoint in SPEC section 9 is built: capture (voice, text, screenshot), review and commit,
 questions and corrections, commitments, conflicts, calendar approvals, people, export and delete.
+A4 added accounts, durable file storage, the weekly reflection (F7), reminder notifications (F6),
+AI identity hints (F3), "what did I originally say" questions (F4), more screenshot categories (F5),
+richer person profiles (F8), better "done" matching (F9), retry for failed entries and Docker Compose.
 
 Only confirmed facts are used for answers and profiles.
 
@@ -38,7 +54,7 @@ Only confirmed facts are used for answers and profiles.
 | path | contents |
 |---|---|
 | `backend/` | FastAPI, SQLAlchemy, Alembic, tests |
-| `frontend/` | Next.js skeleton and a typed API client (`lib/api.ts`) |
+| `frontend/` | Next.js app and a typed API client (`lib/api.ts`) |
 | `eval/` | datasets, evaluation harness, results, slides |
 | `docs/` | the guide, the code tour, project documents |
 
@@ -89,13 +105,17 @@ curl -X POST localhost:8000/ask -H "content-type: application/json" \
 
 ### Docker
 
-Run from the repo root. Migrations are a separate step.
+Run from the repo root. Compose starts its own Postgres with pgvector, applies the migrations and
+serves the frontend on http://localhost:3000 and the API on http://localhost:8000 (change them with
+`FRONTEND_PORT` and `BACKEND_PORT`). Put at least `GROQ_API_KEY` and `GEMINI_API_KEY` in `.env`.
 
 ```bash
-docker compose build
-docker compose run --rm backend alembic upgrade head
-docker compose up
+cp .env.example .env
+docker compose up --build
 ```
+
+Without `AUTH_SECRET` the app is single-user; `AUTH_SECRET=some-long-secret docker compose up` turns
+sign-in on. `docker compose down -v` deletes the local database.
 
 ## Frontend
 
@@ -186,7 +206,9 @@ a prompt, add a new file in `app/prompts/` and update `PROMPT_VERSION` in the ma
 
 ## Limitations
 
-- **No auth in A3.** There is one demo user, so anyone who can reach the API can read and delete
-  everything, including on the deployed URL. Use synthetic data only.
-- Uploads live on local disk, which Render wipes on each deploy (Supabase Storage is A4).
+- Anyone can sign up on the deployed app and spend the free model quota; close sign-up with
+  `ALLOW_SIGNUP=false` after the demo.
+- Gemini refuses Render's Singapore region, so the API runs in Oregon (D92), which adds latency from
+  Pakistan.
+- Urdu speech is sometimes transcribed in Hindi script (no language hint is sent to Whisper).
 - Date phrases are understood in English, plus `aaj`, `kal` and `parson`.

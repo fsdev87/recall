@@ -1,0 +1,5601 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Recall API",
+  "version": "0.2.0"
+ },
+ "paths": {
+  "/auth/signup": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Sign Up",
+    "operationId": "sign_up_auth_signup_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignUpIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Sign In",
+    "operationId": "sign_in_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignInIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/me": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Me",
+    "operationId": "me_auth_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/me/settings": {
+   "put": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Update Settings",
+    "operationId": "update_settings_auth_me_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserSettings"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/voice": {
+   "post": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Create From Voice",
+    "operationId": "create_from_voice_entries_voice_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_create_from_voice_entries_voice_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/text": {
+   "post": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Create From Text",
+    "operationId": "create_from_text_entries_text_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TextEntryIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/screenshot": {
+   "post": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Create From Screenshot",
+    "operationId": "create_from_screenshot_entries_screenshot_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_create_from_screenshot_entries_screenshot_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries": {
+   "get": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "List Entries",
+    "operationId": "list_entries_entries_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/EntryOut"
+         },
+         "title": "Response List Entries Entries Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/{entry_id}": {
+   "get": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Get Entry",
+    "operationId": "get_entry_entries__entry_id__get",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Edit Entry",
+    "operationId": "edit_entry_entries__entry_id__patch",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntryPatchIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Delete Entry",
+    "operationId": "delete_entry_entries__entry_id__delete",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/{entry_id}/audio": {
+   "get": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Get Audio",
+    "operationId": "get_audio_entries__entry_id__audio_get",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/{entry_id}/image": {
+   "get": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Get Image",
+    "operationId": "get_image_entries__entry_id__image_get",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/{entry_id}/retry": {
+   "post": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Retry Entry",
+    "description": "B4 (A4): run a failed entry through its pipeline again, e.g. after a model or network error.",
+    "operationId": "retry_entry_entries__entry_id__retry_post",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/{entry_id}/review": {
+   "get": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Get Review",
+    "operationId": "get_review_entries__entry_id__review_get",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/{entry_id}/mentions/{mention_id}/hint": {
+   "post": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Mention Hint",
+    "description": "F3 (A4): a model hint for an ambiguous name, checked by code. Shown only; never linked (R5).",
+    "operationId": "mention_hint_entries__entry_id__mentions__mention_id__hint_post",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     },
+     {
+      "name": "mention_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mention Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HintOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/entries/{entry_id}/commit": {
+   "post": {
+    "tags": [
+     "entries"
+    ],
+    "summary": "Commit Entry",
+    "operationId": "commit_entry_entries__entry_id__commit_post",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Entry Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/CommitIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/facts/{fact_type}/{fact_id}/history": {
+   "get": {
+    "tags": [
+     "facts"
+    ],
+    "summary": "Fact History",
+    "description": "Every version, oldest first.",
+    "operationId": "fact_history_facts__fact_type___fact_id__history_get",
+    "parameters": [
+     {
+      "name": "fact_type",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "event",
+        "place",
+        "commitment",
+        "wish",
+        "important_date",
+        "screenshot_item"
+       ],
+       "type": "string",
+       "title": "Fact Type"
+      }
+     },
+     {
+      "name": "fact_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fact Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Fact History Facts  Fact Type   Fact Id  History Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/facts/{fact_type}/{fact_id}": {
+   "patch": {
+    "tags": [
+     "facts"
+    ],
+    "summary": "Edit Fact",
+    "operationId": "edit_fact_facts__fact_type___fact_id__patch",
+    "parameters": [
+     {
+      "name": "fact_type",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "event",
+        "place",
+        "commitment",
+        "wish",
+        "important_date",
+        "screenshot_item"
+       ],
+       "type": "string",
+       "title": "Fact Type"
+      }
+     },
+     {
+      "name": "fact_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fact Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Edit Fact Facts  Fact Type   Fact Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ask": {
+   "post": {
+    "tags": [
+     "ask"
+    ],
+    "summary": "Ask",
+    "operationId": "ask_ask_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/corrections/{correction_id}/apply": {
+   "post": {
+    "tags": [
+     "corrections"
+    ],
+    "summary": "Apply Correction",
+    "operationId": "apply_correction_corrections__correction_id__apply_post",
+    "parameters": [
+     {
+      "name": "correction_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Correction Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CorrectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/corrections/{correction_id}/dismiss": {
+   "post": {
+    "tags": [
+     "corrections"
+    ],
+    "summary": "Dismiss Correction",
+    "operationId": "dismiss_correction_corrections__correction_id__dismiss_post",
+    "parameters": [
+     {
+      "name": "correction_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Correction Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CorrectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/people": {
+   "get": {
+    "tags": [
+     "people"
+    ],
+    "summary": "List People",
+    "operationId": "list_people_people_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PersonOut"
+         },
+         "type": "array",
+         "title": "Response List People People Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/people/{person_id}": {
+   "get": {
+    "tags": [
+     "people"
+    ],
+    "summary": "Get Person",
+    "operationId": "get_person_people__person_id__get",
+    "parameters": [
+     {
+      "name": "person_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Person Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PersonDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "people"
+    ],
+    "summary": "Edit Person",
+    "operationId": "edit_person_people__person_id__patch",
+    "parameters": [
+     {
+      "name": "person_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Person Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PersonEditIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PersonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/people/{person_id}/merge": {
+   "post": {
+    "tags": [
+     "people"
+    ],
+    "summary": "Merge People",
+    "operationId": "merge_people_people__person_id__merge_post",
+    "parameters": [
+     {
+      "name": "person_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Person Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MergeIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PersonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/people/{person_id}/split": {
+   "post": {
+    "tags": [
+     "people"
+    ],
+    "summary": "Split Person",
+    "operationId": "split_person_people__person_id__split_post",
+    "parameters": [
+     {
+      "name": "person_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Person Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SplitIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PersonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/commitments": {
+   "get": {
+    "tags": [
+     "commitments"
+    ],
+    "summary": "List Commitments",
+    "operationId": "list_commitments_commitments_get",
+    "parameters": [
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "open",
+          "done",
+          "cancelled"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "State"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "i_owe",
+          "owed_to_me"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Direction"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CommitmentOut"
+         },
+         "title": "Response List Commitments Commitments Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/commitments/{commitment_id}/done": {
+   "post": {
+    "tags": [
+     "commitments"
+    ],
+    "summary": "Mark Done",
+    "operationId": "mark_done_commitments__commitment_id__done_post",
+    "parameters": [
+     {
+      "name": "commitment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Commitment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommitmentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/dashboard": {
+   "get": {
+    "tags": [
+     "commitments"
+    ],
+    "summary": "Dashboard",
+    "operationId": "dashboard_dashboard_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DashboardOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/conflicts": {
+   "get": {
+    "tags": [
+     "conflicts"
+    ],
+    "summary": "List Conflicts",
+    "operationId": "list_conflicts_conflicts_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "open",
+          "resolved"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ConflictOut"
+         },
+         "title": "Response List Conflicts Conflicts Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/conflicts/{conflict_id}/resolve": {
+   "post": {
+    "tags": [
+     "conflicts"
+    ],
+    "summary": "Resolve Conflict",
+    "operationId": "resolve_conflict_conflicts__conflict_id__resolve_post",
+    "parameters": [
+     {
+      "name": "conflict_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Conflict Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResolveIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConflictOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/suggestions": {
+   "get": {
+    "tags": [
+     "suggestions"
+    ],
+    "summary": "List Suggestions",
+    "operationId": "list_suggestions_suggestions_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "suggested",
+          "approved",
+          "dismissed",
+          "created",
+          "failed",
+          "stale"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SuggestionOut"
+         },
+         "title": "Response List Suggestions Suggestions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/suggestions/{suggestion_id}/approve": {
+   "post": {
+    "tags": [
+     "suggestions"
+    ],
+    "summary": "Approve Suggestion",
+    "operationId": "approve_suggestion_suggestions__suggestion_id__approve_post",
+    "parameters": [
+     {
+      "name": "suggestion_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Suggestion Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuggestionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/suggestions/{suggestion_id}/dismiss": {
+   "post": {
+    "tags": [
+     "suggestions"
+    ],
+    "summary": "Dismiss Suggestion",
+    "operationId": "dismiss_suggestion_suggestions__suggestion_id__dismiss_post",
+    "parameters": [
+     {
+      "name": "suggestion_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Suggestion Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuggestionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/anchors": {
+   "get": {
+    "tags": [
+     "anchors"
+    ],
+    "summary": "List Anchors",
+    "operationId": "list_anchors_anchors_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AnchorOut"
+         },
+         "type": "array",
+         "title": "Response List Anchors Anchors Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/anchors/{anchor_id}": {
+   "put": {
+    "tags": [
+     "anchors"
+    ],
+    "summary": "Set Anchor Date",
+    "operationId": "set_anchor_date_anchors__anchor_id__put",
+    "parameters": [
+     {
+      "name": "anchor_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Anchor Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnchorIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnchorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/inbox": {
+   "get": {
+    "tags": [
+     "inbox"
+    ],
+    "summary": "Inbox",
+    "operationId": "inbox_inbox_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/export": {
+   "get": {
+    "tags": [
+     "privacy"
+    ],
+    "summary": "Export Data",
+    "operationId": "export_data_export_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Export Data Export Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/data": {
+   "delete": {
+    "tags": [
+     "privacy"
+    ],
+    "summary": "Delete My Data",
+    "operationId": "delete_my_data_me_data_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/reflections": {
+   "get": {
+    "tags": [
+     "reflections"
+    ],
+    "summary": "List Reflections",
+    "operationId": "list_reflections_reflections_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReflectionOut"
+         },
+         "type": "array",
+         "title": "Response List Reflections Reflections Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "reflections"
+    ],
+    "summary": "Build Reflection",
+    "operationId": "build_reflection_reflections_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ReflectionIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReflectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reflections/{reflection_id}/email": {
+   "post": {
+    "tags": [
+     "reflections"
+    ],
+    "summary": "Email Reflection",
+    "operationId": "email_reflection_reflections__reflection_id__email_post",
+    "parameters": [
+     {
+      "name": "reflection_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Reflection Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReflectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notifications": {
+   "get": {
+    "tags": [
+     "reflections"
+    ],
+    "summary": "List Notifications",
+    "operationId": "list_notifications_notifications_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/NotificationOut"
+         },
+         "type": "array",
+         "title": "Response List Notifications Notifications Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notifications/{notification_id}/read": {
+   "post": {
+    "tags": [
+     "reflections"
+    ],
+    "summary": "Read Notification",
+    "operationId": "read_notification_notifications__notification_id__read_post",
+    "parameters": [
+     {
+      "name": "notification_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Notification Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notifications/read-all": {
+   "post": {
+    "tags": [
+     "reflections"
+    ],
+    "summary": "Read All",
+    "operationId": "read_all_notifications_read_all_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/jobs/weekly-reflections": {
+   "post": {
+    "tags": [
+     "reflections"
+    ],
+    "summary": "Weekly Job",
+    "description": "Builds last week's reflection for every user who asked for the email, and sends it once.",
+    "operationId": "weekly_job_jobs_weekly_reflections_post",
+    "parameters": [
+     {
+      "name": "x-jobs-secret",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Jobs-Secret"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs/reminders": {
+   "post": {
+    "tags": [
+     "reflections"
+    ],
+    "summary": "Reminders Job",
+    "description": "Stores today's reminders for every user and emails new ones to those who asked.",
+    "operationId": "reminders_job_jobs_reminders_post",
+    "parameters": [
+     {
+      "name": "x-jobs-secret",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Jobs-Secret"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object",
+         "title": "Response Health Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AnchorIn": {
+    "properties": {
+     "date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "date"
+    ],
+    "title": "AnchorIn"
+   },
+   "AnchorOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "aliases": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Aliases"
+     },
+     "date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "aliases",
+     "date"
+    ],
+    "title": "AnchorOut"
+   },
+   "AskIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "agent",
+       "sql_only",
+       "rag_only"
+      ],
+      "title": "Mode",
+      "default": "agent"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "AskIn"
+   },
+   "AskOut": {
+    "properties": {
+     "intent": {
+      "type": "string",
+      "enum": [
+       "question",
+       "correction",
+       "status_update"
+      ],
+      "title": "Intent"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "answer_type": {
+      "type": "string",
+      "enum": [
+       "full",
+       "partial",
+       "unknown",
+       "conflict",
+       "clarify",
+       "correction_proposed"
+      ],
+      "title": "Answer Type"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array",
+      "title": "Citations"
+     },
+     "tools_used": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Tools Used"
+     },
+     "route": {
+      "type": "string",
+      "enum": [
+       "sql",
+       "rag",
+       "both"
+      ],
+      "title": "Route"
+     },
+     "latency_ms": {
+      "type": "integer",
+      "title": "Latency Ms"
+     },
+     "correction": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CorrectionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/PersonRef"
+      },
+      "type": "array",
+      "title": "Options",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "intent",
+     "answer",
+     "answer_type",
+     "citations",
+     "tools_used",
+     "route",
+     "latency_ms"
+    ],
+    "title": "AskOut"
+   },
+   "Body_create_from_screenshot_entries_screenshot_post": {
+    "properties": {
+     "image": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "Image"
+     },
+     "recorded_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "image"
+    ],
+    "title": "Body_create_from_screenshot_entries_screenshot_post"
+   },
+   "Body_create_from_voice_entries_voice_post": {
+    "properties": {
+     "audio": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "Audio"
+     },
+     "recorded_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "audio"
+    ],
+    "title": "Body_create_from_voice_entries_voice_post"
+   },
+   "Candidate": {
+    "properties": {
+     "person_id": {
+      "type": "integer",
+      "title": "Person Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     },
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     },
+     "match": {
+      "type": "string",
+      "enum": [
+       "exact",
+       "fuzzy"
+      ],
+      "title": "Match"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "person_id",
+     "display_name",
+     "disambiguator",
+     "relation",
+     "match",
+     "score"
+    ],
+    "title": "Candidate"
+   },
+   "Citation": {
+    "properties": {
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Recorded At"
+     },
+     "snippet": {
+      "type": "string",
+      "title": "Snippet"
+     }
+    },
+    "type": "object",
+    "required": [
+     "entry_id",
+     "recorded_at",
+     "snippet"
+    ],
+    "title": "Citation"
+   },
+   "CommitIn": {
+    "properties": {
+     "edits": {
+      "items": {
+       "$ref": "#/components/schemas/FactEditIn"
+      },
+      "type": "array",
+      "title": "Edits",
+      "default": []
+     },
+     "rejected": {
+      "items": {
+       "$ref": "#/components/schemas/FactKey"
+      },
+      "type": "array",
+      "title": "Rejected",
+      "default": []
+     },
+     "mention_decisions": {
+      "items": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/LinkDecision"
+        },
+        {
+         "$ref": "#/components/schemas/NewDecision"
+        },
+        {
+         "$ref": "#/components/schemas/IgnoreDecision"
+        }
+       ],
+       "discriminator": {
+        "propertyName": "action",
+        "mapping": {
+         "ignore": "#/components/schemas/IgnoreDecision",
+         "link": "#/components/schemas/LinkDecision",
+         "new": "#/components/schemas/NewDecision"
+        }
+       }
+      },
+      "type": "array",
+      "title": "Mention Decisions",
+      "default": []
+     },
+     "keep": {
+      "items": {
+       "$ref": "#/components/schemas/FactKey"
+      },
+      "type": "array",
+      "title": "Keep",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "CommitIn",
+    "description": "An empty body is \"confirm all\"."
+   },
+   "CommitmentOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "confirmed",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "supersedes_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supersedes Id"
+     },
+     "change_reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "extraction",
+         "user_edit",
+         "correction",
+         "entry_edit"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "confirmed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confirmed At"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "i_owe",
+       "owed_to_me"
+      ],
+      "title": "Direction"
+     },
+     "counterpart": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "date_phrase": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Phrase"
+     },
+     "date_resolved": {
+      "type": "boolean",
+      "title": "Date Resolved"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "open",
+       "done",
+       "cancelled"
+      ],
+      "title": "State"
+     },
+     "completed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completed At"
+     },
+     "completed_by_entry_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completed By Entry Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "source_span",
+     "status",
+     "version",
+     "supersedes_id",
+     "change_reason",
+     "created_at",
+     "confirmed_at",
+     "description",
+     "direction",
+     "counterpart",
+     "due_date",
+     "date_phrase",
+     "date_resolved",
+     "state",
+     "completed_at",
+     "completed_by_entry_id"
+    ],
+    "title": "CommitmentOut"
+   },
+   "ConflictOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "fact_type": {
+      "type": "string",
+      "enum": [
+       "event",
+       "place",
+       "commitment",
+       "wish",
+       "important_date",
+       "screenshot_item"
+      ],
+      "title": "Fact Type"
+     },
+     "fact_a": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Fact A"
+     },
+     "fact_b": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Fact B"
+     },
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "resolved"
+      ],
+      "title": "Status"
+     },
+     "resolution": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "a",
+         "b",
+         "both_valid",
+         "edited"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolution"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "resolved_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "fact_type",
+     "fact_a",
+     "fact_b",
+     "field",
+     "status",
+     "resolution",
+     "created_at",
+     "resolved_at"
+    ],
+    "title": "ConflictOut"
+   },
+   "CorrectionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "input_text": {
+      "type": "string",
+      "title": "Input Text"
+     },
+     "fact_type": {
+      "type": "string",
+      "title": "Fact Type"
+     },
+     "fact_id": {
+      "type": "integer",
+      "title": "Fact Id"
+     },
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "old_value": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Old Value"
+     },
+     "new_value": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Value"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "proposed",
+       "applied",
+       "dismissed"
+      ],
+      "title": "Status"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "input_text",
+     "fact_type",
+     "fact_id",
+     "field",
+     "old_value",
+     "new_value",
+     "status",
+     "created_at"
+    ],
+    "title": "CorrectionOut"
+   },
+   "DashboardOut": {
+    "properties": {
+     "i_owe": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "I Owe"
+     },
+     "owed_to_me": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "Owed To Me"
+     },
+     "upcoming_events": {
+      "items": {
+       "$ref": "#/components/schemas/EventOut"
+      },
+      "type": "array",
+      "title": "Upcoming Events"
+     },
+     "overdue": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "Overdue"
+     },
+     "completed": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "Completed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "i_owe",
+     "owed_to_me",
+     "upcoming_events",
+     "overdue",
+     "completed"
+    ],
+    "title": "DashboardOut"
+   },
+   "DateResolution": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "event",
+       "place",
+       "commitment",
+       "wish",
+       "important_date",
+       "screenshot_item"
+      ],
+      "title": "Type"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "phrase": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phrase"
+     },
+     "date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "resolved": {
+      "type": "boolean",
+      "title": "Resolved"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "id",
+     "phrase",
+     "date",
+     "resolved"
+    ],
+    "title": "DateResolution"
+   },
+   "EntryOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "voice",
+       "text",
+       "screenshot"
+      ],
+      "title": "Kind"
+     },
+     "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Recorded At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "audio_path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audio Path"
+     },
+     "image_path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Path"
+     },
+     "raw_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Raw Text"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "processing",
+       "review",
+       "committed",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "prompt_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prompt Version"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "mentions": {
+      "items": {
+       "$ref": "#/components/schemas/MentionOut"
+      },
+      "type": "array",
+      "title": "Mentions"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/EventOut"
+      },
+      "type": "array",
+      "title": "Events"
+     },
+     "places": {
+      "items": {
+       "$ref": "#/components/schemas/PlaceOut"
+      },
+      "type": "array",
+      "title": "Places"
+     },
+     "commitments": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "Commitments"
+     },
+     "wishes": {
+      "items": {
+       "$ref": "#/components/schemas/WishOut"
+      },
+      "type": "array",
+      "title": "Wishes"
+     },
+     "important_dates": {
+      "items": {
+       "$ref": "#/components/schemas/ImportantDateOut"
+      },
+      "type": "array",
+      "title": "Important Dates"
+     },
+     "screenshot_items": {
+      "items": {
+       "$ref": "#/components/schemas/ScreenshotItemOut"
+      },
+      "type": "array",
+      "title": "Screenshot Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "recorded_at",
+     "created_at",
+     "updated_at",
+     "audio_path",
+     "image_path",
+     "raw_text",
+     "status",
+     "prompt_version",
+     "model",
+     "mentions",
+     "events",
+     "places",
+     "commitments",
+     "wishes",
+     "important_dates",
+     "screenshot_items"
+    ],
+    "title": "EntryOut"
+   },
+   "EntryPatchIn": {
+    "properties": {
+     "raw_text": {
+      "type": "string",
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Raw Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "raw_text"
+    ],
+    "title": "EntryPatchIn"
+   },
+   "EventOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "confirmed",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "supersedes_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supersedes Id"
+     },
+     "change_reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "extraction",
+         "user_edit",
+         "correction",
+         "entry_edit"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "confirmed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confirmed At"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "event_type": {
+      "type": "string",
+      "enum": [
+       "meeting",
+       "occasion",
+       "other"
+      ],
+      "title": "Event Type"
+     },
+     "event_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Date"
+     },
+     "event_time": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Time"
+     },
+     "date_phrase": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Phrase"
+     },
+     "date_resolved": {
+      "type": "boolean",
+      "title": "Date Resolved"
+     },
+     "modality": {
+      "type": "string",
+      "enum": [
+       "happened",
+       "planned",
+       "tentative",
+       "cancelled"
+      ],
+      "title": "Modality"
+     },
+     "place": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlaceOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "people": {
+      "items": {
+       "$ref": "#/components/schemas/PersonRef"
+      },
+      "type": "array",
+      "title": "People"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "source_span",
+     "status",
+     "version",
+     "supersedes_id",
+     "change_reason",
+     "created_at",
+     "confirmed_at",
+     "description",
+     "event_type",
+     "event_date",
+     "event_time",
+     "date_phrase",
+     "date_resolved",
+     "modality",
+     "place",
+     "people"
+    ],
+    "title": "EventOut"
+   },
+   "FactEditIn": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "event",
+       "place",
+       "commitment",
+       "wish",
+       "important_date",
+       "screenshot_item"
+      ],
+      "title": "Type"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "changes": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Changes"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "id",
+     "changes"
+    ],
+    "title": "FactEditIn"
+   },
+   "FactKey": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "event",
+       "place",
+       "commitment",
+       "wish",
+       "important_date",
+       "screenshot_item"
+      ],
+      "title": "Type"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "id"
+    ],
+    "title": "FactKey"
+   },
+   "FactLink": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "event",
+       "place",
+       "commitment",
+       "wish",
+       "important_date"
+      ],
+      "title": "Type"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "person",
+       "recommended_by",
+       "counterpart"
+      ],
+      "title": "Role"
+     },
+     "shared": {
+      "type": "boolean",
+      "title": "Shared",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "id",
+     "role"
+    ],
+    "title": "FactLink"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HintOut": {
+    "properties": {
+     "mention_id": {
+      "type": "integer",
+      "title": "Mention Id"
+     },
+     "person_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Person Id"
+     },
+     "display_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "evidence": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "suggested",
+       "no_clue"
+      ],
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mention_id",
+     "person_id",
+     "display_name",
+     "evidence",
+     "reason",
+     "status"
+    ],
+    "title": "HintOut"
+   },
+   "IgnoreDecision": {
+    "properties": {
+     "mention_id": {
+      "type": "integer",
+      "title": "Mention Id"
+     },
+     "action": {
+      "type": "string",
+      "const": "ignore",
+      "title": "Action"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "mention_id",
+     "action"
+    ],
+    "title": "IgnoreDecision"
+   },
+   "ImportantDateOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "confirmed",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "supersedes_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supersedes Id"
+     },
+     "change_reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "extraction",
+         "user_edit",
+         "correction",
+         "entry_edit"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "confirmed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confirmed At"
+     },
+     "person": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "birthday",
+       "anniversary",
+       "other"
+      ],
+      "title": "Kind"
+     },
+     "month": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Month"
+     },
+     "day": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Day"
+     },
+     "year": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Year"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "source_span",
+     "status",
+     "version",
+     "supersedes_id",
+     "change_reason",
+     "created_at",
+     "confirmed_at",
+     "person",
+     "kind",
+     "month",
+     "day",
+     "year"
+    ],
+    "title": "ImportantDateOut"
+   },
+   "InboxOut": {
+    "properties": {
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/EntryOut"
+      },
+      "type": "array",
+      "title": "Entries"
+     },
+     "conflicts": {
+      "items": {
+       "$ref": "#/components/schemas/ConflictOut"
+      },
+      "type": "array",
+      "title": "Conflicts"
+     },
+     "corrections": {
+      "items": {
+       "$ref": "#/components/schemas/CorrectionOut"
+      },
+      "type": "array",
+      "title": "Corrections"
+     },
+     "suggestions": {
+      "items": {
+       "$ref": "#/components/schemas/SuggestionOut"
+      },
+      "type": "array",
+      "title": "Suggestions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "entries",
+     "conflicts",
+     "corrections",
+     "suggestions"
+    ],
+    "title": "InboxOut"
+   },
+   "LastSeen": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "date_is_recording_day": {
+      "type": "boolean",
+      "title": "Date Is Recording Day"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "entry_id",
+     "date_is_recording_day"
+    ],
+    "title": "LastSeen"
+   },
+   "LinkDecision": {
+    "properties": {
+     "mention_id": {
+      "type": "integer",
+      "title": "Mention Id"
+     },
+     "action": {
+      "type": "string",
+      "const": "link",
+      "title": "Action"
+     },
+     "person_id": {
+      "type": "integer",
+      "title": "Person Id"
+     },
+     "facts": {
+      "items": {
+       "$ref": "#/components/schemas/FactKey"
+      },
+      "type": "array",
+      "title": "Facts",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "mention_id",
+     "action",
+     "person_id"
+    ],
+    "title": "LinkDecision"
+   },
+   "MeOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/UserSettings"
+     },
+     "auth_enabled": {
+      "type": "boolean",
+      "title": "Auth Enabled"
+     },
+     "mail_enabled": {
+      "type": "boolean",
+      "title": "Mail Enabled"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "email",
+     "settings",
+     "auth_enabled",
+     "mail_enabled"
+    ],
+    "title": "MeOut"
+   },
+   "MentionCandidates": {
+    "properties": {
+     "people": {
+      "items": {
+       "$ref": "#/components/schemas/Candidate"
+      },
+      "type": "array",
+      "title": "People",
+      "default": []
+     },
+     "facts": {
+      "items": {
+       "$ref": "#/components/schemas/FactLink"
+      },
+      "type": "array",
+      "title": "Facts",
+      "default": []
+     },
+     "relation_hint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation Hint"
+     }
+    },
+    "type": "object",
+    "title": "MentionCandidates",
+    "description": "Shape of mentions.candidates."
+   },
+   "MentionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "surface_text": {
+      "type": "string",
+      "title": "Surface Text"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "person_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Person Id"
+     },
+     "resolution": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "user_confirmed",
+       "new_person",
+       "unresolved"
+      ],
+      "title": "Resolution"
+     },
+     "candidates": {
+      "$ref": "#/components/schemas/MentionCandidates"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "surface_text",
+     "source_span",
+     "person_id",
+     "resolution",
+     "candidates",
+     "score"
+    ],
+    "title": "MentionOut"
+   },
+   "MergeIn": {
+    "properties": {
+     "other_id": {
+      "type": "integer",
+      "title": "Other Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "other_id"
+    ],
+    "title": "MergeIn"
+   },
+   "MonthCount": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "title": "Month"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "count"
+    ],
+    "title": "MonthCount"
+   },
+   "NamedCount": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "count"
+    ],
+    "title": "NamedCount"
+   },
+   "NewDecision": {
+    "properties": {
+     "mention_id": {
+      "type": "integer",
+      "title": "Mention Id"
+     },
+     "action": {
+      "type": "string",
+      "const": "new",
+      "title": "Action"
+     },
+     "display_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     },
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     },
+     "facts": {
+      "items": {
+       "$ref": "#/components/schemas/FactKey"
+      },
+      "type": "array",
+      "title": "Facts",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "mention_id",
+     "action"
+    ],
+    "title": "NewDecision"
+   },
+   "NextDate": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "days_until": {
+      "type": "integer",
+      "title": "Days Until"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "kind",
+     "days_until",
+     "entry_id"
+    ],
+    "title": "NextDate"
+   },
+   "NotificationOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "fact_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fact Type"
+     },
+     "fact_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fact Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "due_date",
+     "fact_type",
+     "fact_id",
+     "created_at"
+    ],
+    "title": "NotificationOut"
+   },
+   "PersonCount": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "display_name",
+     "disambiguator",
+     "count"
+    ],
+    "title": "PersonCount"
+   },
+   "PersonDetail": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     },
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "aliases": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Aliases"
+     },
+     "last_seen": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LastSeen"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "meetings_last_30_days": {
+      "items": {
+       "$ref": "#/components/schemas/EventOut"
+      },
+      "type": "array",
+      "title": "Meetings Last 30 Days"
+     },
+     "important_dates": {
+      "items": {
+       "$ref": "#/components/schemas/ImportantDateOut"
+      },
+      "type": "array",
+      "title": "Important Dates"
+     },
+     "wishes": {
+      "items": {
+       "$ref": "#/components/schemas/WishOut"
+      },
+      "type": "array",
+      "title": "Wishes"
+     },
+     "open_commitments": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "Open Commitments"
+     },
+     "recommended_places": {
+      "items": {
+       "$ref": "#/components/schemas/PlaceOut"
+      },
+      "type": "array",
+      "title": "Recommended Places"
+     },
+     "recent_interactions": {
+      "items": {
+       "$ref": "#/components/schemas/EventOut"
+      },
+      "type": "array",
+      "title": "Recent Interactions"
+     },
+     "mentions": {
+      "items": {
+       "$ref": "#/components/schemas/PersonMention"
+      },
+      "type": "array",
+      "title": "Mentions"
+     },
+     "overview": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonOverview"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "display_name",
+     "disambiguator",
+     "relation",
+     "notes",
+     "aliases",
+     "last_seen",
+     "meetings_last_30_days",
+     "important_dates",
+     "wishes",
+     "open_commitments",
+     "recommended_places",
+     "recent_interactions",
+     "mentions"
+    ],
+    "title": "PersonDetail"
+   },
+   "PersonEditIn": {
+    "properties": {
+     "display_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     },
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "add_aliases": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "maxLength": 120,
+         "minLength": 1
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Add Aliases"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PersonEditIn"
+   },
+   "PersonMention": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "surface_text": {
+      "type": "string",
+      "title": "Surface Text"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Recorded At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "surface_text",
+     "source_span",
+     "recorded_at"
+    ],
+    "title": "PersonMention"
+   },
+   "PersonOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     },
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "aliases": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Aliases"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "display_name",
+     "disambiguator",
+     "relation",
+     "notes",
+     "aliases"
+    ],
+    "title": "PersonOut"
+   },
+   "PersonOverview": {
+    "properties": {
+     "first_seen": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Seen"
+     },
+     "times_met": {
+      "type": "integer",
+      "title": "Times Met"
+     },
+     "entries_mentioning": {
+      "type": "integer",
+      "title": "Entries Mentioning"
+     },
+     "meetings_by_month": {
+      "items": {
+       "$ref": "#/components/schemas/MonthCount"
+      },
+      "type": "array",
+      "title": "Meetings By Month"
+     },
+     "places_together": {
+      "items": {
+       "$ref": "#/components/schemas/NamedCount"
+      },
+      "type": "array",
+      "title": "Places Together"
+     },
+     "seen_with": {
+      "items": {
+       "$ref": "#/components/schemas/PersonCount"
+      },
+      "type": "array",
+      "title": "Seen With"
+     },
+     "upcoming_plans": {
+      "items": {
+       "$ref": "#/components/schemas/EventOut"
+      },
+      "type": "array",
+      "title": "Upcoming Plans"
+     },
+     "kept_commitments": {
+      "items": {
+       "$ref": "#/components/schemas/CommitmentOut"
+      },
+      "type": "array",
+      "title": "Kept Commitments"
+     },
+     "next_important_date": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NextDate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "first_seen",
+     "times_met",
+     "entries_mentioning",
+     "meetings_by_month",
+     "places_together",
+     "seen_with",
+     "upcoming_plans",
+     "kept_commitments",
+     "next_important_date"
+    ],
+    "title": "PersonOverview",
+    "description": "F8 (A4): counted by code from current facts."
+   },
+   "PersonRef": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "display_name",
+     "disambiguator"
+    ],
+    "title": "PersonRef"
+   },
+   "PlaceOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "confirmed",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "supersedes_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supersedes Id"
+     },
+     "change_reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "extraction",
+         "user_edit",
+         "correction",
+         "entry_edit"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "confirmed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confirmed At"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "place_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place Type"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "recommended_by": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "source_span",
+     "status",
+     "version",
+     "supersedes_id",
+     "change_reason",
+     "created_at",
+     "confirmed_at",
+     "name",
+     "place_type",
+     "note",
+     "recommended_by"
+    ],
+    "title": "PlaceOut"
+   },
+   "ReflectionIn": {
+    "properties": {
+     "week_start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Week Start"
+     }
+    },
+    "type": "object",
+    "title": "ReflectionIn"
+   },
+   "ReflectionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "week_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Week Start"
+     },
+     "content": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Content"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "prompt_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prompt Version"
+     },
+     "emailed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Emailed At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "week_start",
+     "content",
+     "model",
+     "prompt_version",
+     "emailed_at",
+     "created_at"
+    ],
+    "title": "ReflectionOut"
+   },
+   "ResolveIn": {
+    "properties": {
+     "resolution": {
+      "type": "string",
+      "enum": [
+       "a",
+       "b",
+       "both_valid",
+       "edited"
+      ],
+      "title": "Resolution"
+     },
+     "edit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FactEditIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "resolution"
+    ],
+    "title": "ResolveIn"
+   },
+   "ReviewCandidate": {
+    "properties": {
+     "person_id": {
+      "type": "integer",
+      "title": "Person Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     },
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     },
+     "match": {
+      "type": "string",
+      "enum": [
+       "exact",
+       "fuzzy"
+      ],
+      "title": "Match"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "last_seen": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Seen"
+     },
+     "snippet": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Snippet"
+     }
+    },
+    "type": "object",
+    "required": [
+     "person_id",
+     "display_name",
+     "disambiguator",
+     "relation",
+     "match",
+     "score"
+    ],
+    "title": "ReviewCandidate"
+   },
+   "ReviewCandidates": {
+    "properties": {
+     "people": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewCandidate"
+      },
+      "type": "array",
+      "title": "People",
+      "default": []
+     },
+     "facts": {
+      "items": {
+       "$ref": "#/components/schemas/FactLink"
+      },
+      "type": "array",
+      "title": "Facts",
+      "default": []
+     },
+     "relation_hint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation Hint"
+     }
+    },
+    "type": "object",
+    "title": "ReviewCandidates"
+   },
+   "ReviewDiff": {
+    "properties": {
+     "added": {
+      "items": {
+       "$ref": "#/components/schemas/FactKey"
+      },
+      "type": "array",
+      "title": "Added"
+     },
+     "changed": {
+      "items": {
+       "$ref": "#/components/schemas/FactKey"
+      },
+      "type": "array",
+      "title": "Changed"
+     },
+     "removed": {
+      "items": {
+       "$ref": "#/components/schemas/FactKey"
+      },
+      "type": "array",
+      "title": "Removed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "added",
+     "changed",
+     "removed"
+    ],
+    "title": "ReviewDiff"
+   },
+   "ReviewMention": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "surface_text": {
+      "type": "string",
+      "title": "Surface Text"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "person_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Person Id"
+     },
+     "resolution": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "user_confirmed",
+       "new_person",
+       "unresolved"
+      ],
+      "title": "Resolution"
+     },
+     "candidates": {
+      "$ref": "#/components/schemas/ReviewCandidates"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "surface_text",
+     "source_span",
+     "person_id",
+     "resolution",
+     "candidates",
+     "score"
+    ],
+    "title": "ReviewMention"
+   },
+   "ReviewOut": {
+    "properties": {
+     "entry": {
+      "$ref": "#/components/schemas/EntryOut"
+     },
+     "audio_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audio Url"
+     },
+     "image_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Url"
+     },
+     "mentions": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewMention"
+      },
+      "type": "array",
+      "title": "Mentions"
+     },
+     "date_resolutions": {
+      "items": {
+       "$ref": "#/components/schemas/DateResolution"
+      },
+      "type": "array",
+      "title": "Date Resolutions"
+     },
+     "will_suggest": {
+      "items": {
+       "$ref": "#/components/schemas/FactKey"
+      },
+      "type": "array",
+      "title": "Will Suggest"
+     },
+     "diff": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReviewDiff"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "entry",
+     "audio_url",
+     "image_url",
+     "mentions",
+     "date_resolutions",
+     "will_suggest",
+     "diff"
+    ],
+    "title": "ReviewOut"
+   },
+   "ScreenshotItemOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "confirmed",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "supersedes_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supersedes Id"
+     },
+     "change_reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "extraction",
+         "user_edit",
+         "correction",
+         "entry_edit"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "confirmed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confirmed At"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "event_poster",
+       "invitation",
+       "ticket",
+       "appointment",
+       "recipe",
+       "note",
+       "receipt",
+       "contact",
+       "other"
+      ],
+      "title": "Category"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "event_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Date"
+     },
+     "event_time": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Time"
+     },
+     "venue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Venue"
+     },
+     "fields": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Fields"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "source_span",
+     "status",
+     "version",
+     "supersedes_id",
+     "change_reason",
+     "created_at",
+     "confirmed_at",
+     "category",
+     "title",
+     "event_date",
+     "event_time",
+     "venue",
+     "fields"
+    ],
+    "title": "ScreenshotItemOut"
+   },
+   "SessionOut": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "title": "Token"
+     },
+     "user": {
+      "$ref": "#/components/schemas/MeOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token",
+     "user"
+    ],
+    "title": "SessionOut"
+   },
+   "SignInIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "SignInIn"
+   },
+   "SignUpIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 8,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "email",
+     "password"
+    ],
+    "title": "SignUpIn"
+   },
+   "SplitIn": {
+    "properties": {
+     "mention_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Mention Ids"
+     },
+     "display_name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Display Name"
+     },
+     "disambiguator": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Disambiguator"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "mention_ids",
+     "display_name"
+    ],
+    "title": "SplitIn"
+   },
+   "SuggestionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entry Id"
+     },
+     "source_fact_type": {
+      "type": "string",
+      "enum": [
+       "event",
+       "place",
+       "commitment",
+       "wish",
+       "important_date",
+       "screenshot_item"
+      ],
+      "title": "Source Fact Type"
+     },
+     "source_fact_id": {
+      "type": "integer",
+      "title": "Source Fact Id"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "create",
+       "update",
+       "delete"
+      ],
+      "title": "Action"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Start Date"
+     },
+     "start_time": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Time"
+     },
+     "all_day": {
+      "type": "boolean",
+      "title": "All Day"
+     },
+     "recurrence": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recurrence"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "suggested",
+       "approved",
+       "dismissed",
+       "created",
+       "failed",
+       "stale"
+      ],
+      "title": "Status"
+     },
+     "calendar_event_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Calendar Event Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "source_fact_type",
+     "source_fact_id",
+     "action",
+     "title",
+     "start_date",
+     "start_time",
+     "all_day",
+     "recurrence",
+     "status",
+     "calendar_event_id",
+     "created_at",
+     "decided_at"
+    ],
+    "title": "SuggestionOut"
+   },
+   "TextEntryIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Text"
+     },
+     "recorded_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "TextEntryIn"
+   },
+   "UserSettings": {
+    "properties": {
+     "reflection_email": {
+      "type": "boolean",
+      "title": "Reflection Email",
+      "default": false
+     },
+     "reminder_email": {
+      "type": "boolean",
+      "title": "Reminder Email",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "UserSettings"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "WishOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "entry_id": {
+      "type": "integer",
+      "title": "Entry Id"
+     },
+     "source_span": {
+      "type": "string",
+      "title": "Source Span"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "confirmed",
+       "rejected",
+       "superseded"
+      ],
+      "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "supersedes_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supersedes Id"
+     },
+     "change_reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "extraction",
+         "user_edit",
+         "correction",
+         "entry_edit"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "confirmed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confirmed At"
+     },
+     "person": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "item": {
+      "type": "string",
+      "title": "Item"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "entry_id",
+     "source_span",
+     "status",
+     "version",
+     "supersedes_id",
+     "change_reason",
+     "created_at",
+     "confirmed_at",
+     "person",
+     "item",
+     "note"
+    ],
+    "title": "WishOut"
+   }
+  }
+ }
+}

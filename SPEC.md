@@ -42,9 +42,9 @@ A3 target: F1 to F6 complete and integrated, F8 basic, F9 mostly, which is rough
 ## 4. Tech stack
 
 - Frontend: Next.js (App Router, TypeScript, Tailwind) on Vercel.
-- Backend: FastAPI (Python 3.11), SQLAlchemy 2.0, Alembic, on Render (Docker, Singapore).
+- Backend: FastAPI (Python 3.11), SQLAlchemy 2.0, Alembic, on Render (Docker; Oregon since A4, D92).
 - Database: Supabase Postgres + pgvector (Singapore), session pooler connection.
-- File storage: local `uploads/` folder in A3 (gitignored); Supabase Storage private bucket in A4.
+- File storage: `services/storage.py` (D88): local folder (development, Docker), the `stored_files` table (deployed) or a Supabase Storage private bucket.
 - Speech-to-text: Groq Whisper (`whisper-large-v3`, compare `whisper-large-v3-turbo`).
 - LLM: Gemini Flash via `google-genai` (structured output + function calling + vision).
 - Embeddings: Gemini `gemini-embedding-2` at 768 dims (`output_dimensionality=768`, matching `vector(768)`) behind an interface so BGE-M3 can be compared.
@@ -58,7 +58,7 @@ A3 target: F1 to F6 complete and integrated, F8 basic, F9 mostly, which is rough
 Every fact table has these common columns:
 `id, user_id, entry_id (source), source_span, status [pending|confirmed|rejected|superseded], version int, supersedes_id null, change_reason null [extraction|user_edit|correction|entry_edit], created_at, confirmed_at null`
 
-- `users(id, name, created_at)`: A3 has one demo user (id from `DEMO_USER_ID`). Supabase Auth + row-level security in A4.
+- `users(id, name, email null unique, password_hash null, settings jsonb, created_at)`: A4 accounts (D89). Without `AUTH_SECRET` every request is `DEMO_USER_ID`.
 - `user_anchors(id, user_id, name, aliases text[], date null)`: reference dates such as Eid, exams end, mids, semester start. Seeded with names and null dates; user fills them in.
 - `entries(id, user_id, kind [voice|text|screenshot], recorded_at, created_at, updated_at, audio_path null, image_path null, raw_text, status [processing|review|committed|failed], prompt_version, model, embedding vector(768), tsv tsvector generated from raw_text)`.
 - `entry_revisions(id, entry_id, raw_text, created_at)`: history of text edits.
@@ -70,12 +70,13 @@ Every fact table has these common columns:
 - `commitments(... common, description, direction [i_owe|owed_to_me], counterpart_person_id null, due_date null, date_phrase null, date_resolved bool, state [open|done|cancelled], completed_at null, completed_by_entry_id null)`.
 - `wishes(... common, person_id, item, note null)`.
 - `important_dates(... common, person_id, kind [birthday|anniversary|other], month, day, year null)`.
-- `screenshot_items(... common, category [event_poster|invitation|ticket|recipe|note|other], title null, event_date null, event_time null, venue null, fields jsonb)`.
+- `screenshot_items(... common, category [event_poster|invitation|ticket|appointment|recipe|note|receipt|contact|other], title null, event_date null, event_time null, venue null, fields jsonb)`.
 - `conflicts(id, user_id, fact_type, fact_a_id, fact_b_id, field, status [open|resolved], resolution null [a|b|both_valid|edited], created_at, resolved_at null)`.
 - `calendar_suggestions(id, user_id, entry_id, source_fact_type, source_fact_id, action [create|update|delete], title, start_date, start_time null, all_day bool, recurrence null, status [suggested|approved|dismissed|created|failed|stale], calendar_event_id null, created_at, decided_at null)`.
 - `pending_corrections(id, user_id, input_text, fact_type, fact_id, field, old_value, new_value, status [proposed|applied|dismissed], created_at)`.
 - `audit_log(id, user_id, actor [user|system|agent], action, target_type, target_id, before jsonb, after jsonb, created_at)`.
-- `calls(id, entry_id null, kind, model, prompt_version, latency_ms, tokens_in, tokens_out, cost_usd, ok, created_at)`: every model and tool call, used for latency and cost evaluation.
+- `calls(id, entry_id null, kind, model, prompt_version, latency_ms, tokens_in, tokens_out, cost_usd, ok, error null, created_at)`: every model and tool call, used for latency and cost evaluation. `error` is the exception type only (A4).
+- A4 (migration `0002_a4`): `stored_files(name, content_type, size, data, created_at)` (D88); `reflections(id, user_id, week_start, content jsonb, model, prompt_version, emailed_at, created_at)`, one per user and week (D90); `notifications(id, user_id, key, kind [overdue|due_soon|event_soon|birthday], title, due_date, fact_type, fact_id, read_at, emailed_at, created_at)`, unique per user and key.
 
 "Current" facts = `status = confirmed` and not superseded. All SQL tools, dashboards and profiles read current facts only.
 
