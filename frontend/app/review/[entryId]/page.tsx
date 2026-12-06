@@ -12,6 +12,7 @@ import {
   type FactType,
   fileUrl,
   getReview,
+  retryEntry,
   type MentionDecision,
   type Review,
 } from "@/lib/api";
@@ -196,7 +197,8 @@ function ReviewForm({ review }: { review: Review }) {
   if (entry.status === "failed") {
     return (
       <Empty title="Recall could not extract anything from this entry.">
-        Edit its text to try again. <EntryLinkButton id={entry.id} />
+        A model or network error, or a recording with no speech. Try again, or edit its text.{" "}
+        <RetryButton id={entry.id} /> <EntryLinkButton id={entry.id} />
       </Empty>
     );
   }
@@ -374,5 +376,26 @@ function ReviewForm({ review }: { review: Review }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** B4 (A4): send a failed entry through its pipeline again, then reload the page. */
+function RetryButton({ id }: { id: number }) {
+  const { busy, error, run } = useAction();
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="primary"
+        busy={busy === "retry"}
+        onClick={async () => {
+          const entry = await run("retry", () => retryEntry(id));
+          if (entry) window.location.reload();
+        }}
+      >
+        Try again
+      </Button>
+      <InlineError error={error} />
+    </>
   );
 }

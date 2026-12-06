@@ -297,3 +297,12 @@ def test_both_searches_only_read_committed_entries_and_apply_filters(search_sql)
 def test_reciprocal_rank_fusion_rewards_agreement():
     assert search.reciprocal_rank_fusion([[1, 2, 3], [2, 4]])[0] == 2
     assert search.reciprocal_rank_fusion([[], []]) == []
+
+
+def test_a_failed_entry_can_be_retried(client, db, make_entry, scripted):
+    scripted("not json", "still not json", json.dumps(EMPTY))
+    entry = make_entry(TEXT, status="processing")
+    ingest.process_entry(db, entry)
+    assert entry.status == "failed"
+    assert client.post(f"/entries/{entry.id}/retry").json()["status"] == "review"
+    assert client.post(f"/entries/{entry.id}/retry").status_code == 409  # only failed entries

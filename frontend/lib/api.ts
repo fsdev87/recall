@@ -512,6 +512,11 @@ export function getReview(entryId: number): Promise<Review> {
   return request(`/entries/${entryId}/review`);
 }
 
+/** B4 (A4): run a failed entry through its pipeline again. */
+export function retryEntry(entryId: number): Promise<Entry> {
+  return send("POST", `/entries/${entryId}/retry`, {});
+}
+
 /** F3 (A4): a model hint for an ambiguous name, checked by the API. It is shown, never applied. */
 export interface IdentityHint {
   mention_id: number;
