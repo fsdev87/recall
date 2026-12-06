@@ -174,6 +174,7 @@ The LLM never computes dates. It passes the question's time phrase to `resolve_t
 - `POST /entries/voice` (multipart), `POST /entries/text {text, recorded_at?}`, `POST /entries/screenshot` (multipart: `image`, `recorded_at?`)
 - `GET /entries`, `GET /entries/{id}`, `PATCH /entries/{id} {raw_text}`, `DELETE /entries/{id}`
 - `GET /entries/{id}/review`, `POST /entries/{id}/commit {edits?, rejected?, mention_decisions?, keep?}`
+- `POST /entries/{id}/mentions/{mention_id}/hint` (F3, A4: a checked model hint for an ambiguous name; never links)
 - `GET /entries/{id}/audio`, `GET /entries/{id}/image`
 - `GET /facts/{type}/{id}/history`, `PATCH /facts/{type}/{id} {changed fields}`
 - `POST /ask {text, mode?}` (503 when the free daily AI quota is used up)
