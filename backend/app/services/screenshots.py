@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models import Entry, Event, Place, ScreenshotItem, UserAnchor
-from app.services import audit, dates, facts, ingest, vision
+from app.services import audit, dates, facts, ingest, storage, vision
 from app.services.suggestions import EVENT_CATEGORIES
 
 log = logging.getLogger("recall.screenshots")
@@ -17,11 +17,12 @@ EVENT_NAMES = {"event_poster": "Event", "invitation": "Invitation", "ticket": "T
 def process(db: Session, entry: Entry) -> None:
     """Sets the entry's status instead of raising, like ingest.process_entry."""
     entry_id, user_id, recorded_at = entry.id, entry.user_id, entry.recorded_at
-    path = get_settings().upload_dir / entry.image_path
+    image_name = entry.image_path
     text = ""
     try:
-        db.rollback()  # no connection is held during the model call
-        reading = vision.read(path, entry_id)
+        with storage.as_file(db, image_name) as path:
+            db.rollback()  # no connection is held during the model call
+            reading = vision.read(path, entry_id)
         found, text = reading.fields, reading.text
 
         is_event = found.category in EVENT_CATEGORIES

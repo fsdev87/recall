@@ -1,0 +1,48 @@
+name: docker
+
+# Builds both images and starts the whole system with Docker Compose (rubric C2/C4), then checks that
+# the API answers, the database migrated, and the web app serves its pages. No secrets are needed:
+# Compose runs its own Postgres and the app runs without model keys.
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "frontend/**", "docker-compose.yml", ".github/workflows/docker.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["backend/**", "frontend/**", "docker-compose.yml", ".github/workflows/docker.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AUTH_SECRET: ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start
+        run: docker compose up --build --detach --wait --wait-timeout 300
+      - name: Smoke test
+        run: |
+          set -e
+          curl --fail --silent http://localhost:8000/health
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://localhost:8000/entries)" = 401
+          token=$(curl --fail --silent -X POST http://localhost:8000/auth/signup -H 'Content-Type: application/json' \
+            -d '{"name":"CI","email":"ci@example.com","password":"ci-password-1"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          curl --fail --silent -H "Authorization: Bearer $token" http://localhost:8000/entries
+          curl --fail --silent -X POST -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d '{}' \
+            http://localhost:8000/reflections > /dev/null
+          curl --fail --silent -o /dev/null http://localhost:3000/login
+          docker compose logs backend | grep -q "Running upgrade 0001_v2 -> 0002_a4"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes

@@ -7,6 +7,7 @@ import { useAction, useLoad } from "@/lib/hooks";
 import { FactBadges } from "@/components/facts";
 import { Badge, Button, Card, DateUnclear, Empty, EntryLink, ErrorState, InlineError, Loading, PageHeader, SourceQuote, Tabs } from "@/components/ui";
 import Link from "next/link";
+import { Notifications } from "@/components/Notifications";
 
 type Tab = "i_owe" | "owed_to_me" | "upcoming" | "overdue" | "completed";
 
@@ -133,6 +134,7 @@ export default function CommitmentsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Commitments" subtitle="Promises you made, promises made to you, and what is coming up." />
+      <Notifications />
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
       {list.length === 0 ? (
         <Empty title={empty[tab]} />

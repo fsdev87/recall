@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { getInbox } from "@/lib/api";
+import { useAuth } from "@/components/AuthGate";
 
 const LINKS = [
   { href: "/", label: "Capture" },
@@ -13,6 +14,7 @@ const LINKS = [
   { href: "/people", label: "People" },
   { href: "/entries", label: "Timeline" },
   { href: "/reminders", label: "Reminders" },
+  { href: "/reflection", label: "Reflection" },
   { href: "/conflicts", label: "Conflicts" },
   { href: "/settings", label: "Settings" },
 ];
@@ -25,16 +27,18 @@ function isActive(pathname: string, href: string): boolean {
 /** Top bar with a scrolling link row on phones and the inbox count as a badge. */
 export function Nav() {
   const pathname = usePathname();
+  const { me, signOut } = useAuth();
   const [count, setCount] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
+    if (pathname === "/login") return;
     try {
       const inbox = await getInbox();
       setCount(inbox.entries.length + inbox.conflicts.length + inbox.corrections.length + inbox.suggestions.length);
     } catch {
       setCount(null);
     }
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     void refresh();
@@ -44,6 +48,14 @@ export function Nav() {
     window.addEventListener("recall:inbox-changed", refresh);
     return () => window.removeEventListener("recall:inbox-changed", refresh);
   }, [refresh]);
+
+  if (pathname === "/login") {
+    return (
+      <header className="border-b border-stone-200 bg-white">
+        <div className="mx-auto max-w-5xl px-4 py-3 text-lg font-semibold tracking-tight text-indigo-700">Recall</div>
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur">
@@ -76,6 +88,16 @@ export function Nav() {
             );
           })}
         </nav>
+        {me?.auth_enabled && (
+          <div className="flex shrink-0 items-center gap-2 py-2 text-sm">
+            <span className="hidden max-w-32 truncate text-stone-500 sm:inline" title={me.email ?? undefined}>
+              {me.name}
+            </span>
+            <button type="button" onClick={signOut} className="rounded-md px-2 py-1 text-stone-600 hover:bg-stone-100">
+              Sign out
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );

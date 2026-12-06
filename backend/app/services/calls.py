@@ -28,6 +28,7 @@ class CallStats:
     tokens_out: int | None = None
     audio_seconds: float | None = None
     ok: bool = True
+    error: str | None = None  # the exception type only: messages can carry user text
     latency_ms: int | None = None  # set by the caller when backoff or the cache would distort it
     cached: bool = False
 
@@ -57,8 +58,9 @@ def record_call(
     started = time.perf_counter()
     try:
         yield stats
-    except Exception:
+    except Exception as failure:
         stats.ok = False
+        stats.error = type(failure).__name__
         raise
     finally:
         latency_ms = stats.latency_ms
@@ -80,6 +82,7 @@ def record_call(
             "tokens_out": stats.tokens_out,
             "cost_usd": stats.cost_usd,
             "ok": stats.ok,
+            "error": stats.error,
         }
         try:
             submit(_save, row)
