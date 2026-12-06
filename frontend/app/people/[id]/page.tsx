@@ -9,6 +9,7 @@ import {
   listPeople,
   mergePeople,
   type PersonDetail,
+  type PersonOverview,
   type PersonEdit,
   splitPerson,
 } from "@/lib/api";
@@ -101,6 +102,8 @@ export default function PersonPage() {
       {panel === "edit" && <EditPanel person={p} onDone={done} onCancel={() => setPanel(null)} />}
       {panel === "merge" && <MergePanel person={p} onDone={done} onCancel={() => setPanel(null)} />}
       {panel === "split" && <SplitPanel person={p} onCancel={() => setPanel(null)} />}
+
+      {p.overview && <Overview overview={p.overview} />}
 
       <Section title="Important dates" count={p.important_dates.length}>
         {p.important_dates.length === 0 ? (
@@ -403,6 +406,84 @@ function SplitPanel({ person, onCancel }: { person: PersonDetail; onCancel: () =
       </div>
       {all && <p className="mt-2 text-xs text-amber-700">Leave at least one mention with this person.</p>}
       <InlineError error={error} />
+    </Card>
+  );
+}
+
+/** F8 (A4): a summary of the relationship as recorded. Counts come from the API, never from a model. */
+function Overview({ overview: o }: { overview: PersonOverview }) {
+  const most = Math.max(1, ...o.meetings_by_month.map((m) => m.count));
+  const month = (key: string) =>
+    new Date(`${key}-01T00:00:00`).toLocaleDateString("en-GB", { month: "short" });
+  return (
+    <Card className="mb-6">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div>
+          <p className="text-xs uppercase tracking-wide text-stone-500">Met</p>
+          <p className="text-lg font-semibold">
+            {o.times_met} time{o.times_met === 1 ? "" : "s"}
+          </p>
+          <p className="text-xs text-stone-500">
+            {o.first_seen ? `First recorded ${formatDate(o.first_seen)}` : "No meeting recorded yet"} · named in{" "}
+            {o.entries_mentioning} entr{o.entries_mentioning === 1 ? "y" : "ies"}
+          </p>
+        </div>
+        <div className="sm:col-span-2">
+          <p className="text-xs uppercase tracking-wide text-stone-500">Meetings, last 6 months</p>
+          <div className="mt-1 flex h-14 items-end gap-2" role="img" aria-label="Meetings per month">
+            {o.meetings_by_month.map((m) => (
+              <div key={m.month} className="flex flex-1 flex-col items-center gap-1" title={`${m.count} in ${month(m.month)}`}>
+                <div className="w-full rounded-t bg-indigo-400" style={{ height: `${(m.count / most) * 36}px` }} />
+                <span className="text-[10px] text-stone-500">{month(m.month)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        {o.next_important_date && (
+          <p>
+            <span className="text-stone-500">Next date: </span>
+            {humanise(o.next_important_date.kind)} on {formatDate(o.next_important_date.date)} (in{" "}
+            {o.next_important_date.days_until} day{o.next_important_date.days_until === 1 ? "" : "s"}) ·{" "}
+            <EntryLink id={o.next_important_date.entry_id}>source</EntryLink>
+          </p>
+        )}
+        {o.places_together.length > 0 && (
+          <p>
+            <span className="text-stone-500">Places together: </span>
+            {o.places_together.map((pl) => `${pl.name} (${pl.count})`).join(", ")}
+          </p>
+        )}
+        {o.seen_with.length > 0 && (
+          <p>
+            <span className="text-stone-500">Often with: </span>
+            {o.seen_with.map((w, i) => (
+              <span key={w.id}>
+                {i > 0 && ", "}
+                <Link className="text-indigo-700 hover:underline" href={`/people/${w.id}`}>
+                  {personName(w)}
+                </Link>{" "}
+                ({w.count})
+              </span>
+            ))}
+          </p>
+        )}
+        {o.upcoming_plans.length > 0 && (
+          <p>
+            <span className="text-stone-500">Coming up: </span>
+            {o.upcoming_plans
+              .map((e) => `${e.description}${e.modality === "tentative" ? " (maybe)" : ""}, ${e.event_date ? formatDate(e.event_date) : "date unclear"}`)
+              .join("; ")}
+          </p>
+        )}
+        {o.kept_commitments.length > 0 && (
+          <p>
+            <span className="text-stone-500">Promises kept: </span>
+            {o.kept_commitments.map((c) => c.description).join("; ")}
+          </p>
+        )}
+      </div>
     </Card>
   );
 }

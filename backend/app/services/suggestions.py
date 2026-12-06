@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.models import CalendarSuggestion, Commitment, Event, ImportantDate, ScreenshotItem
 from app.services import dates, facts
 
-EVENT_CATEGORIES = ("event_poster", "invitation", "ticket")
+EVENT_CATEGORIES = ("event_poster", "invitation", "ticket", "appointment")
 WAITING = ("suggested", "failed")
 _CONTENT = ("title", "start_date", "start_time", "all_day", "recurrence")
 

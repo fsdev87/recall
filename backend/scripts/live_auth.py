@@ -1,6 +1,6 @@
 """Signing the live scripts in as the presentation user when the deployed API has accounts on (D89).
 
-DEMO_EMAIL and DEMO_PASSWORD come from the environment or .env and are never printed.
+DEMO_EMAIL and DEMO_PASSWORD come from the environment, .env or deploy.env and are never printed.
 """
 
 import os
@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def demo_login() -> tuple[str | None, str | None]:
-    found = {**dotenv_values(ROOT / ".env"), **dotenv_values(ROOT / "backend" / ".env"), **os.environ}
+    found = {**dotenv_values(ROOT / "deploy.env"), **dotenv_values(ROOT / ".env"),
+             **dotenv_values(ROOT / "backend" / ".env"), **os.environ}
     email = auth.normalise_email(found["DEMO_EMAIL"]) if found.get("DEMO_EMAIL") else None
     return email, found.get("DEMO_PASSWORD") or None
 
