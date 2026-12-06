@@ -1,6 +1,6 @@
 # Recall AI card
 
-One card per AI component. Numbers come from `eval/results/results.md` (A3 test sets) and the A4 result files named in each card. **The test labels were written and checked by AI (Claude, with `gpt-oss-120b` as an independent annotator), not by people**; read them as an upper bound. Human ratings of Q&A answers and reflections are collected with `eval/human_rating/` (see the product evaluation report).
+One card per AI component. Numbers come from `eval/results/results.md` (A3 test sets) and the A4 result files named in each card. **The test labels were written and checked by AI (Claude, with `gpt-oss-120b` as an independent annotator), not by people**; read them as an upper bound. One person rated a sample of Q&A answers and reflections (`eval/human_rating/`, evaluation report section 8).
 
 Shared safeguards: the user reviews every extracted fact before it is saved (R2); code, not a model, does dates, counts, comparisons and state changes (R1); text inside entries is never followed as an instruction (R8); every model call is logged with model, prompt version, latency, cost and error type (never the text); the evaluation uses its own API key and the app never falls back to it.
 
@@ -83,7 +83,7 @@ Shared safeguards: the user reviews every extracted fact before it is saved (R2)
 | Model | Gemini `gemini-3.5-flash-lite`, prompt `reflect_v1`, wording only |
 | Purpose | a readable weekly summary from confirmed facts |
 | Data | the week's confirmed facts, collected by code |
-| Results | 40 persona-weeks, 230 confirmed facts (`reflection_20261206T110233Z.json`): fact coverage 100% for both template and model; rule-breaking sentences shown 0; model answered 40/40 weeks; model sentences rejected by the checks 0%; fallback sections 0%; 10.98 words per fact (template 8.86). Faithfulness and readability as people judge them: human rating kit, pending |
+| Results | 40 persona-weeks, 230 confirmed facts (`reflection_20261206T110233Z.json`): fact coverage 100% for both template and model; rule-breaking sentences shown 0; model answered 40/40 weeks; model sentences rejected by the checks 0%; fallback sections 0%; 10.98 words per fact (template 8.86). Human rating (one rater, D95): 30/30 sampled sections rated correct, none with an unsupported claim |
 | Limitations | sections that break a rule fall back to plain template sentences |
 | Risks | invented numbers, guessed feelings or relationships |
 | Safeguards | counts computed by code; each sentence must cite facts of its own section, contain no number outside them and no inference word, or the section falls back to the template; every fact appears once with its source |
@@ -94,4 +94,4 @@ Shared safeguards: the user reviews every extracted fact before it is saved (R2)
 |---|---|
 | Model | Gemini `gemini-3.1-flash-lite` (a different model from the system under test), rubric `eval/judge_prompt.md` |
 | Purpose | grade fuzzy, partial and injection answers |
-| Safeguards | exact, temporal, conflict and abstention answers are checked by code; the judge is compared with two human raters (D6) |
+| Safeguards | exact, temporal, conflict and abstention answers are checked by code; the judge was compared with a human rater: 96.3% agreement on 27 Q&A answers (one rater, D95) |
