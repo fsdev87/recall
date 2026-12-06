@@ -164,7 +164,8 @@ def screenshots(s: dict) -> list[str]:
         ("every field right", lambda v: counted(v["all_fields_right"])),
         ("recipe treated as an event", lambda v: counted(v["recipe_given_event"])),
     ]
-    return [f"Baseline engine: {s['ocr_llm']['engine']}.", ""] * ("ocr_llm" in s) + compare(s, rows)
+    head = [f"Baseline engine: {s['ocr_llm']['engine']}.", ""] if "ocr_llm" in s else []
+    return head + compare(s, rows)
 
 
 def corrections(s: dict) -> list[str]:

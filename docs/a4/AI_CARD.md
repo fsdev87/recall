@@ -72,7 +72,7 @@ Shared safeguards: the user reviews every extracted fact before it is saved (R2)
 |---|---|
 | Model | Gemini `gemini-3.5-flash-lite`, prompt `correct_v2`; matching by code (A4: verb forms, synonyms, Roman Urdu) |
 | Purpose | turn "actually it was Wednesday" or "sent the notes" into a proposed change |
-| Results | right target and value 96% (n = 25), duplicates 0; "done" proposed on the right fact 5/10 in A3 (A4 matching re-measured in the evaluation report) |
+| Results | right target and value 96% (n = 25), duplicates 0; "done" proposed on the right fact 5/10 in A3, **6/10 after the A4 matching** (`reminders_20261206T120606Z.json`; duplicates 0, events without approval 0) |
 | Risks | changing the wrong fact |
 | Safeguards | always a proposal the user approves; a new version, never an overwrite (R4); unclear matches propose nothing |
 

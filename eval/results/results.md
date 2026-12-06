@@ -206,30 +206,31 @@ Main causes of failure in the system we ship:
 
 ## Screenshots: vision model vs OCR + LLM
 
-n = 50. Source: `screenshots_20261127T124652Z.json`.
+n = 50. Source: `screenshots_20261206T121602Z.json`.
 
 Baseline engine: rapidocr + LLM.
 
 | metric | vlm | ocr_llm |
 |---|---|---|
-| category accuracy | 100.0% (50/50) | 100.0% (50/50) |
-| title, all 50 | 94.0% (47/50) | 94.0% (47/50) |
+| category accuracy | 94.0% (47/50) | 94.0% (47/50) |
+| title, all 50 | 100.0% (50/50) | 96.0% (48/50) |
 | date, all 50 | 100.0% (50/50) | 100.0% (50/50) |
-| time, all 50 | 98.0% (49/50) | 100.0% (50/50) |
-| venue, all 50 | 100.0% (50/50) | 96.0% (48/50) |
+| time, all 50 | 98.0% (49/50) | 98.0% (49/50) |
+| venue, all 50 | 98.0% (49/50) | 96.0% (48/50) |
 | title, events only | 100.0% (32/32) | 100.0% (32/32) |
 | date, events only | 100.0% (32/32) | 100.0% (32/32) |
-| time, events only | 96.9% (31/32) | 100.0% (32/32) |
-| venue, events only | 100.0% (32/32) | 93.8% (30/32) |
-| every field right | 92.0% (46/50) | 90.0% (45/50) |
+| time, events only | 96.9% (31/32) | 96.9% (31/32) |
+| venue, events only | 96.9% (31/32) | 93.8% (30/32) |
+| every field right | 92.0% (46/50) | 86.0% (43/50) |
 | recipe treated as an event | 0.0% (0/6) | 0.0% (0/6) |
 
 Main causes of failure in the system we ship:
 
 | cause | count | planned fix |
 |---|---|---|
-| title wording or a missing title | 3 | return null when the image has no headline |
+| category boundary | 3 | define invitation vs ticket vs poster by who it is addressed to |
 | printed time format without a rule | 1 | add the format with a test |
+| venue boundary | 1 | ask for venue and area as one string |
 
 ## Conversational corrections
 
@@ -269,8 +270,8 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | qa | sql_only | 9.44 s | 21.25 s | $0.00215 | 0.0% | current code, 100 of 100 questions |
 | qa | rag_only | 11.84 s | 21.63 s | $0.00181 | 0.0% | current code, 100 of 100 questions |
 | reminders | end_to_end | 2.05 s | 2.84 s | $0.00124 | 0.0% | 100 requests |
-| screenshots | vlm | 1.57 s | 2.35 s | $0.00078 | 0.0% | 50 requests |
-| screenshots | ocr_llm | 2.66 s | 5.23 s | $0.00035 | 0.0% | 50 requests |
+| screenshots | vlm | 2.06 s | 2.73 s | $0.00082 | 0.0% | 50 requests |
+| screenshots | ocr_llm | 1.44 s | 1.71 s | $0.00039 | 0.0% | 50 requests |
 | corrections | agent | 5.84 s | 6.41 s | $0.00119 | 0.0% | 25 requests |
 
 Functional test pass rate: **100.0% (41/41)** (`functional_20261122T191425Z.json`).
