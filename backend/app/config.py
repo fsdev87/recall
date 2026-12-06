@@ -48,6 +48,36 @@ class Settings(BaseSettings):
     llm_max_wait_s: float = 15
     llm_cache_dir: Path | None = None
 
+    # Sign-in (D89). With no AUTH_SECRET the API runs as the demo user: tests, evaluation, local development.
+    # Production sets it, and then every request needs a token.
+    auth_secret: str = ""
+    auth_token_days: int = 14
+    allow_signup: bool = True
+
+    # Uploads (D88): local | database | supabase.
+    storage_backend: Literal["local", "database", "supabase"] = "local"
+    supabase_url: str = ""
+    supabase_service_key: str = ""
+    storage_bucket: str = "recall-uploads"
+
+    # Email for F6 reminders and F7 reflections (D90). Unset: nothing is sent, the app shows them instead.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
+    # Protects /jobs/* (called by the scheduler in GitHub Actions). Unset: the job endpoints are off.
+    jobs_secret: str = ""
+    public_app_url: str = "https://recall-six-pearl.vercel.app"
+
+    @property
+    def auth_enabled(self) -> bool:
+        return bool(self.auth_secret)
+
+    @property
+    def mail_enabled(self) -> bool:
+        return bool(self.smtp_host and self.mail_from)
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg3(cls, url: str) -> str:

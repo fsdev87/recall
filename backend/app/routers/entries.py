@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
-from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -14,7 +13,7 @@ from app.config import get_settings
 from app.deps import DB, UserId
 from app.models import Entry
 from app.schemas import CommitIn, EntryOut, EntryPatchIn, ReviewOut, TextEntryIn
-from app.services import changes, deletion, ingest, review, revision, screenshots, vision
+from app.services import changes, deletion, identity_hint, ingest, review, revision, screenshots, storage, vision
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 log = logging.getLogger("recall.entries")
@@ -87,10 +86,8 @@ def create_from_voice(
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "The audio file is larger than 25 MB")
 
-    folder = get_settings().upload_dir
-    folder.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}{suffix}"  # never trust the client's filename
-    (folder / filename).write_bytes(data)
+    storage.put(db, filename, data, _media_type(filename))
     return _create(db, user_id, kind="voice", audio_path=filename, recorded_at=_recorded_at(recorded_at))
 
 
@@ -116,10 +113,8 @@ def create_from_screenshot(
     if not (kind := vision.image_type(data)):
         raise HTTPException(415, "Upload a PNG, JPEG or WebP image")
 
-    folder = get_settings().upload_dir
-    folder.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}{kind[0]}"
-    (folder / filename).write_bytes(data)
+    storage.put(db, filename, data, _media_type(filename))
     return _create(db, user_id, kind="screenshot", image_path=filename, recorded_at=_recorded_at(recorded_at))
 
 
@@ -159,27 +154,47 @@ def delete_entry(db: DB, user_id: UserId, entry_id: int):
     deletion.delete_entry(db, entry)
     db.commit()
 
-    for name in files:  # outside the database, so only once the delete has committed
-        try:
-            (get_settings().upload_dir / name).unlink(missing_ok=True)
-        except OSError:
-            log.exception("could not delete upload %s", name)
+    storage.remove(db, files)  # only once the delete has committed
     return Response(status_code=204)
 
 
-@router.get("/{entry_id}/audio", response_class=FileResponse)
+@router.get("/{entry_id}/audio")
 def get_audio(db: DB, user_id: UserId, entry_id: int):
-    return _file(_load(db, user_id, entry_id).audio_path)
+    return _file(db, _load(db, user_id, entry_id).audio_path)
 
 
-@router.get("/{entry_id}/image", response_class=FileResponse)
+@router.get("/{entry_id}/image")
 def get_image(db: DB, user_id: UserId, entry_id: int):
-    return _file(_load(db, user_id, entry_id).image_path)
+    return _file(db, _load(db, user_id, entry_id).image_path)
+
+
+@router.post("/{entry_id}/retry", response_model=EntryOut)
+def retry_entry(db: DB, user_id: UserId, entry_id: int):
+    """B4 (A4): run a failed entry through its pipeline again, e.g. after a model or network error."""
+    entry = _load(db, user_id, entry_id)
+    if entry.status != "failed":
+        raise HTTPException(409, "Only a failed entry can be retried")
+    if entry.kind == "voice" and not entry.raw_text:
+        entry.raw_text = None  # transcribe again
+    entry.status = "processing"
+    db.commit()
+    if entry.kind == "screenshot":
+        screenshots.process(db, entry)
+    else:
+        ingest.process_entry(db, entry)
+    db.expire_all()
+    return _load(db, user_id, entry_id)
 
 
 @router.get("/{entry_id}/review", response_model=ReviewOut)
 def get_review(db: DB, user_id: UserId, entry_id: int):
     return review.build_review(db, _load(db, user_id, entry_id))
+
+
+@router.post("/{entry_id}/mentions/{mention_id}/hint", response_model=identity_hint.HintOut)
+def mention_hint(db: DB, user_id: UserId, entry_id: int, mention_id: int):
+    """F3 (A4): a model hint for an ambiguous name, checked by code. Shown only; never linked (R5)."""
+    return identity_hint.hint(db, user_id, entry_id, mention_id)
 
 
 @router.post("/{entry_id}/commit", response_model=EntryOut)
@@ -190,13 +205,17 @@ def commit_entry(db: DB, user_id: UserId, entry_id: int, body: CommitIn | None =
     return _load(db, user_id, entry_id)
 
 
-def _file(name: str | None) -> FileResponse:
+def _media_type(name: str) -> str:
+    if name.endswith(".webm"):
+        return "audio/webm"
+    return mimetypes.guess_type(name)[0] or "application/octet-stream"
+
+
+def _file(db, name: str | None) -> Response:
     if not name:
         raise HTTPException(404, "This entry has no file")
-    path = get_settings().upload_dir / Path(name).name
-    if not path.is_file():
-        raise HTTPException(404, "The file is no longer on the server")  # Render wipes uploads on deploy
-    media_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    if path.suffix == ".webm":
-        media_type = "audio/webm"
-    return FileResponse(path, media_type=media_type)
+    try:
+        data = storage.get(db, name)
+    except storage.NotStored:
+        raise HTTPException(404, "The file is no longer stored") from None
+    return Response(data, media_type=_media_type(name), headers={"Cache-Control": "private, max-age=3600"})

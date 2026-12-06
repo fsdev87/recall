@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import httpx
 
+from scripts.live_auth import sign_in
 from scripts.seed import calendar_event_count, ok
 
 API = "https://recall-api-ojmv.onrender.com"
@@ -41,6 +42,8 @@ def main() -> int:
 
     with httpx.Client(base_url=args.api, timeout=180) as api:
         check("API /health", ok(api.get("/health")) == {"status": "ok"})
+        problem = sign_in(api)
+        check("signed in as the demo user (or accounts are off)", problem is None, problem or "")
         page = httpx.get(args.web, timeout=60)
         check("frontend serves", page.status_code == 200 and "Recall" in page.text)
         preflight = api.options(

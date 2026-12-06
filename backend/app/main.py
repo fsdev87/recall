@@ -12,6 +12,7 @@ from app.errors import Refused
 from app.routers import (
     anchors,
     ask,
+    auth,
     commitments,
     conflicts,
     corrections,
@@ -20,6 +21,7 @@ from app.routers import (
     inbox,
     people,
     privacy,
+    reflections,
     suggestions,
 )
 
@@ -61,7 +63,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
     allow_headers=["*"],
 )
-for module in (entries, facts, ask, corrections, people, commitments, conflicts, suggestions, anchors, inbox, privacy):
+for module in (auth, entries, facts, ask, corrections, people, commitments, conflicts, suggestions, anchors, inbox, privacy, reflections):
     app.include_router(module.router)
 
 

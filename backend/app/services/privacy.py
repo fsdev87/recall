@@ -25,7 +25,7 @@ from app.models import (
     UserAnchor,
     event_people,
 )
-from app.services import audit
+from app.services import audit, storage
 
 log = logging.getLogger("recall.privacy")
 _INTERNAL = {"embedding", "tsv"}
@@ -102,10 +102,5 @@ def delete_everything(db: Session, user_id: uuid.UUID) -> list[str]:
     return files
 
 
-def remove_files(names: list[str]) -> None:
-    folder = get_settings().upload_dir
-    for name in names:
-        try:
-            (folder / name).unlink(missing_ok=True)
-        except OSError:
-            log.exception("could not delete an upload")
+def remove_files(names: list[str], db: Session | None = None) -> None:
+    storage.remove(db, names)
