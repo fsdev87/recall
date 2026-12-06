@@ -43,7 +43,7 @@ from scripts.live_auth import demo_login, sign_in
 
 DEMO_ID = uuid.uuid5(personas.NAMESPACE, "recall-presentation")
 DEMO_NAME = "[demo] Recall presentation"
-API = "https://recall-api-ojmv.onrender.com"
+API = "https://recall-api-us.onrender.com"
 POSTER = ROOT / "eval" / "datasets" / "screenshots" / "images" / "s06.png"  # Hackspace Open Day, 13 Dec 14:00
 PKT = ZoneInfo("Asia/Karachi")
 

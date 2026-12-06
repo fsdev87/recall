@@ -68,5 +68,5 @@ For whoever builds the frontend. Newest first. The exact types are always in `fr
 - An entry's fact lists contain every version. Show `status === "confirmed"` (or `"pending"` during
   review) and keep the others for history.
 
-**Already live:** the API is at https://recall-api-ojmv.onrender.com and Vercel sets
+**Already live:** the API is at https://recall-api-us.onrender.com and Vercel sets
 `NEXT_PUBLIC_API_URL` to it. It sleeps when idle, so allow a minute for the first request.

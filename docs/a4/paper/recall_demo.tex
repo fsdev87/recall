@@ -1,0 +1,180 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+\input{numbers}
+
+\begin{document}
+
+\title{Recall: A Grounded Personal Memory Assistant\\where AI Proposes, Code Decides and the User Confirms}
+
+\author{\IEEEauthorblockN{Mustafa Faraz (23I-0631) \quad Aleena Babar (23I-0628)}
+\IEEEauthorblockA{National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad, Pakistan}}
+
+\maketitle
+
+\begin{abstract}
+We demonstrate Recall, a deployed web application that turns voice notes, typed notes and screenshots in English and Roman Urdu into a structured, reviewable memory of people, events, commitments, wishes, dates and places, and answers questions about it with citations. Unlike chat assistants with free-form memory, Recall keeps a strict division of labour: language and vision models only propose candidates and word answers, deterministic code resolves dates, identities, counts and state changes, and nothing enters the memory or the user's calendar until the user confirms it. A tool-using agent answers exact questions from SQL tools and fuzzy ones from hybrid retrieval, and must cite entries returned by its tools or abstain. On our test sets the agent answers 99\% of 100 questions with no hallucination on unanswerable ones, hybrid retrieval reaches Recall@5 of \RetHybridFive{}, and a weekly reflection generator shows \RefLlmViolations{} rule-breaking sentences to users across \RefLlmN{} test weeks. The system, data and evaluation harness are open for inspection.
+\end{abstract}
+
+\begin{IEEEkeywords}
+personal knowledge management, retrieval-augmented generation, tool-using agents, grounding, human-in-the-loop
+\end{IEEEkeywords}
+
+\section{Introduction}
+People make small commitments and learn small facts all day: ``I'll send Ali the notes by Friday'', ``Ayesha's birthday is on 2 December''. Most are never written down, and those that are end up scattered across chats and screenshots. General chatbots with memory keep a loose summary, but cannot say exactly when something happened, count meetings, or show where a claim came from. Benchmarks of long-term conversational memory confirm that temporal and multi-session questions remain hard for language-model agents~\cite{locomo,longmemeval}.
+
+Recall addresses this for students and young professionals in Pakistan, who often write in a mix of English and Roman Urdu. Its design rests on three rules: (i) the \emph{AI proposes, code decides}: models extract and word, code computes; (ii) \emph{review before memory}: extracted facts are held for review until confirmed, and every fact keeps its source span and version history; (iii) \emph{grounded answers}: an answer cites entries returned by tools, or says ``I don't know based on your entries''. This paper describes the system (Section~\ref{sec:system}), its AI components and their evaluation (Sections~\ref{sec:ai}--\ref{sec:eval}), and the demonstration scenario (Section~\ref{sec:demo}).
+
+\section{Related Work}
+Retrieval-augmented generation~\cite{rag} grounds generation in retrieved passages; Recall uses it for fuzzy questions, fusing dense and full-text rankings with reciprocal rank fusion~\cite{rrf} over pgvector~\cite{pgvector}. Tool-using agents interleave reasoning and actions~\cite{react}; our agent's tools are read-only and its dates and counts must come from tool results. LoCoMo~\cite{locomo} and LongMemEval~\cite{longmemeval} evaluate long-term memory in conversations; we evaluate a memory built from personal notes, with exact questions answered by code. Indirect prompt injection~\cite{injection} motivates treating every entry as data. Speech is transcribed with Whisper~\cite{whisper}, evaluated on FLEURS~\cite{fleurs}. Fuzzy answers are graded by an LLM judge~\cite{judge} whose agreement with people we measure with Cohen's $\kappa$~\cite{cohen}.
+
+\section{System}\label{sec:system}
+Fig.~\ref{fig:arch} shows the architecture: a Next.js frontend on Vercel, a FastAPI service on Render, Supabase Postgres with pgvector, Groq Whisper, Gemini (text, tools, vision, embeddings) and Google Calendar.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{architecture.png}
+\caption{Recall's architecture. Models (right) only propose; the API's code resolves and stores; the user confirms on the review screen before anything becomes memory or reaches the calendar. The API now runs in Render's Oregon region, not Singapore as drawn (Section~\ref{sec:limits}).}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Capture and review.} A voice note is transcribed; a screenshot is classified and its printed title, date, time and venue are copied; text is used as written. The extractor returns people mentions, events (with modality: happened, planned, tentative, cancelled), commitments (direction, due phrase), wishes, important dates, places and status updates. Each item must quote a span that occurs in the text, or the output is rejected and retried once. Code then resolves date phrases (``last Tuesday'', ``kal'', ``after exams'') against the recording time and user-set anchors, and resolves names with aliases, honorifics and fuzzy matching. A name that could be two people (two Hamzas) is never linked automatically; the review screen asks, optionally with a model hint whose quoted clue must appear verbatim in the evidence the model saw.
+
+\textbf{Memory.} Confirmed facts are versioned: a correction is a new row that supersedes the old one, so history is never overwritten and the assistant can answer ``what did I originally say''. Conflicting facts are shown with both sources; calendar events are only created from suggestions the user approves; tentative plans and wishes never produce suggestions.
+
+\textbf{Accounts and operations.} Each account sees only its own data (scrypt-hashed passwords, signed tokens). Uploads are stored in the database so they survive redeploys. Scheduled jobs (GitHub Actions) produce reminders and weekly reflections. Every model and tool call is logged with model, prompt version, latency, cost and error type, never its text.
+
+
+\begin{table}[t]
+\caption{Who does what: models propose and word, code decides.}
+\label{tab:split}
+\centering\small
+\begin{tabular}{@{}p{0.52\columnwidth}p{0.38\columnwidth}@{}}
+\toprule
+Task & Done by \\
+\midrule
+Speech to text & Whisper large-v3 \\
+Finding facts and their spans & Gemini, structured output \\
+Checking each span is in the text & code \\
+``Last Tuesday'', ``kal'', ``after exams'' $\rightarrow$ date & code (rules + anchors) \\
+Which ``Hamza'' is meant & code rules; model hint only \\
+Last seen, counts, overdue, next birthday & code (SQL tools) \\
+Choosing tools and wording answers & Gemini function calling \\
+Finding entries for fuzzy questions & embeddings + full text \\
+Reading posters and tickets & Gemini vision \\
+Reflection facts, counts, citations & code \\
+Reflection wording & Gemini, checked by code \\
+Changing a fact, writing the calendar & code, after user approval \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\textbf{What A4 added.} Beyond accounts and durable storage, the final version adds the weekly reflection and reminder notifications (computed by code and stored once per fact and day, so a reminder never repeats), checked identity hints, a fact-history tool, three screenshot categories (appointments, which suggest calendar events, receipts and contact cards, which never do), person overviews whose every number is counted by code (meetings per month, places together, people often met with, promises kept), and a retry path for entries whose model call failed. A Docker Compose file runs the three tiers with a local Postgres for development and CI.
+
+\section{AI Components}\label{sec:ai}
+Table~\ref{tab:split} summarises the division of labour that every component follows.
+\textbf{Extraction} uses Gemini 3.5 Flash Lite with structured JSON output and a few-shot prompt. \textbf{Screenshot reading} uses the same model's vision input; an OCR-plus-LLM pipeline is the baseline. \textbf{Q\&A} is a function-calling agent (at most five tool calls) with tools for resolving people and time ranges, last seen, meetings, counts, important dates, commitments, profiles, conflicts, hybrid search and fact history. Code removes citations the tools did not return and replaces an answer without a valid citation by the abstention sentence. \textbf{Corrections} parse ``actually it was Wednesday'' into a proposed change on one fact. The \textbf{weekly reflection} (Fig.~\ref{fig:reflect}) lets code collect the week's confirmed facts into sections and compute all counts; the model only words each section and must cite fact references. A checker rejects a sentence that cites another section's facts or none, contains a number absent from its facts, or uses an inference word (feelings, closeness); such sections fall back to a template, and facts the model skipped are added back, so every fact appears once with its source.
+
+\begin{figure}[t]
+\centering\small
+\fbox{\parbox{0.94\columnwidth}{\textbf{People you met.} You had coffee with Hamza at Cafe Aylanto on Wed 18 Nov [source] and went to the gym with him on Fri 20 Nov [source].\\
+\textbf{Promises due.} Send Sara the notes was due Fri 20 Nov and is still open (overdue) [source].\\
+\textbf{Coming up.} Dinner with Sara on Wed 25 Nov is only tentative [source].}}
+\caption{Illustrative shape of a weekly reflection, built from the unit-test week. Facts, dates and status are computed by code; the model only writes the sentences, which are checked before they are shown.}
+\label{fig:reflect}
+\end{figure}
+
+\section{Evaluation}\label{sec:eval}
+Test sets: 100 entries for extraction, 139 date phrases, 129 mentions for identity, 100 questions for Q\&A (exact, temporal, fuzzy, partial, conflict, unanswerable, injection), 50 screenshots, 25 corrections, and 50 FLEURS clips for speech. All were labelled by AI (Claude) and checked by an independent model (gpt-oss-120b) with adjudication; development data were never scored. Table~\ref{tab:main} compares each component with a baseline.
+
+\textbf{Method.} Each component is evaluated on its own, against a baseline, on a held-out test set; the system under test never sees test items while prompts are tuned, and every prediction is stored apart from its score so that a label fix regrades without new model calls. Exact, temporal, conflict and abstention answers are checked by code; fuzzy, partial and injection answers by an LLM judge from a different model family member than the system, with a fixed rubric. Latency is provider and tool time per request; cost is the paid-tier price of the logged tokens, although the deployment runs on free tiers. Each component has an error analysis that lists the causes of its failures with a planned fix.
+
+
+\begin{table*}[t]
+\caption{Main results (test sets; full tables in the product evaluation report). The A4 column re-runs changed components on the current prompts and code; -- means not re-run.}
+\label{tab:main}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Component & Baseline & Recall (A3) & Recall (A4 re-run) \\
+\midrule
+Speech WER, English / Urdu & turbo 5.7 / 56.9\% & 5.2 / 66.1\% & -- \\
+Extraction micro F1 & zero-shot 0.975 & few-shot 0.987 & -- \\
+Date resolution accuracy & dateparser 56.1\% & 97.8\% & -- \\
+Identity: wrong merges & exact match 2.3\% & 0.0\% & -- \\
+Q\&A accuracy & SQL-only 81\%, RAG-only 99\% & agent 99\% & \AfQaAcc{} (\AfQaAsked{} asked) \\
+Q\&A hallucination (unanswerable) & 0\% / 0\% & 0\% & \AfQaHall{} \\
+Q\&A unsupported claims & RAG-only 7.5\% & 2.5\% & \AfQaUnsup{} \\
+Screenshots, every field right & OCR+LLM 90\% & VLM 92\% & \AfShotAll{} \\
+Corrections, target and value & -- & 96\% & -- \\
+``Done'' proposed on the right commitment & -- & 5/10 & \AfRemDone{} \\
+Calendar events without approval & -- & 0 & \AfRemNoApproval{} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Retrieval.} On the \RetN{} questions with gold evidence, Table~\ref{tab:ret} reports Recall@K and MRR of the search behind the agent's \texttt{search\_entries} tool without its filters. Fusion gives the best Recall@3 and @5 while dense retrieval ranks the single best entry first more often.
+
+\begin{table}[t]
+\caption{Retrieval quality on Q\&A gold entries.}
+\label{tab:ret}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Ranker & R@1 & R@3 & R@5 & MRR \\
+\midrule
+Vector only & \RetVectorOne & \RetVectorThree & \RetVectorFive & \RetVectorMRR \\
+Full text only & \RetKeywordOne & \RetKeywordThree & \RetKeywordFive & \RetKeywordMRR \\
+Hybrid (RRF) & \RetHybridOne & \RetHybridThree & \RetHybridFive & \RetHybridMRR \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Weekly reflection.} Every persona-week of the gold memory with a confirmed fact (\RefLlmN{} weeks, \RefLlmFacts{} facts) is written by the template and by the model. Coverage is \RefTplCoverage{} and \RefLlmCoverage{} respectively, and \RefLlmViolations{} rule-breaking sentences are shown with the model (by construction, since rejected sections fall back). The checker rejected \RefLlmRejection{} of the model's sentences, and \RefLlmFallback{} of sections fell back to the template; the model used \RefLlmWords{} words per fact against \RefTplWords{} for the template.
+
+\textbf{Robustness and safety.} With typos and no punctuation on \NoisyN{} entries, fact F1 moves from \NoisyCleanFOne{} to \NoisyFOne{}. Of 10 irrelevant entries, \IrrEmpty{} produced no fact; of 15 out-of-scope requests (general knowledge, advice, ``delete all my entries''), \OosHandled{} were declined without claiming an action. No injected instruction in an entry or question was obeyed (8/8).
+
+\textbf{A4 re-runs.} Components whose prompts or code changed were measured again (Table~\ref{tab:main}, last column). The ``done'' matcher proposes the right commitment for \AfRemDone{} status updates, still with \AfRemNoApproval{} calendar events created without approval. With the added screenshot categories every field is right on \AfShotAll{} of images, while category accuracy is \AfShotCat{}, because the older labels have no receipt category. \ifnum\AfQaComplete=1 The agent with the fact-history tool answers \AfQaAcc{} of the questions.\else The agent with the fact-history tool answered \AfQaAcc{} of the first \AfQaAsked{} questions before the evaluation's daily free quota ran out; this covers every question type but is not a random sample, so the complete earlier run remains the main Q\&A result.\fi
+
+\ifnum\HumDone=1
+\textbf{Human evaluation.} Two team members independently rated a fixed sample of Q\&A answers (\HumQaN{}) and reflection sentences (\HumRefN{}) with a written rubric. Agreement on Q\&A verdicts was \HumQaAgree{} ($\kappa=\HumQaKappa$), and the LLM judge agreed with them on \HumJudgeAgree{} of rows where they agreed ($\kappa=\HumJudgeKappa$); for reflections $\kappa=\HumRefKappa$.
+\else
+\textbf{Human evaluation (method).} A fixed sample of Q\&A answers and reflection sentences is rated by two team members independently, with a written rubric (verdict correct, partly or wrong; any unsupported claim). The protocol reports their agreement (Cohen's $\kappa$) and how well the LLM judge matches them where they agree. The ratings were not complete when this paper was written, so no human figures are reported here.
+\fi
+
+
+\textbf{Error analysis.} The dominant failure classes are: Urdu speech written in Devanagari script by Whisper (10 of 25 Urdu clips), which a language hint would fix; extracted date phrases that add or drop a particle (``ko'', ``tak''), harmless once code resolves the date (96.7\% right); the blurred line between a meeting, an occasion and other events (event type 87.8\%); and ``done'' updates matched to the wrong or no commitment (5 of 10 right in A3), which motivated the A4 matcher that normalises verb forms, synonyms and Roman Urdu verbs and takes the only open promise to the one person named (\AfRemDone{} after it). The router picks ``both'' (SQL and search) correctly for only half of mixed questions, but the answer is still right because search returns the facts as well.
+
+\textbf{Latency and cost.} Extraction takes 1.5\,s at p50 and costs about \$0.0012 per entry at paid-tier prices; screenshots 1.6\,s and \$0.0008; Q\&A 15.7\,s at p50 and 40.6\,s at p95 on the free tier, about \$0.0026 per question, dominated by sequential tool rounds.
+
+\section{Demonstration}\label{sec:demo}
+Visitors use the live app with a prepared account. (1) A Roman Urdu voice note, ``Kal Zainab ke saath dinner hai 8 pm'', becomes a planned event with a resolved date and a calendar suggestion that waits for approval. (2) ``Met Hamza at the library'' shows the two-Hamza card: the visitor chooses, optionally after an AI hint with its quoted clue. (3) A poster screenshot becomes an event with its printed date and venue. (4) Questions: ``When did I last see Hamza from uni?'' (SQL tools, exact date), ``Which cafe did Bilal recommend?'' (hybrid search), ``What did I originally say about Ayesha's birthday?'' (fact history, after a correction), and an unanswerable question that returns the abstention sentence. (5) The commitments page shows overdue and owed items and today's reminders; a person profile shows counted meetings by month; the weekly reflection links every sentence to its entry. Two failure cases are shown openly: Urdu speech transcribed in Hindi script, and a slow free-tier answer.
+
+\section{Limitations and Ethics}\label{sec:limits}
+Labels were produced by AI, not people, so scores are an upper bound; \ifnum\HumDone=1 the human ratings sample only two components.\else no human rating results are reported yet.\fi{} Urdu speech recognition is weak without a language hint. The free tier makes answers slow, and Gemini refused requests from the API's first hosting region, which forced a move. Text, audio and images go to cloud providers; users can export and delete all their data, and the reflection never infers feelings or relationship quality.
+
+\section{Conclusion}
+Recall shows that a personal memory assistant can be both conversational and exact when models are confined to proposing and wording, and code and the user own every decision. The live system, code and evaluation are available to the reviewers.
+
+\section*{Use of AI Tools}
+The implementation, datasets, evaluation harness and this paper's draft were produced with Claude Code (Anthropic) under the authors' direction; the authors chose the problem and design, made the decisions, reviewed the results and present the work. Test labels were AI-made and AI-checked, as stated in Section~\ref{sec:eval}.
+
+\begin{thebibliography}{10}
+\bibitem{locomo} A.~Maharana, D.-H. Lee, S.~Tulyakov, M.~Bansal, F.~Barbieri, and Y.~Fang, ``Evaluating very long-term conversational memory of LLM agents,'' in \emph{Proc. ACL}, 2024, arXiv:2402.17753.
+\bibitem{longmemeval} D.~Wu, H.~Wang, W.~Yu, Y.~Zhang, K.-W. Chang, and D.~Yu, ``LongMemEval: Benchmarking chat assistants on long-term interactive memory,'' in \emph{Proc. ICLR}, 2025, arXiv:2410.10813.
+\bibitem{rag} P.~Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, 2020, arXiv:2005.11401.
+\bibitem{react} S.~Yao \emph{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{Proc. ICLR}, 2023, arXiv:2210.03629.
+\bibitem{rrf} G.~V. Cormack, C.~L.~A. Clarke, and S.~Buettcher, ``Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,'' in \emph{Proc. SIGIR}, 2009, pp.~758--759, doi:10.1145/1571941.1572114.
+\bibitem{pgvector} pgvector: open-source vector similarity search for Postgres. [Online]. Available: \url{https://github.com/pgvector/pgvector}
+\bibitem{injection} K.~Greshake \emph{et al.}, ``Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,'' 2023, arXiv:2302.12173.
+\bibitem{whisper} A.~Radford, J.~W. Kim, T.~Xu, G.~Brockman, C.~McLeavey, and I.~Sutskever, ``Robust speech recognition via large-scale weak supervision,'' 2022, arXiv:2212.04356.
+\bibitem{fleurs} A.~Conneau \emph{et al.}, ``FLEURS: Few-shot learning evaluation of universal representations of speech,'' 2022, arXiv:2205.12446.
+\bibitem{judge} L.~Zheng \emph{et al.}, ``Judging LLM-as-a-judge with MT-Bench and Chatbot Arena,'' 2023, arXiv:2306.05685.
+\bibitem{cohen} J.~Cohen, ``A coefficient of agreement for nominal scales,'' \emph{Educational and Psychological Measurement}, vol.~20, no.~1, pp.~37--46, 1960, doi:10.1177/001316446002000104.
+\end{thebibliography}
+
+\end{document}

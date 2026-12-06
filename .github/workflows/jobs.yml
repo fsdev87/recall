@@ -25,7 +25,7 @@ jobs:
       - name: Call the API
         env:
           JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
-          API: https://recall-api-ojmv.onrender.com
+          API: https://recall-api-us.onrender.com
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           INPUT: ${{ github.event.inputs.job }}

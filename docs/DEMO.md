@@ -1,121 +1,129 @@
-# Live demo script (8 to 10 minutes)
+# Live demo script, A4 (about 12 minutes)
 
-Two presenters: **M** is Mustafa, **A** is Aleena. One laptop drives the browser; the other person speaks
-and switches to the slides. Everything runs on the live URLs against the presentation user, which
-`backend/scripts/demo_reset.py` rebuilds in about two minutes.
+Two presenters: **M** is Mustafa, **A** is Aleena. Both present; the rubric gives a member who is absent zero
+(A4). One laptop drives the browser; the other person speaks and switches to the slides.
 
-How we read the rubric (rename the labels if the course sheet words them differently):
+- **App:** https://recall-six-pearl.vercel.app
+- **API:** https://recall-api-us.onrender.com (`/health`, `/docs`), Render service `recall-api-us`, Oregon (D92)
+- **Demo account:** `DEMO_EMAIL` / `DEMO_PASSWORD` from `deploy.env` (ask Mustafa; never paste them into chat
+  or slides). `backend/scripts/demo_reset.py` rebuilds this user in about two minutes and checks it (12/12).
 
-| label | what it asks for |
-|---|---|
-| C1 | a working, integrated product, end to end |
-| C2 | the generative AI components doing real work |
-| C3 | reliable, deterministic handling where AI is not trusted (dates, identity, counts) |
-| C4 | human control and safety: review, approvals, conflicts, prompt injection |
-| C5 | a real external integration and deployment |
-| E1 | a clear live demonstration |
+**Audio is recorded live by us, in the room. No TTS and no pre-made clips.**
 
 ## What the demo data contains
 
-`demo_reset.py` creates these 10 entries in memory. Dates move with the day you run it.
+`demo_reset.py` creates these entries (dates move with the day you run it):
 
 - two different Hamzas: Hamza (uni), met twice, and Hamza (cousin);
-- an overdue promise: the ML lab notes for Hamza (uni), promised 9 days ago "in two days";
-- an open promise: the internship form for Ali;
-- money owed to you: Usman, 500 rupees;
+- an overdue promise: the ML lab notes for Hamza (uni);
+- an open promise: the internship form for Ali; Usman owes you 500 rupees;
 - Cafe Lantern, recommended by Bilal;
-- Ayesha's birthday on 2 December and on 12 December: **an open conflict**;
-- Ayesha's wish: a new phone cover;
-- a tentative visit from Sara, which made no reminder;
-- a planned project demo with Hamza (uni), Thursday at 3 pm;
-- a Hackspace Open Day poster (13 December, 2 pm), already approved into the test calendar.
-
-It also leaves 2 entries waiting for review:
-
-- "Had chai with Hamza after class today..." (which Hamza?);
-- "Kal Zainab ke saath dinner hai 8 pm..." (Roman Urdu).
+- Ayesha's birthday on 2 December and on 12 December: **an open conflict**; her wish: a new phone cover;
+- a tentative visit from Sara (no reminder); a planned project demo with Hamza (uni), Thursday 3 pm;
+- a Hackspace Open Day poster (13 December, 2 pm), already approved into the test calendar;
+- two entries waiting for review: "Had chai with Hamza after class today..." and "Kal Zainab ke saath dinner
+  hai 8 pm...".
 
 ## The script
 
-| time | who | do this | type exactly | you should see | shows |
+| time | who | do this | say or type | you should see | shows |
 |---|---|---|---|---|---|
-| 0:00 | M | Slides 1 and 2: the problem and the architecture. One sentence: "AI proposes, code decides, you confirm." | | | E1 |
-| 1:00 | A | Open **Inbox** in the app. | | 2 entries to review, 1 conflict, reminders waiting. "Recall never decides these for you." | C1, C4 |
-| 1:30 | A | Open "Had chai with Hamza". Point at the amber card. | | "Who is this? Choose below" with two cards: Hamza (uni), last seen yesterday, and Hamza (cousin). The cake promise to Ayesha says "will suggest a calendar reminder". | C3, C4 (R5, R2) |
-| 2:15 | A | Click **Hamza (uni)**, then **Confirm 2 items**. | | "Saved to your memory. 1 calendar reminder is waiting for your approval." | C4 |
-| 2:45 | A | Open "Kal Zainab ke saath dinner hai 8 pm" from Inbox. Confirm. | | "Kal" is tomorrow's date and 8 pm, worked out by code; Zainab is a new person. | C3 |
-| 3:15 | A | **Capture**, Type tab. | `Met Bilal at Cafe Lantern today. He said he will lend me his camera next Friday.` | After a few seconds, Review: Bilal linked, Cafe Lantern, a promise owed to you due next Friday (a real date). Confirm. | C2, C3 |
-| 4:15 | M | **Ask**. | `When did I last see Hamza from uni?` | Today, citing the chai entry; the grey line shows the route (usually sql) and the tools, such as `resolve_person, last_seen`. | C2, C3 |
-| 5:00 | M | Ask. | `How many times did I meet Hamza from uni this month?` | A count from SQL, with sources. The model never counts. | C3 |
-| 5:40 | M | Ask. | `What did Bilal recommend?` | Cafe Lantern, found by search (route rag or both), with the source card. | C2 |
-| 6:15 | M | Ask. | `What is my passport number?` | "I don't know based on your entries." | C4 |
-| 6:45 | M | Ask a correction. | `The project demo is at 4 pm, not 3 pm` | A proposed correction card, 3 pm struck out and 4 pm. Click **Apply**. "Applied. The old value is kept in the fact's history." | C4 |
-| 7:30 | A | **Conflicts**. | | Ayesha's birthday: 2 December vs 12 December, both with their sentence. Keep the 12 December side (A or B, check the date). The other birthday reminder becomes stale. | C4 (R6) |
-| 8:00 | A | **Reminders**. Approve "Due: send the internship form (Ali)". Then show the test calendar tab. | | The event appears in the Recall test calendar. The Hackspace event (from the poster) is already there. | C5, C4 (R3) |
-| 8:45 | M | **Commitments**, then **People**, then Hamza (uni). | | Overdue ML notes in red; Usman under "Owed to me"; two separate Hamzas with their own last seen and meetings. | C1 |
-| 9:30 | M | Back to the slides: the evaluation slide and limitations. | | | E1 |
+| 0:00 | M | Slide 1–3 of the pitch | "AI proposes, code decides, you confirm." | | G1 |
+| 0:45 | M | Open the app; **Sign in** with the demo account | | Inbox: 2 entries to review, 1 conflict, reminders waiting. Accounts are new in A4: each user sees only their own data (D89) | B2 |
+| 1:15 | A | **Capture → Voice**. Record a short note **live, in Roman Urdu/English**, then stop | e.g. "Aaj Bilal se Cafe Lantern pe mila, woh next Friday apna camera lend karega" | Review opens: transcript, Bilal linked, Cafe Lantern, a promise owed to you with a real date for "next Friday" | F1, F2 |
+| 2:15 | A | Point at the highlighted source words; fix anything wrong; **Confirm** | | "Saved to your memory." Nothing was saved before this click (R2) | R2 |
+| 2:45 | A | Inbox → "Had chai with Hamza". Amber card "Who is this? Choose below". Click **Ask AI for a hint** | | The hint explains which Hamza fits and why, but **does not choose**. Click **Hamza (uni)**, Confirm | F3, R5 |
+| 3:30 | M | **Ask** | `When did I last see Hamza from uni?` | Today, citing the chai entry; the grey line shows the route (sql) and tools (`resolve_person, last_seen`) | F4 |
+| 4:15 | M | Ask | `How many times did I meet Hamza from uni this month?` | A count from SQL with sources. The model never counts | R1 |
+| 4:50 | M | Ask a correction | `The project demo is at 4 pm, not 3 pm` | A correction card, 3 pm struck out. Click **Apply** | F9 |
+| 5:20 | M | Ask | `What did I originally say about the project demo time?` | The original "3 pm", from the fact history tool (`fact_history`, prompt `agent_v5`) | F4 (A4) |
+| 5:50 | A | **Commitments** | | Overdue ML notes in red; Usman under "Owed to me" | F6 |
+| 6:10 | A | **Reminders**: approve "Due: send the internship form (Ali)"; show the test calendar tab | | The event appears in the Recall test calendar only now (R3) | F6, R3 |
+| 6:50 | A | **Conflicts**: Ayesha's birthday 2 vs 12 December; keep 12 December | | Both sentences shown; the losing reminder goes stale (R6) | F9 |
+| 7:20 | A | **People → Hamza (uni)** | | Overview: times met, meetings by month, last seen, open promises, important dates, every line linked to its entry | F8 |
+| 7:50 | A | **Reflection**: build last week's reflection | | Sections (who you saw, promises, coming up), each sentence citing its facts; counts from code, words from the model; no feelings or guesses (D90) | F7 |
+| 8:40 | M | **Failure case 1, live** (below) | | | B4, G1 |
+| 9:40 | A | **Failure case 2, live** (below) | | | B4, G1 |
+| 10:40 | M | Evidence slide of the pitch; limitations | Urdu WER, latency, AI-made labels | | G1 |
+| 11:30 | both | Questions | | | |
 
-Optional, if there is time and quota (1 vision request): **Capture**, Screenshot tab, upload
-`eval/datasets/screenshots/images/s20.png` (a dinner invitation). Review shows the title, date, time and
-venue read from the image.
+## The two failure cases (shown live)
 
-Don't show live: **Settings, Delete everything** (it wipes the demo user), or merge and split on the two
-Hamzas.
+**Failure 1: Urdu speech written in Hindi script (M, about 1 minute).**
+1. Capture → Voice. Speak one sentence in **plain Urdu** (not English words), for example about meeting Hamza bhai
+   at home.
+2. Whisper sometimes writes Urdu speech in Hindi (Devanagari) script, because the app sends no language hint.
+   On FLEURS this happened on 10 of 25 Urdu clips (WER 140.7% on those, 19.4% when it writes Urdu script).
+3. On Review, the transcript is in the wrong script and extraction finds little. Open the entry (Timeline →
+   the entry), **Edit text**, type it in Roman Urdu and save: extraction runs again on the corrected text and it
+   goes back to Review with the facts (D43).
+4. Say: the fix is to send `language=ur` to Whisper when the user's language is Urdu; code-mixed WER is not
+   measured yet because it needs real recordings.
+
+If Whisper happens to write Urdu script correctly, say so and show the FLEURS numbers instead: the failure is
+intermittent, which is the point.
+
+**Failure 2: a slow answer or a cold start (A, about 1 minute).**
+1. Ask a mixed question that needs both SQL and search: `What did Bilal recommend and when did I last see him?`
+2. Route `both` is the slowest path (production p50 17 s, p95 65 s). While it loads, point at the loading
+   state: the page stays usable and nothing is resent.
+3. If the server was asleep, the app shows "Can't reach the server. It sleeps when idle and takes about a
+   minute to wake up" with a **Retry** button. If extraction fails on an entry (model error, quota, a recording
+   with no speech), the entry is marked failed with **Try again** and the text is kept (B4).
+4. Say: the free tier, rate-limit backoff and 2–4 sequential model calls cause this; the target was 8 s at p95
+   and we miss it; paid tier and one-call SQL answers are the fixes.
+
+To show **Try again** on demand: record two seconds of silence. The entry fails with "A model or network error,
+or a recording with no speech. Try again, or edit its text."
+
+## Who presents what
+
+| part | presenter | time |
+|---|---|---|
+| Problem, solution, sign-in, Ask, corrections, fact history, failure 1, evidence | Mustafa | about 6 min |
+| Voice capture, review, identity hint, commitments, reminders, conflicts, person overview, reflection, failure 2 | Aleena | about 6 min |
+
+Both must be able to explain every step's rule (R1–R9) in the viva.
+
+## Don't show live
+
+Settings → **Delete everything** (it wipes the demo user), merge and split on the two Hamzas, sign-up with a
+real email.
 
 ## Quota plan for demo day
 
-The app key (`GEMINI_API_KEY`) has 500 requests per model per day, reset at 13:00 in Pakistan. The
-evaluation uses its own key and never touches this one.
+The app key (`GEMINI_API_KEY`) has 500 requests per model per day, reset at 13:00 in Pakistan. The evaluation
+uses its own key and never touches this one (D74).
 
 | step | requests to the app key |
 |---|---|
-| `demo_reset.py` in the morning | about 2 (the poster and its embedding; the text embeddings are cached) |
-| the script above | about 30 (one capture about 2, each question 4 to 6, the correction about 3) |
-| rehearsal the day before | about 30 per run-through |
+| `demo_reset.py` | about 2 |
+| the script above | about 40 (two captures about 4, each question 4–6, the correction 3, the hint 1, the reflection 1) |
+| a rehearsal | about 40 |
 
-Rules:
-
-- **Do not run** `seed.py`, `e2e_live.py`, `smoke_voice.py` or any `verify_*.py` on demo day. They spend the
-  app key and write to the user the API serves.
-- Keep **at least 100 app-key requests free**. If the demo is before 13:00, the quota day started at 13:00
-  the day before: don't rehearse more than twice in that window.
-- If the main model's quota does run out, the app answers with the fallback model automatically (D68).
+- Do not run `seed.py`, `e2e_live.py`, `smoke_voice.py` or any `verify_*.py` on demo day.
+- Keep at least 100 app-key requests free; rehearse at most twice in the same quota day.
+- If the main model's quota runs out, the app answers with the fallback model (D68).
 
 ## If something goes wrong
 
 | problem | what to do |
 |---|---|
-| The first page is slow | The free API was asleep. The keep-alive workflow pings it every 10 minutes from 08:00 to 23:00; otherwise open `/health` 5 minutes before. |
-| An answer takes more than 20 seconds | The free Gemini tier sometimes returns 503 or 504 and the API retries; one test answer took 99 s. Keep talking (explain the route line), don't resend. After 60 s, move on to the next step and come back. |
-| "Can't reach the server" after Capture | The entry is probably saved: open Inbox before typing it again. |
-| The AI quota is used up | The fallback model answers. If extraction fails, use the 2 entries already waiting in Inbox. |
-| Production is broken | Switch to the recorded video and the screenshots (below), and say so. |
+| The first page is slow | The API was asleep. The keep-alive workflow pings it every 10 minutes (08:00–23:00 PKT) until 15 January 2027; otherwise open `/health` 5 minutes before |
+| An answer takes more than 20 s | Keep talking (explain the route line); don't resend. After 60 s move on and come back |
+| "Can't reach the server" after Capture | The entry is probably saved: open Inbox before recording again |
+| Production is broken | Switch to the backup recording (`docs/submission/demo_backup/`, a machine run of the A3 script, labelled as such) and say so |
 
-**Backup recording.** An automated rehearsal (`python backend/scripts/demo_rehearsal.py`, Playwright driving
-Chrome, by Claude Code) clicks through this script on production and records it:
-`docs/submission/demo_backup/demo_run.webm`, one screenshot per step in `demo_backup/screens/`, and the result of
-each step in `demo_backup/rehearsal.md`. It is a machine run, not a recording of us presenting. It changes the demo
-data, so `demo_reset.py` runs again after it.
-
-## Pre-demo checklist
+## Checklist
 
 The day before:
-
-- [ ] Full rehearsal with timing (by us, out loud), then `demo_reset.py`. The backup video already exists.
-- [ ] No pushes to `main` after the reset. A Render deploy wipes the poster image from Render's disk; if
-      you must deploy, run `demo_reset.py` again afterwards.
+- [ ] Rehearse out loud with a timer, both of us, including both failure cases; then `demo_reset.py`.
+- [ ] No pushes to `main` after the reset (a deploy can change the demo data's files).
 
 One hour before:
+- [ ] `cd backend` and `python scripts/demo_reset.py`: all 12 checks ok.
+- [ ] https://recall-api-us.onrender.com/health says `{"status":"ok"}`.
 
-- [ ] `cd backend` and `python scripts/demo_reset.py`. All 12 checks must say ok.
-- [ ] Open https://recall-api-ojmv.onrender.com/health (should say `{"status":"ok"}`).
-
-Ten minutes before, open these tabs in this order:
-
-1. The slides (`eval/slides/eval_results.pptx`).
-2. https://recall-six-pearl.vercel.app/inbox
-3. https://recall-six-pearl.vercel.app/ask
-4. Google Calendar with the Recall test calendar showing next week and December.
-5. The backup video (`docs/submission/demo_backup/demo_run.webm`), paused.
-
-Zoom the browser to 125% so the room can read it. Turn off notifications.
+Ten minutes before, open: the pitch (`docs/a4/pitch/Recall_pitch.pptx`), the app's Inbox (signed in), Ask, the
+Recall test calendar (next week and December). Zoom to 125%, notifications off, microphone allowed in the
+browser.

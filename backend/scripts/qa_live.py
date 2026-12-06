@@ -27,7 +27,7 @@ import httpx
 
 from scripts import personas
 
-API = "https://recall-api-ojmv.onrender.com"
+API = "https://recall-api-us.onrender.com"
 NAME = "qa"
 PKT = dt.timezone(dt.timedelta(hours=5))
 BIRTHDAYS = ["Sana", "Hira", "Omar", "Zara", "Nida", "Faraz", "Iqra", "Taha"]
