@@ -63,7 +63,12 @@ SEEDS = [
 
 def api_client(url: str | None):
     if url:
-        return httpx.Client(base_url=url, timeout=180)
+        from scripts.live_auth import sign_in
+
+        client = httpx.Client(base_url=url, timeout=180)
+        if problem := sign_in(client):
+            raise SystemExit(problem)
+        return client
     from fastapi.testclient import TestClient
 
     from app.main import app

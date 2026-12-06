@@ -15,5 +15,5 @@ def export_data(db: DB, user_id: UserId) -> dict:
 def delete_my_data(db: DB, user_id: UserId):
     files = privacy.delete_everything(db, user_id)
     db.commit()
-    privacy.remove_files(files)  # outside the database, so only once the delete has committed
+    privacy.remove_files(files, db)  # outside the database, so only once the delete has committed
     return Response(status_code=204)
