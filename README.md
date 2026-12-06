@@ -38,6 +38,10 @@ page (A4). Redeploy and configuration steps are in [DEPLOYMENT.md](DEPLOYMENT.md
 | [API reference](docs/a4/API.md) + [openapi.json](docs/a4/openapi.json) | generated from the code |
 | [User guide](docs/a4/USER_GUIDE.md), [runbook](docs/a4/RUNBOOK.md) | using and operating Recall |
 | [Demo paper](docs/a4/paper/) | LaTeX source and PDF |
+| [Investor pitch](docs/a4/pitch/) | 10 slides and a Lean Canvas appendix (.pptx, .pdf) |
+| [Demo script](docs/DEMO.md), [viva split](docs/VIVA_SPLIT.md) | live demo with two failure cases; who explains what |
+| [Feedback traceability](docs/a4/FEEDBACK_TRACEABILITY.md) | every point of the approval emails and where it is handled |
+| [AI tool declaration (A4)](docs/a4/AI_TOOL_DECLARATION.md), [self-evaluation](docs/a4/SELF_EVALUATION.md) | to be signed by both members |
 
 ## Status
 

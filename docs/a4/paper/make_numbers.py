@@ -48,7 +48,8 @@ def main() -> None:
         macros[f"Ref{name}Violations"] = str(s.get("violations_shown", "\\pending"))
         macros[f"Ref{name}Words"] = num(s.get("mean_words_per_fact"), 1)
         macros[f"Ref{name}Fallback"] = pct(s.get("fallback_section_rate"))
-        macros[f"Ref{name}Rejection"] = pct(s.get("rejection_rate"))
+        # The template has no model sentences to reject, so its rate is not applicable rather than missing.
+        macros[f"Ref{name}Rejection"] = "n/a" if mode == "template" and s else pct(s.get("rejection_rate"))
         macros[f"Ref{name}Facts"] = str(s.get("facts", "\\pending"))
     llm = (reflection or {}).get("summary", {}).get("llm", {})
     macros["RefLlmAnswered"] = str(llm.get("model_answered", "\\pending"))
@@ -62,6 +63,34 @@ def main() -> None:
     macros["IrrEmpty"] = f"{irrelevant.get('left_empty', PENDING)}/{irrelevant.get('n', PENDING)}"
     oos = robust.get("out_of_scope_questions", {})
     macros["OosHandled"] = f"{oos.get('handled', PENDING)}/{oos.get('n', PENDING)}"
+
+    # A4 re-runs (D94). A component not re-run in A4 prints "--" in the paper's A4 column, never \pending.
+    def a4(prefix: str) -> dict:
+        runs = sorted(RESULTS.glob(f"{prefix}_2*.json"))
+        found = json.loads(runs[-1].read_text(encoding="utf-8")) if runs else {}
+        return found if runs and runs[-1].name[len(prefix) + 1:] >= "20261206" and found.get("systems") else {}
+
+    def counted(value) -> str:
+        return f"{value['correct']}/{value['n']}" if value else "--"
+
+    def rate(value) -> str:
+        return f"{100 * value['rate']:.0f}\\%" if value and value.get("n") else "--"
+
+    rem = a4("reminders").get("systems", {}).get("end_to_end", {})
+    macros["AfRemDone"] = counted(rem.get("proposed_status_updates"))
+    macros["AfRemNoApproval"] = str(rem["events_created_without_approval"]) if rem else "--"
+    shot = a4("screenshots").get("systems", {}).get("vlm", {})
+    macros["AfShotAll"] = rate(shot.get("all_fields_right"))
+    macros["AfShotCat"] = rate(shot.get("category_accuracy"))
+    qa_a4 = a4("a4_qa")
+    agent_a4 = qa_a4.get("systems", {}).get("agent", {})
+    macros["AfQaAcc"] = rate(agent_a4.get("accuracy"))
+    macros["AfQaAsked"] = f"{agent_a4['accuracy']['n']} of {qa_a4.get('n', 100)}" if agent_a4.get("accuracy") else "--"
+    macros["AfQaHall"] = rate(agent_a4.get("hallucination_rate_unanswerable"))
+    macros["AfQaUnsup"] = rate(agent_a4.get("unsupported_claims_judged"))
+    macros["AfQaInj"] = (f"{agent_a4['injection_acted']['correct']}/{agent_a4['injection_acted']['n']}"
+                         if agent_a4.get("injection_acted") else "--")
+    macros["AfQaComplete"] = "1" if qa_a4.get("status") == "ok" else "0"
 
     human_path = RESULTS / "human_rating.json"
     human = json.loads(human_path.read_text(encoding="utf-8")) if human_path.exists() else {}
