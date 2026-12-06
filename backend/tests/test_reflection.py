@@ -138,3 +138,18 @@ def test_jobs_need_the_secret(client, monkeypatch):
     assert client.post("/jobs/reminders", headers={"X-Jobs-Secret": "wrong"}).status_code == 403
     assert client.post("/jobs/reminders", headers={"X-Jobs-Secret": "s3cret-test"}).status_code == 200
     assert client.post("/jobs/weekly-reflections", headers={"X-Jobs-Secret": "s3cret-test"}).status_code == 200
+
+
+def test_richer_profile_is_counted_by_code(db, user_id, week, client, monkeypatch):
+    from app.services import dates
+
+    monkeypatch.setattr(dates, "today", lambda: dt.date(2026, 11, 24))
+    hamza = db.query(models.Person).filter_by(display_name="Hamza").one()
+    sara = db.query(models.Person).filter_by(display_name="Sara").one()
+    overview = client.get(f"/people/{hamza.id}").json()["overview"]
+    assert (overview["times_met"], overview["first_seen"]) == (2, "2026-11-18")
+    assert overview["meetings_by_month"][-1] == {"month": "2026-11", "count": 2}
+    assert len(overview["meetings_by_month"]) == 6
+    sara_view = client.get(f"/people/{sara.id}").json()["overview"]
+    assert sara_view["next_important_date"]["date"] == "2026-11-28"
+    assert sara_view["next_important_date"]["days_until"] == 4

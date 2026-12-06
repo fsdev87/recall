@@ -411,11 +411,32 @@ def propose_status_updates(db: Session, entry: Entry) -> list[PendingCorrection]
 _STOP = frozenset("a an the to of my his her their those that this it i he she they him them already just ko ne".split())
 
 
+# F9 (A4): past forms, synonyms and Roman Urdu verbs map to one word, so "returned the book", "gave back
+# the book" and "kitaab wapas kar di" all meet "return the book".
+_SAME = {
+    "sent": "send", "bheji": "send", "bheja": "send", "bhej": "send", "emailed": "send", "mailed": "send",
+    "gave": "give", "given": "give", "de": "give", "di": "give", "diya": "give", "handed": "give",
+    "paid": "pay", "transferred": "pay", "returned": "return", "wapas": "return", "back": "return",
+    "brought": "bring", "laya": "bring", "layi": "bring", "bought": "buy", "kharid": "buy", "kharida": "buy",
+    "finished": "do", "completed": "do", "done": "do", "did": "do", "kar": "do", "kiya": "do", "submitted": "submit",
+    "called": "call", "phoned": "call", "rang": "call", "met": "meet", "mila": "meet", "mili": "meet",
+    "kitaab": "book", "kitab": "book", "paise": "money", "paisay": "money", "rupees": "money", "rs": "money",
+}
+_STEMS = ("ing", "ed", "es", "s")
+
+
+def _stem(word: str) -> str:
+    word = _SAME.get(word, word)
+    for ending in _STEMS:
+        if word.endswith(ending) and len(word) - len(ending) >= 3:
+            return _SAME.get(word[: -len(ending)], word[: -len(ending)])
+    return word
+
+
 def _content(text: str, names: set[str]) -> str:
     words = re.findall(r"[^\W_]+", text.casefold())
-    irregular = {"sent": "send", "gave": "give", "given": "give", "paid": "pay", "brought": "bring", "bought": "buy"}
-    kept = [irregular.get(w, w) for w in words if w not in _STOP and w not in names and w not in identity.HONORIFICS]
-    return " ".join(w[:-2] if w.endswith("ed") and len(w) > 4 else w for w in kept)
+    kept = [_stem(w) for w in words if w not in _STOP and w not in names and w not in identity.HONORIFICS]
+    return " ".join(dict.fromkeys(w for w in kept if w))
 
 
 def best_match(update: dict, targets: list, named: set[int]):
@@ -435,7 +456,12 @@ def best_match(update: dict, targets: list, named: set[int]):
         if score >= MATCH_SCORE:
             scored.append((score + (NAMED_BONUS if named & ids else 0), target))
     scored.sort(key=lambda row: -row[0])
-    if not scored or (len(scored) > 1 and scored[0][0] - scored[1][0] < CLEAR_LEAD):
+    if not scored:
+        # F9 (A4): "Gave Ali his thing back" with only one open promise to Ali is that promise. Only when the
+        # update names the person and they have exactly one candidate, so nothing is guessed between two.
+        theirs = [t for t in targets if named and {p.id for p in people_of(t)} & named]
+        return theirs[0] if len(theirs) == 1 and len(named) == 1 else None
+    if len(scored) > 1 and scored[0][0] - scored[1][0] < CLEAR_LEAD:
         return None
     return scored[0][1]
 

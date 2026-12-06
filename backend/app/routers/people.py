@@ -70,6 +70,7 @@ def get_person(db: DB, user_id: UserId, person_id: int):
         "recommended_places": current_rows(Place, Place.recommended_by_person_id),
         "recent_interactions": [event for event, _, _ in history[:10]],
         "mentions": person_history.mentions(db, user_id, person_id),
+        "overview": person_history.overview(db, user_id, person_id, today, history),
     }
 
 
