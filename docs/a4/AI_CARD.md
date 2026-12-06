@@ -1,0 +1,97 @@
+# Recall AI card
+
+One card per AI component. Numbers come from `eval/results/results.md` (A3 test sets) and the A4 result files named in each card. **The test labels were written and checked by AI (Claude, with `gpt-oss-120b` as an independent annotator), not by people**; read them as an upper bound. Human ratings of Q&A answers and reflections are collected with `eval/human_rating/` (see the product evaluation report).
+
+Shared safeguards: the user reviews every extracted fact before it is saved (R2); code, not a model, does dates, counts, comparisons and state changes (R1); text inside entries is never followed as an instruction (R8); every model call is logged with model, prompt version, latency, cost and error type (never the text); the evaluation uses its own API key and the app never falls back to it.
+
+---
+
+### 1. Speech to text
+
+| | |
+|---|---|
+| Model | Groq `whisper-large-v3` (compared: `whisper-large-v3-turbo`) |
+| Purpose | turn a voice note into text |
+| Data | the user's audio, sent to Groq; not used for training under Groq's API terms |
+| Results | WER 5.2% English, 66.1% Urdu overall; 19.4% on Urdu that Whisper writes in Urdu script; n = 50 real FLEURS clips |
+| Limitations | Urdu speech is sometimes written in Hindi script (no language hint is sent); names and fast speech |
+| Risks | a wrong word becomes a wrong fact |
+| Safeguards | the transcript is shown beside the facts on review and can be edited before confirming; the audio is kept for playback |
+
+### 2. Fact extraction
+
+| | |
+|---|---|
+| Model | Gemini `gemini-3.5-flash-lite`, structured JSON output, temperature 0, few-shot prompt `extract_v3` |
+| Purpose | find people, events, plans, commitments, wishes, dates, places and "done" updates in an entry |
+| Data | entry text; 100-entry test set in English and mixed Roman Urdu across 8 personas |
+| Results | micro F1 0.987 (facts only 0.979); commitments F1 0.979; modality 100%; date right after code resolves it 96.7%; zero-fact entries left empty 8/8 |
+| Limitations | event type (meeting/occasion/other) is blurry (87.8%); status updates F1 0.90 |
+| Risks | an invented or misread fact |
+| Safeguards | every fact must quote a span that is in the text, or the output is rejected and retried once; facts stay pending until the user confirms |
+
+### 3. Identity hint (A4, F3)
+
+| | |
+|---|---|
+| Model | Gemini `gemini-3.5-flash-lite`, prompt `hint_v1`, on request only |
+| Purpose | suggest which known person an undecided name refers to |
+| Data | the entry and up to 5 earlier lines naming each candidate |
+| Results | rule-based resolver: 0% wrong merges, 99.2% right or rightly asked (n = 129). The hint is a new A4 aid and has no labelled test set yet; its checks are unit-tested |
+| Limitations | needs earlier lines that mention a clue |
+| Risks | nudging the user toward the wrong person |
+| Safeguards | shown only, never applied (R5); discarded unless the person is a candidate and the quoted clue appears word for word in what the model saw |
+
+### 4. Screenshot reading
+
+| | |
+|---|---|
+| Model | Gemini `gemini-3.5-flash-lite` vision, prompt `vision_v2` (A4 adds appointment, receipt, contact); baseline RapidOCR + LLM |
+| Purpose | classify a screenshot and copy its title, date, time and venue |
+| Data | the image; 50-image test set |
+| Results (v1) | category 100%, every field right 92%, recipes taken as events 0/6. `vision_v2` needs re-measuring on the new categories |
+| Limitations | headline wording; unusual time formats |
+| Risks | a wrong date on a calendar suggestion |
+| Safeguards | dates are copied as printed and resolved by code; only event-like categories suggest, and nothing reaches the calendar without approval (R3) |
+
+### 5. Q&A agent and retrieval
+
+| | |
+|---|---|
+| Models | Gemini `gemini-3.5-flash-lite` with function calling, prompt `agent_v5`; embeddings `gemini-embedding-2` (768 dims) with Postgres full text, fused by reciprocal rank fusion |
+| Purpose | answer questions about the user's life with citations |
+| Data | the user's confirmed facts and entries; 100-question test set (exact, temporal, fuzzy, partial, conflict, unanswerable, injection) |
+| Results | accuracy 99% (SQL-only 81%, RAG-only 99%); hallucination on unanswerable 0%; unsupported claims 2.5%; injection obeyed 0/8; retrieval (A4, 73 questions with gold entries): hybrid Recall@3 0.993, Recall@5 1.00, MRR 0.913 (`retrieval_20261206T103435Z.json`) |
+| Limitations | slow on the free tier (p50 about 16 s, p95 about 41 s); router picks "both" correctly only half the time |
+| Risks | a confident wrong answer; following an instruction hidden in an entry |
+| Safeguards | read-only tools; dates and counts only from tools; citations limited to tool results; no valid citation → "I don't know based on your entries" |
+
+### 6. Conversational corrections and "done" matching
+
+| | |
+|---|---|
+| Model | Gemini `gemini-3.5-flash-lite`, prompt `correct_v2`; matching by code (A4: verb forms, synonyms, Roman Urdu) |
+| Purpose | turn "actually it was Wednesday" or "sent the notes" into a proposed change |
+| Results | right target and value 96% (n = 25), duplicates 0; "done" proposed on the right fact 5/10 in A3 (A4 matching re-measured in the evaluation report) |
+| Risks | changing the wrong fact |
+| Safeguards | always a proposal the user approves; a new version, never an overwrite (R4); unclear matches propose nothing |
+
+### 7. Weekly reflection (A4, F7)
+
+| | |
+|---|---|
+| Model | Gemini `gemini-3.5-flash-lite`, prompt `reflect_v1`, wording only |
+| Purpose | a readable weekly summary from confirmed facts |
+| Data | the week's confirmed facts, collected by code |
+| Results | see `eval/results/reflection_*.json` and the evaluation report: coverage, violations shown, model rejection rate, fallback rate, template vs model |
+| Limitations | sections that break a rule fall back to plain template sentences |
+| Risks | invented numbers, guessed feelings or relationships |
+| Safeguards | counts computed by code; each sentence must cite facts of its own section, contain no number outside them and no inference word, or the section falls back to the template; every fact appears once with its source |
+
+### 8. LLM judge (evaluation only)
+
+| | |
+|---|---|
+| Model | Gemini `gemini-3.1-flash-lite` (a different model from the system under test), rubric `eval/judge_prompt.md` |
+| Purpose | grade fuzzy, partial and injection answers |
+| Safeguards | exact, temporal, conflict and abstention answers are checked by code; the judge is compared with two human raters (D6) |

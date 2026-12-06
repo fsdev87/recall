@@ -1,0 +1,384 @@
+{
+ "since": "2026-11-20",
+ "window": [
+  "2026-11-22 14:37:23.292442+00:00",
+  "2026-12-06 10:23:28.026013+00:00"
+ ],
+ "production_entry_calls": {
+  "calendar.create": {
+   "n": 1,
+   "failure_rate": 0.0,
+   "p50_ms": 1813,
+   "p95_ms": 1813,
+   "mean_ms": 1813,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "embed": {
+   "n": 25,
+   "failure_rate": 0.0,
+   "p50_ms": 446,
+   "p95_ms": 780,
+   "mean_ms": 548,
+   "cost_usd_total": 0.000126,
+   "cost_usd_mean": 5.02e-06,
+   "errors": {}
+  },
+  "extract": {
+   "n": 15,
+   "failure_rate": 0.133,
+   "p50_ms": 4391,
+   "p95_ms": 5002,
+   "mean_ms": 3802,
+   "cost_usd_total": 0.014879,
+   "cost_usd_mean": 0.00106279,
+   "errors": {}
+  },
+  "screenshot.vlm": {
+   "n": 1,
+   "failure_rate": 1.0,
+   "p50_ms": null,
+   "p95_ms": null,
+   "mean_ms": null,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {
+    "ClientError": 1
+   }
+  }
+ },
+ "no_entry_calls_all_sources": {
+  "agent": {
+   "n": 1328,
+   "failure_rate": 0.004,
+   "p50_ms": 1410,
+   "p95_ms": 7153,
+   "mean_ms": 2479,
+   "cost_usd_total": 0.935121,
+   "cost_usd_mean": 0.00070735,
+   "errors": {}
+  },
+  "ask:agent:both": {
+   "n": 29,
+   "failure_rate": 0.0,
+   "p50_ms": 17295,
+   "p95_ms": 64649,
+   "mean_ms": 22108,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "ask:agent:rag": {
+   "n": 84,
+   "failure_rate": 0.0,
+   "p50_ms": 11853,
+   "p95_ms": 42125,
+   "mean_ms": 17060,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "ask:agent:sql": {
+   "n": 172,
+   "failure_rate": 0.0,
+   "p50_ms": 8744,
+   "p95_ms": 41456,
+   "mean_ms": 14035,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "ask:rag_only:both": {
+   "n": 34,
+   "failure_rate": 0.0,
+   "p50_ms": 16416,
+   "p95_ms": 36764,
+   "mean_ms": 18475,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "ask:rag_only:rag": {
+   "n": 66,
+   "failure_rate": 0.0,
+   "p50_ms": 10741,
+   "p95_ms": 18477,
+   "mean_ms": 11482,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "ask:sql_only:both": {
+   "n": 2,
+   "failure_rate": 0.0,
+   "p50_ms": 12354,
+   "p95_ms": 27974,
+   "mean_ms": 20164,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "ask:sql_only:sql": {
+   "n": 98,
+   "failure_rate": 0.0,
+   "p50_ms": 10122,
+   "p95_ms": 40030,
+   "mean_ms": 14233,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "calendar.create": {
+   "n": 152,
+   "failure_rate": 0.0,
+   "p50_ms": 0,
+   "p95_ms": 1558,
+   "mean_ms": 151,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "calendar.delete": {
+   "n": 4,
+   "failure_rate": 0.0,
+   "p50_ms": 1546,
+   "p95_ms": 2331,
+   "mean_ms": 1495,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "calendar.update": {
+   "n": 1,
+   "failure_rate": 0.0,
+   "p50_ms": 1918,
+   "p95_ms": 1918,
+   "mean_ms": 1918,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "correct": {
+   "n": 60,
+   "failure_rate": 0.017,
+   "p50_ms": 1127,
+   "p95_ms": 5061,
+   "mean_ms": 1938,
+   "cost_usd_total": 0.019162,
+   "cost_usd_mean": 0.00032478,
+   "errors": {}
+  },
+  "embed": {
+   "n": 1971,
+   "failure_rate": 0.0,
+   "p50_ms": 730,
+   "p95_ms": 878,
+   "mean_ms": 708,
+   "cost_usd_total": 0.013489,
+   "cost_usd_mean": 6.84e-06,
+   "errors": {}
+  },
+  "eval.judge": {
+   "n": 90,
+   "failure_rate": 0.022,
+   "p50_ms": 1024,
+   "p95_ms": 29147,
+   "mean_ms": 4206,
+   "cost_usd_total": 0.018296,
+   "cost_usd_mean": 0.00020791,
+   "errors": {}
+  },
+  "extract": {
+   "n": 1536,
+   "failure_rate": 0.022,
+   "p50_ms": 1586,
+   "p95_ms": 6248,
+   "mean_ms": 2340,
+   "cost_usd_total": 1.734272,
+   "cost_usd_mean": 0.00113129,
+   "errors": {}
+  },
+  "intent": {
+   "n": 292,
+   "failure_rate": 0.007,
+   "p50_ms": 1339,
+   "p95_ms": 7843,
+   "mean_ms": 2830,
+   "cost_usd_total": 0.036322,
+   "cost_usd_mean": 0.00012525,
+   "errors": {}
+  },
+  "ocr": {
+   "n": 153,
+   "failure_rate": 0.0,
+   "p50_ms": 1343,
+   "p95_ms": 1980,
+   "mean_ms": 1432,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "route:sql": {
+   "n": 2,
+   "failure_rate": 0.0,
+   "p50_ms": 0,
+   "p95_ms": 0,
+   "mean_ms": 0,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "screenshot.ocr": {
+   "n": 153,
+   "failure_rate": 0.0,
+   "p50_ms": 1291,
+   "p95_ms": 7704,
+   "mean_ms": 2822,
+   "cost_usd_total": 0.048256,
+   "cost_usd_mean": 0.0003154,
+   "errors": {}
+  },
+  "screenshot.vlm": {
+   "n": 160,
+   "failure_rate": 0.0,
+   "p50_ms": 1986,
+   "p95_ms": 5623,
+   "mean_ms": 2940,
+   "cost_usd_total": 0.113846,
+   "cost_usd_mean": 0.00071154,
+   "errors": {}
+  },
+  "tool:count_meetings": {
+   "n": 26,
+   "failure_rate": 0.154,
+   "p50_ms": 923,
+   "p95_ms": 1012,
+   "mean_ms": 894,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:find_facts": {
+   "n": 60,
+   "failure_rate": 0.0,
+   "p50_ms": 1661,
+   "p95_ms": 2467,
+   "mean_ms": 1650,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:get_important_dates": {
+   "n": 65,
+   "failure_rate": 0.185,
+   "p50_ms": 688,
+   "p95_ms": 813,
+   "mean_ms": 719,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:get_person_profile": {
+   "n": 25,
+   "failure_rate": 0.04,
+   "p50_ms": 3032,
+   "p95_ms": 3837,
+   "mean_ms": 3019,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:last_seen": {
+   "n": 40,
+   "failure_rate": 0.15,
+   "p50_ms": 951,
+   "p95_ms": 1115,
+   "mean_ms": 1108,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:list_commitments": {
+   "n": 62,
+   "failure_rate": 0.177,
+   "p50_ms": 743,
+   "p95_ms": 1279,
+   "mean_ms": 785,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:list_conflicts": {
+   "n": 8,
+   "failure_rate": 0.0,
+   "p50_ms": 1136,
+   "p95_ms": 1220,
+   "mean_ms": 1130,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:list_meetings": {
+   "n": 41,
+   "failure_rate": 0.122,
+   "p50_ms": 965,
+   "p95_ms": 1990,
+   "mean_ms": 1049,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:next_occurrence": {
+   "n": 15,
+   "failure_rate": 0.0,
+   "p50_ms": 602,
+   "p95_ms": 847,
+   "mean_ms": 706,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:resolve_person": {
+   "n": 361,
+   "failure_rate": 0.0,
+   "p50_ms": 564,
+   "p95_ms": 823,
+   "mean_ms": 589,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:resolve_time_range": {
+   "n": 86,
+   "failure_rate": 0.035,
+   "p50_ms": 1,
+   "p95_ms": 6,
+   "mean_ms": 2,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "tool:search_entries": {
+   "n": 235,
+   "failure_rate": 0.009,
+   "p50_ms": 3326,
+   "p95_ms": 4402,
+   "mean_ms": 3491,
+   "cost_usd_total": null,
+   "cost_usd_mean": null,
+   "errors": {}
+  },
+  "transcribe": {
+   "n": 208,
+   "failure_rate": 0.0,
+   "p50_ms": 308,
+   "p95_ms": 629,
+   "mean_ms": 365,
+   "cost_usd_total": 0.049233,
+   "cost_usd_mean": 0.0002367,
+   "errors": {}
+  }
+ },
+ "note": "no_entry_calls include evaluation runs; production_entry_calls exclude evaluation personas"
+}
