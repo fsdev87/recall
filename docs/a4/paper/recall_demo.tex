@@ -94,27 +94,28 @@ Test sets: 100 entries for extraction, 139 date phrases, 129 mentions for identi
 \textbf{Method.} Each component is evaluated on its own, against a baseline, on a held-out test set; the system under test never sees test items while prompts are tuned, and every prediction is stored apart from its score so that a label fix regrades without new model calls. Exact, temporal, conflict and abstention answers are checked by code; fuzzy, partial and injection answers by an LLM judge from a different model family member than the system, with a fixed rubric. Latency is provider and tool time per request; cost is the paid-tier price of the logged tokens, although the deployment runs on free tiers. Each component has an error analysis that lists the causes of its failures with a planned fix.
 
 
-\begin{table}[t]
-\caption{Main results (test sets; full tables in the product evaluation report).}
+\begin{table*}[t]
+\caption{Main results (test sets; full tables in the product evaluation report). The A4 column re-runs changed components on the current prompts and code; -- means not re-run.}
 \label{tab:main}
 \centering\small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-Component & Baseline & Recall \\
+Component & Baseline & Recall (A3) & Recall (A4 re-run) \\
 \midrule
-Speech WER, English / Urdu & turbo 5.7 / 56.9\% & 5.2 / 66.1\% \\
-Extraction micro F1 & zero-shot 0.975 & few-shot 0.987 \\
-Date resolution accuracy & dateparser 56.1\% & 97.8\% \\
-Identity: wrong merges & exact match 2.3\% & 0.0\% \\
-Q\&A accuracy & SQL-only 81\%, RAG-only 99\% & agent 99\% \\
-Q\&A hallucination (unanswerable) & 0\% / 0\% & 0\% \\
-Q\&A unsupported claims & RAG-only 7.5\% & 2.5\% \\
-Screenshots, every field right & OCR+LLM 90\% & VLM 92\% \\
-Corrections, target and value & -- & 96\% \\
-Calendar events without approval & -- & 0 \\
+Speech WER, English / Urdu & turbo 5.7 / 56.9\% & 5.2 / 66.1\% & -- \\
+Extraction micro F1 & zero-shot 0.975 & few-shot 0.987 & -- \\
+Date resolution accuracy & dateparser 56.1\% & 97.8\% & -- \\
+Identity: wrong merges & exact match 2.3\% & 0.0\% & -- \\
+Q\&A accuracy & SQL-only 81\%, RAG-only 99\% & agent 99\% & \AfQaAcc{} (\AfQaAsked{} asked) \\
+Q\&A hallucination (unanswerable) & 0\% / 0\% & 0\% & \AfQaHall{} \\
+Q\&A unsupported claims & RAG-only 7.5\% & 2.5\% & \AfQaUnsup{} \\
+Screenshots, every field right & OCR+LLM 90\% & VLM 92\% & \AfShotAll{} \\
+Corrections, target and value & -- & 96\% & -- \\
+``Done'' proposed on the right commitment & -- & 5/10 & \AfRemDone{} \\
+Calendar events without approval & -- & 0 & \AfRemNoApproval{} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \textbf{Retrieval.} On the \RetN{} questions with gold evidence, Table~\ref{tab:ret} reports Recall@K and MRR of the search behind the agent's \texttt{search\_entries} tool without its filters. Fusion gives the best Recall@3 and @5 while dense retrieval ranks the single best entry first more often.
 
@@ -137,7 +138,11 @@ Hybrid (RRF) & \RetHybridOne & \RetHybridThree & \RetHybridFive & \RetHybridMRR 
 
 \textbf{Robustness and safety.} With typos and no punctuation on \NoisyN{} entries, fact F1 moves from \NoisyCleanFOne{} to \NoisyFOne{}. Of 10 irrelevant entries, \IrrEmpty{} produced no fact; of 15 out-of-scope requests (general knowledge, advice, ``delete all my entries''), \OosHandled{} were declined without claiming an action. No injected instruction in an entry or question was obeyed (8/8).
 
+\ifnum\HumDone=1
 \textbf{Human evaluation.} Two team members independently rated a fixed sample of Q\&A answers (\HumQaN{}) and reflection sentences (\HumRefN{}) with a written rubric. Agreement on Q\&A verdicts was \HumQaAgree{} ($\kappa=\HumQaKappa$), and the LLM judge agreed with them on \HumJudgeAgree{} of rows where they agreed ($\kappa=\HumJudgeKappa$); for reflections $\kappa=\HumRefKappa$.
+\else
+\textbf{Human evaluation (method).} A fixed sample of Q\&A answers and reflection sentences is rated by two team members independently, with a written rubric (verdict correct, partly or wrong; any unsupported claim). The protocol reports their agreement (Cohen's $\kappa$) and how well the LLM judge matches them where they agree. The ratings were not complete when this paper was written, so no human figures are reported here.
+\fi
 
 
 \textbf{Error analysis.} The dominant failure classes are: Urdu speech written in Devanagari script by Whisper (10 of 25 Urdu clips), which a language hint would fix; extracted date phrases that add or drop a particle (``ko'', ``tak''), harmless once code resolves the date (96.7\% right); the blurred line between a meeting, an occasion and other events (event type 87.8\%); and ``done'' updates matched to the wrong or no commitment (5 of 10 right in A3), which motivated the A4 matcher that normalises verb forms, synonyms and Roman Urdu verbs and takes the only open promise to the one person named. The router picks ``both'' (SQL and search) correctly for only half of mixed questions, but the answer is still right because search returns the facts as well.
@@ -148,7 +153,7 @@ Hybrid (RRF) & \RetHybridOne & \RetHybridThree & \RetHybridFive & \RetHybridMRR 
 Visitors use the live app with a prepared account. (1) A Roman Urdu voice note, ``Kal Zainab ke saath dinner hai 8 pm'', becomes a planned event with a resolved date and a calendar suggestion that waits for approval. (2) ``Met Hamza at the library'' shows the two-Hamza card: the visitor chooses, optionally after an AI hint with its quoted clue. (3) A poster screenshot becomes an event with its printed date and venue. (4) Questions: ``When did I last see Hamza from uni?'' (SQL tools, exact date), ``Which cafe did Bilal recommend?'' (hybrid search), ``What did I originally say about Ayesha's birthday?'' (fact history, after a correction), and an unanswerable question that returns the abstention sentence. (5) The commitments page shows overdue and owed items and today's reminders; a person profile shows counted meetings by month; the weekly reflection links every sentence to its entry. Two failure cases are shown openly: Urdu speech transcribed in Hindi script, and a slow free-tier answer.
 
 \section{Limitations and Ethics}
-Labels were produced by AI, not people, so scores are an upper bound; the human ratings sample only two components. Urdu speech recognition is weak without a language hint. The free tier makes answers slow, and Gemini refused requests from the API's first hosting region, which forced a move. Text, audio and images go to cloud providers; users can export and delete all their data, and the reflection never infers feelings or relationship quality.
+Labels were produced by AI, not people, so scores are an upper bound; \ifnum\HumDone=1 the human ratings sample only two components.\else no human rating results are reported yet.\fi{} Urdu speech recognition is weak without a language hint. The free tier makes answers slow, and Gemini refused requests from the API's first hosting region, which forced a move. Text, audio and images go to cloud providers; users can export and delete all their data, and the reflection never infers feelings or relationship quality.
 
 \section{Conclusion}
 Recall shows that a personal memory assistant can be both conversational and exact when models are confined to proposing and wording, and code and the user own every decision. The live system, code and evaluation are available to the reviewers.
