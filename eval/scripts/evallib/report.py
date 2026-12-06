@@ -259,6 +259,7 @@ def write() -> None:
                 lines += table(["cause", "count", "planned fix"], [[c, n, fix] for c, n, fix in groups[:6]])
 
     lines += interim_sections(speed)
+    lines += a4_qa_section(speed)
     lines += ["## System: latency, cost, failures", ""]
     lines += [
         "Latency is provider and tool time per request, without rate-limit waits. Tools ran from Pakistan",
@@ -274,6 +275,21 @@ def write() -> None:
         lines += [f"Functional test pass rate: **{counted(functional['pass_rate'])}** (`{functional['file']}`).", ""]
     (common.RESULTS / "results.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     common.say("wrote results.md")
+
+
+def a4_qa_section(speed: list) -> list[str]:
+    """The A4 re-run of the shipped agent on its current prompt (D94), beside the complete A3 run above."""
+    found = common.latest("a4_qa")
+    if not found or not found.get("systems"):
+        return []
+    lines = ["## Q&A, A4 re-run: the agent on its current prompt", ""]
+    if found["status"] != "ok":
+        lines += [f"**{found['status'].upper()}**: {found.get('reason', '')}", ""]
+    lines += [f"n = {found['n']}. Source: `{found['file']}`. {found.get('scope', '')}".strip(), ""]
+    lines += qa(found["systems"])
+    for system, v in found["systems"].items():
+        speed.append(performance_row("qa (A4 re-run)", system, v["performance"], v.get("latency_scope")))
+    return lines
 
 
 def interim_sections(speed: list) -> list[str]:
