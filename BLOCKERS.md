@@ -62,3 +62,28 @@ Then commit `eval/predictions/` and `eval/results/`. STATUS.md says how many day
    as Render environment variables and the Secret File mounted at `/etc/secrets/` at run time. Tests and
    scripts in the image are harmless but unnecessary; leaving them out would be a small `.dockerignore`
    change.
+
+## B4 The A4 Q&A re-run does not fit in one day's eval quota (6 Dec 2026)
+
+**Status:** open; reported as it stands (D94).
+
+The agent prompt is now `agent_v5`, so all stored Q&A answers are stale. The agent used about 6 requests per
+question, and the reflection, robustness, reminders and screenshot runs had used most of the day: the re-run
+stopped at question 33 of 100 (`a4_qa_20261206T124720Z.json`: 32/32 right). The quota resets at 13:00 PKT, after the deadline. The A4 re-run is
+the agent alone (`run_eval.py qa --a4-agent-only`); if the budget stops it, `a4_qa_*.json` says how many questions
+were asked and the report and paper give the share of those asked, never a filled-in number. The complete A3
+run (agent, SQL-only, RAG-only on 100) stays the main Q&A result. To finish: after a quota reset, run
+`python eval/scripts/run_eval.py qa --a4-agent-only` again (stored answers are reused), then
+`python docs/a4/paper/make_numbers.py` and recompile the paper.
+
+## B5 Things only people can do (6 Dec 2026)
+
+**Status:** open, for Mustafa and Aleena.
+
+- **Human ratings (D6):** `eval/human_rating/sheet_mustafa.xlsx` and `sheet_aleena.xlsx`, each rated alone with
+  `GUIDE.md`, then `python eval/scripts/score_ratings.py`, `make_numbers.py` and recompile. Claude never rates.
+  Until then the report and paper describe the method only.
+- **Code-mixed speech WER (TA point 1):** needs real Urdu/English recordings by people; TTS is not allowed.
+- **Supervisor email, declaration, self-evaluation:** drafts in `docs/a4/`; only the team sends and signs.
+- **`docs/submission/ai_tool_declaration.md`** has uncommitted local edits (the A3 signatures) that were not
+  changed; the A4 declaration is a separate file, `docs/a4/AI_TOOL_DECLARATION.md`.

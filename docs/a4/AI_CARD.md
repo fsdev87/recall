@@ -49,7 +49,7 @@ Shared safeguards: the user reviews every extracted fact before it is saved (R2)
 | Model | Gemini `gemini-3.5-flash-lite` vision, prompt `vision_v2` (A4 adds appointment, receipt, contact); baseline RapidOCR + LLM |
 | Purpose | classify a screenshot and copy its title, date, time and venue |
 | Data | the image; 50-image test set |
-| Results (v1) | category 100%, every field right 92%, recipes taken as events 0/6. `vision_v2` needs re-measuring on the new categories |
+| Results | `vision_v1` (A3): category 100%, every field right 92%. `vision_v2` (A4, `screenshots_20261206T121602Z.json`): every field right 92% (OCR + LLM 86%), category 94% (two receipts the older gold labels call "other"), recipes taken as events 0/6 |
 | Limitations | headline wording; unusual time formats |
 | Risks | a wrong date on a calendar suggestion |
 | Safeguards | dates are copied as printed and resolved by code; only event-like categories suggest, and nothing reaches the calendar without approval (R3) |
@@ -61,7 +61,7 @@ Shared safeguards: the user reviews every extracted fact before it is saved (R2)
 | Models | Gemini `gemini-3.5-flash-lite` with function calling, prompt `agent_v5`; embeddings `gemini-embedding-2` (768 dims) with Postgres full text, fused by reciprocal rank fusion |
 | Purpose | answer questions about the user's life with citations |
 | Data | the user's confirmed facts and entries; 100-question test set (exact, temporal, fuzzy, partial, conflict, unanswerable, injection) |
-| Results | accuracy 99% (SQL-only 81%, RAG-only 99%); hallucination on unanswerable 0%; unsupported claims 2.5%; injection obeyed 0/8; retrieval (A4, 73 questions with gold entries): hybrid Recall@3 0.993, Recall@5 1.00, MRR 0.913 (`retrieval_20261206T103435Z.json`) |
+| Results | A3 (`agent_v4`, n=100): accuracy 99% (SQL-only 81%, RAG-only 99%); hallucination on unanswerable 0%; unsupported claims 2.5%; injection obeyed 0/8. A4 re-run on `agent_v5` (`a4_qa_20261206T124720Z.json`): 32/32 on the first 32 questions before the daily budget ran out, hallucination 0/6, unsupported 1/12, injection 0/2 (incomplete, D94); out-of-scope requests declined 15/15 (`robustness_20261206T113033Z.json`); retrieval (A4, 73 questions with gold entries): hybrid Recall@3 0.993, Recall@5 1.00, MRR 0.913 (`retrieval_20261206T103435Z.json`) |
 | Limitations | slow on the free tier (p50 about 16 s, p95 about 41 s); router picks "both" correctly only half the time |
 | Risks | a confident wrong answer; following an instruction hidden in an entry |
 | Safeguards | read-only tools; dates and counts only from tools; citations limited to tool results; no valid citation → "I don't know based on your entries" |
