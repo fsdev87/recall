@@ -293,3 +293,26 @@ def test_few_shot_examples_obey_the_schema(shot):
 def test_the_baseline_prompt_has_no_examples():
     zero, few = extract.system_prompt(extract.ZERO_SHOT_VERSION), extract.system_prompt()
     assert few.startswith(zero) and len(extract.examples()) >= 3 and "Examples (invented" not in zero
+
+
+def test_identity_hint_is_checked_and_never_links(client, db, capture, commit, hamza_bhai, monkeypatch):
+    from app.services import identity_hint, llm
+
+    entry = capture("My cousin Hamza came over", mentions=[mention("Hamza", "cousin")],
+                    events=[met("My cousin Hamza came over", "Hamza")])
+    shown = client.get(f"/entries/{entry['id']}/review").json()["mentions"][0]
+    person_id = shown["candidates"]["people"][0]["person_id"]
+    url = f"/entries/{entry['id']}/mentions/{shown['id']}/hint"
+
+    def answer(pid, evidence):
+        monkeypatch.setattr(llm, "structured", lambda *a, **k: identity_hint.Hint(
+            person_id=pid, evidence=evidence, reason="Same wording as before."))
+
+    answer(person_id, "my cousin Hamza")  # copied from the entry
+    good = client.post(url).json()
+    assert good["status"] == "suggested" and good["person_id"] == person_id
+    answer(person_id, "they are best friends")  # not in anything the model was shown
+    assert client.post(url).json()["status"] == "no_clue"
+    answer(999, "my cousin Hamza")  # not a candidate
+    assert client.post(url).json()["status"] == "no_clue"
+    assert client.get(f"/entries/{entry['id']}/review").json()["mentions"][0]["resolution"] == "unresolved"

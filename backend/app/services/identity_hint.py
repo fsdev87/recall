@@ -15,8 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import Refused
 from app.models import Entry, Mention, Person
-from app.schemas import MentionCandidates
-from app.services import history, llm
+from app.services import history, llm, review
 
 PROMPT_VERSION = "hint_v1"
 LINES_PER_PERSON = 5
@@ -48,9 +47,11 @@ def hint(db: Session, user_id: uuid.UUID, entry_id: int, mention_id: int) -> Hin
     entry = db.get(Entry, entry_id)
     if mention is None or entry is None or entry.user_id != user_id:
         raise Refused(404, "No such name in this entry")
-    candidates = MentionCandidates.model_validate(mention.candidates or {}).people
-    if len(candidates) < 2:
-        raise Refused(409, "A hint is only for a name with two or more possible people")
+    # Candidates as the review screen shows them now: another entry may have added a person since.
+    resolved = next((r for r in review.resolve_mentions(db, entry) if r.mention.id == mention.id), None)
+    candidates = resolved.candidates.people if resolved else []
+    if not candidates or resolved.resolution != "unresolved":
+        raise Refused(409, "A hint is only for a name Recall could not decide")
 
     shown: dict[int, list[str]] = {}
     blocks = []

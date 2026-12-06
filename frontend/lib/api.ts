@@ -16,7 +16,16 @@ export type Modality = "happened" | "planned" | "tentative" | "cancelled";
 export type Direction = "i_owe" | "owed_to_me";
 export type CommitmentState = "open" | "done" | "cancelled";
 export type DateKind = "birthday" | "anniversary" | "other";
-export type ScreenshotCategory = "event_poster" | "invitation" | "ticket" | "recipe" | "note" | "other";
+export type ScreenshotCategory =
+  | "event_poster"
+  | "invitation"
+  | "ticket"
+  | "appointment"
+  | "recipe"
+  | "note"
+  | "receipt"
+  | "contact"
+  | "other";
 export type Resolution = "auto" | "user_confirmed" | "new_person" | "unresolved";
 export type ConflictStatus = "open" | "resolved";
 export type ConflictResolution = "a" | "b" | "both_valid" | "edited";
@@ -487,6 +496,20 @@ export function fileUrl(path: string): string {
 
 export function getReview(entryId: number): Promise<Review> {
   return request(`/entries/${entryId}/review`);
+}
+
+/** F3 (A4): a model hint for an ambiguous name, checked by the API. It is shown, never applied. */
+export interface IdentityHint {
+  mention_id: number;
+  person_id: number | null;
+  display_name: string | null;
+  evidence: string | null;
+  reason: string;
+  status: "suggested" | "no_clue";
+}
+
+export function getIdentityHint(entryId: number, mentionId: number): Promise<IdentityHint> {
+  return send("POST", `/entries/${entryId}/mentions/${mentionId}/hint`, {});
 }
 
 /** With no arguments this is "confirm all". A 422 message can be shown as it is. */

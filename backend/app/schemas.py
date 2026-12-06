@@ -187,7 +187,9 @@ class ImportantDateOut(FactOut):
 
 
 class ScreenshotItemOut(FactOut):
-    category: Literal["event_poster", "invitation", "ticket", "recipe", "note", "other"]
+    category: Literal[
+        "event_poster", "invitation", "ticket", "appointment", "recipe", "note", "receipt", "contact", "other"
+    ]
     title: str | None
     event_date: dt.date | None
     event_time: dt.time | None
@@ -332,7 +334,9 @@ class AskIn(BaseModel):
 # ---------- Review (SPEC 6.5) and edits ----------
 
 FactType = Literal["event", "place", "commitment", "wish", "important_date", "screenshot_item"]
-Category = Literal["event_poster", "invitation", "ticket", "recipe", "note", "other"]
+Category = Literal[
+    "event_poster", "invitation", "ticket", "appointment", "recipe", "note", "receipt", "contact", "other"
+]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 
 

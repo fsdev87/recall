@@ -14,7 +14,7 @@ from app.services import llm, ocr
 from app.services.calls import record_call
 
 Engine = Literal["vlm", "ocr"]
-VLM_PROMPT, OCR_PROMPT = "vision_v1", "ocr_v1"
+VLM_PROMPT, OCR_PROMPT = "vision_v2", "ocr_v2"  # v2 (A4): appointment, receipt, contact
 
 # Only the bytes decide the type. A filename or content type from the client proves nothing.
 _SIGNATURES = (
