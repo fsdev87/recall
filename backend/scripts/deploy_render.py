@@ -30,7 +30,12 @@ TERMINAL = {"live", "build_failed", "update_failed", "canceled", "pre_deploy_fai
 # Already public in render.yaml or .env.example, so masking them would only garble the output.
 # The evaluation's own key stays on the laptop (D74).
 LOCAL_ONLY = {"GEMINI_EVAL_API_KEY"}
-PUBLIC = {"FRONTEND_ORIGIN", "WHISPER_MODEL", "GEMINI_MODEL", "EMBEDDING_MODEL", "APP_TIMEZONE", "RUN_MIGRATIONS"}
+PUBLIC = {"FRONTEND_ORIGIN", "WHISPER_MODEL", "GEMINI_MODEL", "EMBEDDING_MODEL", "APP_TIMEZONE", "RUN_MIGRATIONS",
+          "STORAGE_BACKEND"}
+# A4 (D88, D89): settings only the deployed API has. They live in deploy.env, so local runs, tests and the
+# evaluation keep accounts off. DEMO_EMAIL and DEMO_PASSWORD stay on the laptop.
+RENDER_ONLY = ("AUTH_SECRET", "JOBS_SECRET", "STORAGE_BACKEND", "ALLOW_SIGNUP", "SUPABASE_URL", "SUPABASE_SERVICE_KEY",
+               "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM", "PUBLIC_APP_URL")
 
 
 class Render:
@@ -87,6 +92,9 @@ def environment(render: Render, frontend_origin: str | None, demo_user_id: str |
     key_file = ROOT / values["GOOGLE_SERVICE_ACCOUNT_JSON"]
     content = key_file.read_text(encoding="utf-8")
     render.masked |= {value for key, value in dotenv_values(BACKEND / ".env").items() if value and key not in PUBLIC}
+    deploy_only = {k: v for k, v in dotenv_values(ROOT / "deploy.env").items() if k in RENDER_ONLY and v}
+    render.masked |= {v for k, v in deploy_only.items() if k not in PUBLIC}
+    values |= deploy_only
     values |= {"GOOGLE_SERVICE_ACCOUNT_JSON": f"/etc/secrets/{SECRET_FILE}", "RUN_MIGRATIONS": "false"}
     if frontend_origin:
         values["FRONTEND_ORIGIN"] = frontend_origin.rstrip("/")
