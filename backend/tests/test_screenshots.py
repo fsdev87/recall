@@ -70,7 +70,7 @@ def test_commit_makes_an_event_an_item_and_a_suggestion(client, committed):
     assert (suggestion["title"], suggestion["start_date"]) == ("Qawwali Night", "2026-11-28")
 
 
-@pytest.mark.parametrize("category", ["recipe", "note", "other"])
+@pytest.mark.parametrize("category", ["recipe", "note", "receipt", "contact", "other"])
 def test_a_recipe_note_or_other_creates_no_suggestion(client, upload, commit, category):
     entry = commit(upload(category=category, title="Chicken Karahi", date_text="28 November", venue=None))
     assert entry["events"] == [] and entry["screenshot_items"][0]["event_date"] is None
@@ -203,3 +203,8 @@ def test_printed_dates(printed, expected):
 )
 def test_printed_times(printed, expected):
     assert dates.resolve_printed_time(printed) == (dt.time.fromisoformat(expected) if expected else None)
+
+
+def test_an_appointment_is_suggested_like_an_event(client, upload, commit):
+    entry = commit(upload(category="appointment", title="Dentist, Dr Imran", date_text="28 November", venue="F-8 Clinic"))
+    assert entry["events"] and client.get("/suggestions").json()[0]["start_date"] == "2026-11-28"
