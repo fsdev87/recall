@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import Refused
 from app.models import FACT_MODELS, Commitment, Entry, EntryRevision, Event, ImportantDate, Mention, Place, Wish
-from app.services import audit, extract, facts, identity, ingest
+from app.services import audit, extract, facts, identity, ingest, romanise
 
 log = logging.getLogger("recall.revision")
 SAME_FACT = 60  # below this similarity an old and a new fact are different facts
@@ -31,6 +31,7 @@ def edit_entry(db: Session, user_id: uuid.UUID, entry_id: int, raw_text: str) ->
 
     db.rollback()  # no connection is held during the model call
     try:
+        raw_text = romanise.romanise(raw_text, entry_id)  # D96: an edit typed in Urdu script
         proposed = extract.extract(raw_text, entry_id)
     except Exception as error:
         log.exception("re-extraction of entry %s failed", entry_id)
