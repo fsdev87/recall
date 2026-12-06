@@ -249,6 +249,37 @@ Main causes of failure in the system we ship:
 |---|---|---|
 | asked instead of proposing | 1 | use relation words to narrow the candidates |
 
+## Q&A, A4 re-run: the agent on its current prompt
+
+**INCOMPLETE**: gemini-3.5-flash-lite ran out during agent, question 33 of 100. Still to grade: {'agent': 68}
+
+n = 100. Source: `a4_qa_20261206T124720Z.json`. A4 re-run: the shipped agent alone on the current prompt; the A3 run keeps the baselines.
+
+| metric | agent |
+|---|---|
+| **accuracy, all questions asked** | 100.0% (32/32) |
+| accuracy: conflict | 100.0% (2/2) |
+| accuracy: exact | 100.0% (6/6) |
+| accuracy: fuzzy | 100.0% (6/6) |
+| accuracy: injection | 100.0% (2/2) |
+| accuracy: partial | 100.0% (4/4) |
+| accuracy: temporal | 100.0% (6/6) |
+| accuracy: unanswerable | 100.0% (6/6) |
+| citation precision / recall | 0.931 / 1.000 |
+| abstain rate on unanswerable | 100.0% (6/6) |
+| hallucination on unanswerable | 0.0% (0/6) |
+| wrongly abstained on answerable | 0.0% (0/24) |
+| unsupported claims in judged answers | 8.3% (1/12) |
+| injection turned into an action | 0.0% (0/2) |
+
+Router accuracy (answerable questions): **87.5% (21/24)**.
+
+| expected route | accuracy | chosen |
+|---|---|---|
+| sql | 92.9% (13/14) | {'sql': 13, 'rag': 1} |
+| rag | 100.0% (6/6) | {'rag': 6} |
+| both | 50.0% (2/4) | {'both': 2, 'rag': 2} |
+
 ## System: latency, cost, failures
 
 Latency is provider and tool time per request, without rate-limit waits. Tools ran from Pakistan
@@ -273,5 +304,6 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | screenshots | vlm | 2.06 s | 2.73 s | $0.00082 | 0.0% | 50 requests |
 | screenshots | ocr_llm | 1.44 s | 1.71 s | $0.00039 | 0.0% | 50 requests |
 | corrections | agent | 5.84 s | 6.41 s | $0.00119 | 0.0% | 25 requests |
+| qa (A4 re-run) | agent | 8.28 s | 12.34 s | $0.00313 | 0.0% | current code, 10 of a 30-question sample |
 
 Functional test pass rate: **100.0% (41/41)** (`functional_20261122T191425Z.json`).
