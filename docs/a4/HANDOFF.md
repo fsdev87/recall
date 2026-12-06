@@ -185,3 +185,25 @@ One honest caveat for the report: a 0% rejection rate means the checks never fir
 Then run `grep -c pending docs/a4/paper/numbers.tex` and read the PDF to confirm that no "pending" text shows.
 
 The AI tool declaration must state that Claude Code drafted the paper and the documents.
+
+## 10. Scope: do everything (the team confirmed there is enough time)
+
+Do **every** item in §6 and §9. Item 10 (robustness) is not optional any more. Also do these A4 re-measurements, which were planned but not yet started. Run them **one at a time**, because they share the persona users and the eval quota:
+
+1. `python eval/scripts/robustness_eval.py`
+   - noisy entries (typos), irrelevant entries, out-of-scope questions.
+2. Re-run the changed components through `eval/scripts/run_eval.py` with the eval budget (read its `--help` first):
+   - Q&A on the current prompt `agent_v5`, which adds the F4 `fact_history` tool;
+   - screenshots on `vision_v2` (F5 categories);
+   - reminders, to re-measure "done" matching after F9. The A3 figure was 5/10.
+
+   Report the A4 numbers next to the A3 ones, and update AI_CARD cards 4–6 and `results.md` as the script regenerates it.
+3. `python eval/scripts/make_rating_sheets.py`
+   - It makes one sheet each for Mustafa and Aleena; give them to the humans to rate.
+   - After both are filled in, run `score_ratings.py`.
+   - **Claude never fills in a rating.**
+4. After each new result: `git add -f` the JSON file, then `make_numbers.py`, recompile the paper, and update `EVALUATION_REPORT.md`.
+
+If the daily eval quota runs out, write down what is missing in `BLOCKERS.md` and in the report. Never invent a number.
+
+Finish with the PR to `main`, green CI, the merge and the health check. Then send the humans a single list of what only they can do (§8).
