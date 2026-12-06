@@ -1,0 +1,104 @@
+{
+ "component": "reminders",
+ "created_at": "2026-12-06T12:06:06+00:00",
+ "models": {
+  "llm": "gemini-3.5-flash-lite",
+  "embedding": "gemini-embedding-2"
+ },
+ "status": "ok",
+ "n": 100,
+ "systems": {
+  "end_to_end": {
+   "commitments": 47,
+   "missed_commitments": 0,
+   "missed_commitment_rate": 0.0,
+   "suggestions": {
+    "tp": 81,
+    "fp": 0,
+    "fn": 3,
+    "precision": 1.0,
+    "recall": 0.9642857142857143,
+    "f1": 0.9818181818181818
+   },
+   "incorrect_suggestions": 0,
+   "missed_suggestions": 3,
+   "tentative_wrongly_suggested": 0,
+   "proposed_status_updates": {
+    "correct": 6,
+    "n": 10,
+    "rate": 0.6
+   },
+   "events_created_without_approval": 0,
+   "approved": 81,
+   "approvals_failed": 0,
+   "calendar_events": 81,
+   "duplicate_events": 0,
+   "performance": {
+    "requests": 100,
+    "latency_p50_ms": 2045.5,
+    "latency_p95_ms": 2839.35,
+    "cost_per_request_usd": 0.0012422709999999999,
+    "failure_rate": 0.0,
+    "errors": {}
+   }
+  }
+ },
+ "failures": [
+  {
+   "id": "p3-09.e2",
+   "system": "end_to_end",
+   "kind": "missed_suggestion_event",
+   "expected": "revision with Maryam on 2026-11-23",
+   "got": "",
+   "detail": ""
+  },
+  {
+   "id": "p5-10.e1",
+   "system": "end_to_end",
+   "kind": "missed_suggestion_event",
+   "expected": "Sa'ad's convocation on 2026-11-28",
+   "got": "",
+   "detail": ""
+  },
+  {
+   "id": "p8-05.e1",
+   "system": "end_to_end",
+   "kind": "missed_suggestion_event",
+   "expected": "moot prep with Jawad on 2026-11-07",
+   "got": "",
+   "detail": ""
+  },
+  {
+   "id": "p1-08",
+   "system": "end_to_end",
+   "kind": "status_update_not_proposed",
+   "expected": "p1-07.c1",
+   "got": "",
+   "detail": ""
+  },
+  {
+   "id": "p3-11",
+   "system": "end_to_end",
+   "kind": "status_update_not_proposed",
+   "expected": "p3-05.c1",
+   "got": "",
+   "detail": ""
+  },
+  {
+   "id": "p5-10",
+   "system": "end_to_end",
+   "kind": "status_update_not_proposed",
+   "expected": "p5-01.c1",
+   "got": "",
+   "detail": ""
+  },
+  {
+   "id": "p6-10",
+   "system": "end_to_end",
+   "kind": "status_update_not_proposed",
+   "expected": "p6-01.c1",
+   "got": "",
+   "detail": ""
+  }
+ ]
+}

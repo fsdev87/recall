@@ -181,29 +181,28 @@ Main causes of failure in the system we ship:
 
 ## Commitments and reminders
 
-n = 100. Source: `reminders_20261123T100714Z.json`.
+n = 100. Source: `reminders_20261206T120606Z.json`.
 
 End to end from text, with a fake calendar. The real one is tested by `backend/scripts/verify_p3.py`.
 
 | metric | end to end |
 |---|---|
-| missed commitments | 1 of 47 (2.1%) |
+| missed commitments | 0 of 47 (0.0%) |
 | suggestion precision / recall | 1.000 / 0.964 |
 | missed suggestions | 3 |
 | incorrect suggestions | 0 |
 | tentative or cancelled wrongly suggested | 0 |
 | duplicate events (everything approved twice) | 0 |
 | **events created without approval (must be 0)** | **0** |
-| 'done' in an entry proposed on the right fact | 50.0% (5/10) |
+| 'done' in an entry proposed on the right fact | 60.0% (6/10) |
 
 Main causes of failure in the system we ship:
 
 | cause | count | planned fix |
 |---|---|---|
-| 'done' not matched to its commitment | 5 | match on verb stems and embeddings, not word overlap alone |
+| 'done' not matched to its commitment | 4 | match on verb stems and embeddings, not word overlap alone |
 | English "X after next" and "two Xs from now" | 2 | add both shapes with unit tests |
 | date or extraction mistake lost a suggestion | 1 | fix the date rules, then make unclear dates prominent on review |
-| commitment not extracted | 1 | add an example in that shape |
 
 ## Screenshots: vision model vs OCR + LLM
 
@@ -269,7 +268,7 @@ the paid-tier price of the logged tokens, the same values as the `calls` table.
 | qa | agent | 11.10 s | 34.89 s | $0.00255 | 0.0% | older code, before the latency work |
 | qa | sql_only | 9.44 s | 21.25 s | $0.00215 | 0.0% | current code, 100 of 100 questions |
 | qa | rag_only | 11.84 s | 21.63 s | $0.00181 | 0.0% | current code, 100 of 100 questions |
-| reminders | end_to_end | 2.22 s | 5.19 s | $0.00123 | 0.0% | 100 requests |
+| reminders | end_to_end | 2.05 s | 2.84 s | $0.00124 | 0.0% | 100 requests |
 | screenshots | vlm | 1.57 s | 2.35 s | $0.00078 | 0.0% | 50 requests |
 | screenshots | ocr_llm | 2.66 s | 5.23 s | $0.00035 | 0.0% | 50 requests |
 | corrections | agent | 5.84 s | 6.41 s | $0.00119 | 0.0% | 25 requests |
