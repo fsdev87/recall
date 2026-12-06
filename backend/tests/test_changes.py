@@ -645,3 +645,11 @@ def test_split_keeps_a_relation_the_staying_mentions_support(client, db, remembe
     ids = [m["id"] for m in client.get(f"/people/{person}").json()["mentions"]]
     client.post(f"/people/{person}/split", json={"mention_ids": ids[:1], "display_name": "Ali", "disambiguator": "other"})
     assert client.get(f"/people/{person}").json()["relation"] == "cousin"
+
+
+@pytest.mark.parametrize("said", ["Returned Sara's book today", "kitaab wapas kar di Sara ko", "gave Sara her book back"])
+def test_done_matching_understands_other_wordings(db, remember, promises, said):
+    _, book = promises
+    update = {"description": said, "refers_to": "commitment", "source_span": said}
+    remember(said, status_updates=[update])
+    assert [(p.fact_id, p.new_value) for p in rows(db, PendingCorrection)] == [(book["id"], "done")]

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.models import Commitment, Entry, Event, ImportantDate, Mention, Person, Place, UserAnchor, Wish
 from app.schemas import Extraction, MentionCandidates
-from app.services import audit, dates, embed, extract, identity, transcribe
+from app.services import audit, dates, embed, extract, identity, storage, transcribe
 
 log = logging.getLogger("recall.ingest")
 
@@ -37,7 +37,8 @@ def process_entry(db: Session, entry: Entry) -> None:
     raw_text = entry.raw_text
     try:
         if raw_text is None:
-            transcript = transcribe.transcribe(get_settings().upload_dir / entry.audio_path, entry_id)
+            with storage.as_file(db, entry.audio_path) as audio:
+                transcript = transcribe.transcribe(audio, entry_id)
             raw_text = transcript.replace("\x00", "")  # Postgres text cannot hold NUL
             entry.raw_text = raw_text
             db.commit()

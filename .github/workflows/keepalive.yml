@@ -1,8 +1,8 @@
 name: keepalive
 
 # Render's free plan sleeps after 15 minutes without traffic, and waking takes about a minute. This pings
-# /health every 10 minutes from 08:00 to 23:00 Pakistan time (03:00 to 18:00 UTC) for the demo week. It
-# stops by itself after 30 November 2026: delete this file then. GitHub may start scheduled runs late.
+# /health every 10 minutes from 08:00 to 23:00 Pakistan time (03:00 to 18:00 UTC) through the A4
+# evaluation period. It stops by itself after 15 January 2027: delete this file then. GitHub may start scheduled runs late.
 on:
   schedule:
     - cron: "*/10 3-17 * * *"
@@ -18,6 +18,6 @@ jobs:
     steps:
       - name: Ping the API
         run: |
-          if [ "$(date -u +%Y%m%d)" -gt 20261130 ]; then echo "past the demo week, not pinging"; exit 0; fi
+          if [ "$(date -u +%Y%m%d)" -gt 20270115 ]; then echo "past the evaluation period, not pinging"; exit 0; fi
           curl --silent --show-error --fail --max-time 90 --retry 2 --retry-delay 20 \
             https://recall-api-ojmv.onrender.com/health

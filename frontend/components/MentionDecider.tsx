@@ -1,8 +1,10 @@
 "use client";
 
-import type { FactKey, Review } from "@/lib/api";
+import { useState } from "react";
+import { getIdentityHint, type FactKey, type IdentityHint, type Review } from "@/lib/api";
 import { formatDate, personName } from "@/lib/format";
-import { Badge, Field, inputClass } from "./ui";
+import { useAction } from "@/lib/hooks";
+import { Badge, Button, Field, InlineError, inputClass } from "./ui";
 
 export type ReviewMention = Review["mentions"][number];
 
@@ -50,6 +52,8 @@ export function MentionDecider({
   const unresolved = mention.resolution === "unresolved";
   const open = choice.action !== "keep";
   const set = (patch: Partial<MentionChoice>) => onChange({ ...choice, ...patch });
+  const [hint, setHint] = useState<IdentityHint | null>(null);
+  const hinting = useAction();
 
   let status: React.ReactNode;
   if (unresolved && choice.action === null) {
@@ -92,6 +96,37 @@ export function MentionDecider({
 
       {usedBy.length > 0 && (
         <p className="mt-1 text-xs text-stone-500">Used in: {usedBy.map(describeFact).join("; ")}</p>
+      )}
+
+      {open && unresolved && candidates.length > 0 && (
+        <div className="mt-2 text-sm">
+          {!hint ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              busy={hinting.busy === "hint"}
+              onClick={async () => {
+                const found = await hinting.run("hint", () => getIdentityHint(mention.entry_id, mention.id));
+                if (found) setHint(found);
+              }}
+            >
+              Ask AI for a hint
+            </Button>
+          ) : (
+            <p className="rounded-md bg-indigo-50 px-3 py-2 text-indigo-900">
+              {hint.status === "suggested" ? (
+                <>
+                  Hint: maybe <strong>{hint.display_name}</strong>. {hint.reason}{" "}
+                  <span className="text-indigo-700">Clue: &ldquo;{hint.evidence}&rdquo;</span>
+                </>
+              ) : (
+                hint.reason
+              )}{" "}
+              <span className="text-xs text-indigo-700">You decide; nothing is linked until you choose.</span>
+            </p>
+          )}
+          <InlineError error={hinting.error} />
+        </div>
       )}
 
       {open && (

@@ -1,0 +1,37 @@
+name: jobs
+
+# Scheduled work for the deployed API (Render's free plan has no cron):
+# - every day at 08:00 PKT: store today's reminders and email them to users who asked (F6);
+# - every Monday at 08:30 PKT: build last week's reflection and email it to users who asked (F7).
+# Needs the repository secret JOBS_SECRET (the same value as the API's JOBS_SECRET).
+on:
+  schedule:
+    - cron: "0 3 * * *"
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "reminders or weekly-reflections"
+        required: true
+        default: reminders
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the API
+        env:
+          JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+          API: https://recall-api-ojmv.onrender.com
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT: ${{ github.event.inputs.job }}
+        run: |
+          if [ -z "$JOBS_SECRET" ]; then echo "JOBS_SECRET is not set; nothing to do"; exit 0; fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then job="$INPUT";
+          elif [ "$SCHEDULE" = "30 3 * * 1" ]; then job=weekly-reflections; else job=reminders; fi
+          curl --silent --show-error --fail --max-time 90 --retry 2 --retry-delay 30 "$API/health" > /dev/null
+          curl --silent --show-error --fail --max-time 120 -X POST -H "X-Jobs-Secret: $JOBS_SECRET" "$API/jobs/$job"
