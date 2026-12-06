@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from google.genai import types
 
-from app.models import Commitment, Conflict, Event, ImportantDate
+from app.models import Commitment, Conflict, Entry, EntryRevision, Event, ImportantDate
 from app.services import agent, search
 
 TODAY = dt.date(2026, 11, 18)
@@ -123,6 +123,25 @@ def test_corrected_fact_replaces_the_old_one(db, user_id, memory):
     assert days() == [26]
 
 
+def test_fact_history_gives_the_original_and_each_change(db, user_id, memory, make_person):
+    old = db.query(ImportantDate).one()
+    old.status = "superseded"
+    fields = {"user_id": user_id, "entry_id": memory.id, "person_id": memory.ali, "kind": "birthday"}
+    db.add(ImportantDate(**fields, source_span="actually the 26th", month=11, day=26, status="confirmed",
+                         version=2, supersedes_id=old.id, change_reason="correction"))
+    entry = db.get(Entry, memory.id)
+    db.add(EntryRevision(entry_id=entry.id, raw_text="the first wording"))
+    db.commit()
+    found = agent.fact_history(db, user_id, memory.ali, today=TODAY)
+    change = found["changed_facts"][0]
+    assert (change["original"]["day"], change["now"]["day"], change["changes"]) == (25, 26, 1)
+    assert change["now"]["change_reason"] == "correction"
+    assert found["edited_entries"][0]["originally_said"] == "the first wording"
+    other = make_person("Nobody")
+    assert agent.fact_history(db, user_id, other.id, today=TODAY) == {
+        "found": False, "changed_facts": [], "edited_entries": []}
+
+
 def test_resolved_dates_do_not_carry_stale_phrases(db, user_id, make_entry, make_person):
     entry, sara = make_entry("notes", recorded="2026-10-07T10:00:00"), make_person("Sara")
     common = {"user_id": user_id, "entry_id": entry.id, "source_span": "x", "status": "confirmed"}
@@ -203,8 +222,9 @@ def test_the_agent_has_exactly_the_spec_tools_and_no_writers():
     assert agent.ALL_TOOLS == {
         "resolve_time_range", "resolve_person", "last_seen", "list_meetings", "count_meetings",
         "get_important_dates", "next_occurrence", "list_commitments", "get_person_profile", "list_conflicts",
-        "search_entries",
+        "search_entries", "fact_history",
     }
+    assert "fact_history" not in agent.MODE_TOOLS["sql_only"] | agent.MODE_TOOLS["rag_only"]  # A3 baselines
 
 
 @pytest.mark.parametrize(

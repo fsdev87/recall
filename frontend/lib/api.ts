@@ -16,7 +16,16 @@ export type Modality = "happened" | "planned" | "tentative" | "cancelled";
 export type Direction = "i_owe" | "owed_to_me";
 export type CommitmentState = "open" | "done" | "cancelled";
 export type DateKind = "birthday" | "anniversary" | "other";
-export type ScreenshotCategory = "event_poster" | "invitation" | "ticket" | "recipe" | "note" | "other";
+export type ScreenshotCategory =
+  | "event_poster"
+  | "invitation"
+  | "ticket"
+  | "appointment"
+  | "recipe"
+  | "note"
+  | "receipt"
+  | "contact"
+  | "other";
 export type Resolution = "auto" | "user_confirmed" | "new_person" | "unresolved";
 export type ConflictStatus = "open" | "resolved";
 export type ConflictResolution = "a" | "b" | "both_valid" | "edited";
@@ -295,6 +304,20 @@ export interface PersonDetail extends Person {
   recent_interactions: MemoryEvent[];
   /** Where the person is named. The split screen picks from these. */
   mentions: { id: number; entry_id: number; surface_text: string; source_span: string; recorded_at: IsoDateTime }[];
+  /** F8 (A4): counted by code from confirmed facts. */
+  overview: PersonOverview | null;
+}
+
+export interface PersonOverview {
+  first_seen: IsoDate | null;
+  times_met: number;
+  entries_mentioning: number;
+  meetings_by_month: { month: string; count: number }[];
+  places_together: { name: string; count: number }[];
+  seen_with: { id: number; display_name: string; disambiguator: string | null; count: number }[];
+  upcoming_plans: MemoryEvent[];
+  kept_commitments: Commitment[];
+  next_important_date: { date: IsoDate; kind: string; days_until: number; entry_id: number } | null;
 }
 
 export type PersonEdit = Partial<Pick<Person, "display_name" | "disambiguator" | "relation" | "notes">> & {
@@ -487,6 +510,25 @@ export function fileUrl(path: string): string {
 
 export function getReview(entryId: number): Promise<Review> {
   return request(`/entries/${entryId}/review`);
+}
+
+/** B4 (A4): run a failed entry through its pipeline again. */
+export function retryEntry(entryId: number): Promise<Entry> {
+  return send("POST", `/entries/${entryId}/retry`, {});
+}
+
+/** F3 (A4): a model hint for an ambiguous name, checked by the API. It is shown, never applied. */
+export interface IdentityHint {
+  mention_id: number;
+  person_id: number | null;
+  display_name: string | null;
+  evidence: string | null;
+  reason: string;
+  status: "suggested" | "no_clue";
+}
+
+export function getIdentityHint(entryId: number, mentionId: number): Promise<IdentityHint> {
+  return send("POST", `/entries/${entryId}/mentions/${mentionId}/hint`, {});
 }
 
 /** With no arguments this is "confirm all". A 422 message can be shown as it is. */

@@ -18,7 +18,14 @@ depends_on = None
 NEW_TABLES = ["stored_files", "reflections", "notifications"]
 
 
+CATEGORIES = ("event_poster", "invitation", "ticket", "appointment", "recipe", "note", "receipt", "contact", "other")
+
+
 def upgrade() -> None:
+    # F5 (A4): more screenshot categories.
+    op.drop_constraint("ck_screenshot_items_category", "screenshot_items", type_="check")
+    allowed = ", ".join(f"'{c}'" for c in CATEGORIES)
+    op.create_check_constraint("ck_screenshot_items_category", "screenshot_items", f"category IN ({allowed})")
     op.add_column("users", sa.Column("email", sa.Text(), nullable=True))
     op.add_column("users", sa.Column("password_hash", sa.Text(), nullable=True))
     op.add_column(
