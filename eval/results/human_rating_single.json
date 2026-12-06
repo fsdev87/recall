@@ -1,0 +1,30 @@
+{
+ "rater": "aleena",
+ "second_sheet": {
+  "rows": 60,
+  "identical_rows": 60,
+  "independent": false
+ },
+ "Q&A": {
+  "n": 30,
+  "verdicts": {
+   "correct": 29,
+   "partly": 1
+  },
+  "correct_share": 0.967,
+  "unsupported_share": 0.033,
+  "judge_vs_rater": {
+   "n": 27,
+   "agreement": 0.963,
+   "kappa": 0.0
+  }
+ },
+ "Reflection": {
+  "n": 30,
+  "verdicts": {
+   "correct": 30
+  },
+  "correct_share": 1.0,
+  "unsupported_share": 0.0
+ }
+}
