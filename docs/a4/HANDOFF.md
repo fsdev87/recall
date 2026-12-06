@@ -174,3 +174,14 @@ One honest caveat for the report: a 0% rejection rate means the checks never fir
 - Fill in and sign the self-evaluation form and the declaration.
 - Give the instructor repo access, then upload the submission.
 - Optional: SMTP keys for F7 email; `ALLOW_SIGNUP=false` on Render after the demo.
+
+## 9. Before submitting the paper (do not skip)
+
+`docs/a4/paper/recall_demo.pdf` is the rubric's demonstration paper (E1–E3, 12 marks); submit both the PDF and the LaTeX source. It must not go in with the word *pending* in it. Currently 15 macros are pending: the robustness test and the human ratings.
+
+- Either fill them: run `robustness_eval.py`, then the human ratings, then `make_numbers.py`, then recompile.
+- Or, if there is no time, edit `recall_demo.tex` to drop those sentences or describe them as method only, then recompile.
+
+Then run `grep -c pending docs/a4/paper/numbers.tex` and read the PDF to confirm that no "pending" text shows.
+
+The AI tool declaration must state that Claude Code drafted the paper and the documents.
