@@ -283,7 +283,7 @@ A4_RERUN_TABLE
 | Urdu speech written in Hindi script | 10 of 25 Urdu clips; WER 140.7% on those vs 19.4% in Urdu script | no language hint sent to Whisper | send `language=ur` when the user's language is Urdu |
 | slow answers | agent p95 40.6 s (laptop), 41â€“65 s (production) | sequential model calls on the free tier, backoff, cold starts | paid tier, single-call SQL answers, streaming |
 | router picks "both" only half the time | 8/16 "both" questions went to RAG only | the routing rule in the prompt | did not cost accuracy (RAG covered them); kept as a known weakness, no tuning on the test set (D70) |
-| "done" matched to the right commitment | 5/10 in A3 | word overlap only | F9 matches verb stems and embeddings; A4 figure in section 3.7 |
+| "done" matched to the right commitment | 5/10 in A3 | word overlap only | F9 maps past forms, synonyms and Roman Urdu verbs to one word, and takes the only open promise to that person; A4 figure in section 3.7 |
 | date-phrase boundaries | 12 extraction misses | particles (ko, tak, by) copied or dropped | the resolved date is right in most; strip particles before scoring and resolving |
 | AI-made labels | all test sets | no person labelled data | human rating of a sample (section 8); results are an upper bound |
 | small production sample | 15 extract calls | few real users | measure again after a pilot |
