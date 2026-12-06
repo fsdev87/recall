@@ -13,7 +13,7 @@ from app.config import get_settings
 from app.deps import DB, UserId
 from app.models import Entry
 from app.schemas import CommitIn, EntryOut, EntryPatchIn, ReviewOut, TextEntryIn
-from app.services import changes, deletion, ingest, review, revision, screenshots, storage, vision
+from app.services import changes, deletion, identity_hint, ingest, review, revision, screenshots, storage, vision
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 log = logging.getLogger("recall.entries")
@@ -171,6 +171,12 @@ def get_image(db: DB, user_id: UserId, entry_id: int):
 @router.get("/{entry_id}/review", response_model=ReviewOut)
 def get_review(db: DB, user_id: UserId, entry_id: int):
     return review.build_review(db, _load(db, user_id, entry_id))
+
+
+@router.post("/{entry_id}/mentions/{mention_id}/hint", response_model=identity_hint.HintOut)
+def mention_hint(db: DB, user_id: UserId, entry_id: int, mention_id: int):
+    """F3 (A4): a model hint for an ambiguous name, checked by code. Shown only; never linked (R5)."""
+    return identity_hint.hint(db, user_id, entry_id, mention_id)
 
 
 @router.post("/{entry_id}/commit", response_model=EntryOut)

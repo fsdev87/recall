@@ -26,8 +26,10 @@ from app.models import (
     Commitment,
     Conflict,
     Entry,
+    EntryRevision,
     Event,
     ImportantDate,
+    Mention,
     Person,
     Place,
     UserAnchor,
@@ -41,7 +43,7 @@ from app.services.history import happened
 
 log = logging.getLogger("recall.agent")
 
-PROMPT_VERSION = "agent_v4"
+PROMPT_VERSION = "agent_v5"
 NO_EVIDENCE = "I don't know based on your entries."
 PARTIAL = "[partial]"
 MAX_TOOL_CALLS = 5
@@ -362,6 +364,77 @@ def search_entries(
     return {"found": bool(results), "results": results}
 
 
+def _mentions_person(fact, person_id: int) -> bool:
+    if isinstance(fact, Event):
+        return any(p.id == person_id for p in fact.people)
+    columns = ("person_id", "counterpart_person_id", "recommended_by_person_id")
+    return any(getattr(fact, column, None) == person_id for column in columns)
+
+
+def fact_history(
+    db: Session,
+    user_id: uuid.UUID,
+    person_id: int | None = None,
+    query: str | None = None,
+    *,
+    today: dt.date | None = None,
+) -> dict:
+    """F4 (A4): what the user originally said, and every later change, oldest first.
+
+    Facts are versioned (R4): a correction is a new row that supersedes the old one, so the first version
+    is what was first recorded. An edited entry keeps its earlier texts in entry_revisions.
+    """
+    today = today or dates.today()
+    entry_ids = None
+    if query:
+        entry_ids = {entry.id for entry in search.hybrid_search(db, user_id, query, person_id=person_id)}
+    changed = []
+    for model in FACT_MODELS.values():
+        rows = select(model).where(model.user_id == user_id, model.version > 1, current(model))
+        if entry_ids is not None:
+            rows = rows.where(model.entry_id.in_(entry_ids or {-1}))
+        for fact in db.scalars(rows.order_by(model.id)):
+            if person_id is not None and not _mentions_person(fact, person_id):
+                continue
+            chain = [fact]
+            while chain[-1].supersedes_id and len(chain) < 20:
+                older = db.get(model, chain[-1].supersedes_id)
+                if older is None or older.user_id != user_id:
+                    break
+                chain.append(older)
+            chain.reverse()
+            versions = []
+            for row, item in zip(chain, describe(db, chain, today), strict=True):
+                versions.append({
+                    "version": row.version,
+                    "changed_on": dates.local_date(row.created_at).isoformat() if row.version > 1 else None,
+                    "change_reason": row.change_reason,
+                    "said": row.source_span,
+                    **item,
+                })
+            changed.append({"original": versions[0], "now": versions[-1], "changes": len(chain) - 1,
+                            "all_versions": versions})
+    edited = select(Entry).where(Entry.user_id == user_id, Entry.id.in_(select(EntryRevision.entry_id)))
+    if entry_ids is not None:
+        edited = edited.where(Entry.id.in_(entry_ids or {-1}))
+    if person_id is not None:
+        fact_entries = {change["now"]["entry_id"] for change in changed}
+        named = select(Mention.entry_id).where(Mention.person_id == person_id)
+        edited = edited.where(Entry.id.in_(named) | Entry.id.in_(fact_entries or {-1}))
+    edits = []
+    for entry in db.scalars(edited.order_by(Entry.recorded_at.desc()).limit(MAX_ROWS)):
+        first = db.scalar(
+            select(EntryRevision.raw_text).where(EntryRevision.entry_id == entry.id).order_by(EntryRevision.id)
+        )
+        edits.append({
+            "entry_id": entry.id,
+            "recorded_on": dates.local_date(entry.recorded_at).isoformat(),
+            "originally_said": first,
+            "text_now": entry.raw_text,
+        })
+    return {"found": bool(changed or edits), "changed_facts": changed[:MAX_ROWS], "edited_entries": edits}
+
+
 # ---------- What the model sees ----------
 
 
@@ -438,12 +511,20 @@ DECLARATIONS = [
         end=_END,
         person_id=_PERSON,
     ),
+    _declare(
+        "fact_history",
+        "What the user originally said and how it was corrected since: first and later versions of changed "
+        "facts, and the first text of edited entries. For 'what did I originally say', 'what did I say before I "
+        "changed it', 'was it always'. Omit both arguments for every change.",
+        person_id=_PERSON,
+        query={"type": "string", "description": "Words for the topic, e.g. 'Ayesha birthday'"},
+    ),
 ]
 ALL_TOOLS = frozenset(d.name for d in DECLARATIONS)
 NEUTRAL = frozenset({"resolve_time_range", "resolve_person"})
 MODE_TOOLS = {
     "agent": ALL_TOOLS,
-    "sql_only": ALL_TOOLS - {"search_entries"},
+    "sql_only": ALL_TOOLS - {"search_entries", "fact_history"},  # the A3 baselines, unchanged
     "rag_only": NEUTRAL | {"search_entries"},
 }
 
@@ -580,6 +661,8 @@ def run_tool(db: Session, user_id: uuid.UUID, turn: Turn, name: str, args: dict)
         return get_person_profile(db, user_id, person(True), **now)
     if name == "list_conflicts":
         return list_conflicts(db, user_id, person(), **now)
+    if name == "fact_history":
+        return fact_history(db, user_id, person(), str(args.get("query") or "").strip() or None, **now)
     return search_entries(db, user_id, text("query"), day("start"), day("end"), person(), **now)
 
 
