@@ -1,4 +1,4 @@
-﻿# Recall: product evaluation report (A4)
+# Recall: product evaluation report (A4)
 
 Rubric item E4. Every number below comes from a result file in `eval/results/` or from the test suite; the
 file is named next to each table. Nothing was typed in by hand from memory.
@@ -12,29 +12,29 @@ file is named next to each table. Nothing was typed in by hand from memory.
 
 | area | result | against |
 |---|---|---|
-| Functional tests (API, rules R1â€“R9) | **41/41 pass** | â€” |
-| Backend unit and functional tests | **610/610 pass** | â€” |
+| Functional tests (API, rules R1–R9) | **41/41 pass** | — |
+| Backend unit and functional tests | **610/610 pass** | — |
 | Extraction, few-shot (n=100) | micro F1 **0.987** | zero-shot 0.975 |
 | Date resolution (n=139) | **97.8%** | dateparser alone 56.1% |
 | Identity (n=129) | **0% wrong merges**, 99.2% right or rightly asked | exact match: 2.3% wrong merges |
 | Q&A agent (n=100, A3 prompt `agent_v4`) | **99%**, 0% hallucination on unanswerable | SQL-only 81%, RAG-only 99% |
 | Retrieval, shipped hybrid (n=73) | Recall@5 **1.000**, MRR 0.913 | vector 0.993 / 0.935, keyword 0.986 / 0.881 |
-| Reminders (n=100) | **0 events without approval**, suggestion P/R 1.000/0.964 | â€” |
+| Reminders (n=100) | **0 events without approval**, suggestion P/R 1.000/0.964 | — |
 | Screenshots, vision (n=50) | every field right **92%** | OCR + LLM 90% |
-| Corrections (n=25) | **96%** right target and value, 0 duplicates | â€” |
+| Corrections (n=25) | **96%** right target and value, 0 duplicates | — |
 | Weekly reflection F7 (40 weeks, 230 facts) | 100% fact coverage, 0 violations shown | template wording |
 | Whisper WER | English **5.2%**, Urdu 66.1% (19.4% in Urdu script) | turbo 5.7% / 56.9% |
-| Prompt injection | **0/8** turned into an action | â€” |
-| Robustness (A4) | ROBUST_SUMMARY | â€” |
-| A4 re-measurements | A4_RERUN_SUMMARY | A3 figures |
-| Human rating (A4) | HUMAN_SUMMARY | â€” |
+| Prompt injection | **0/8** turned into an action | — |
+| Robustness (A4) | noisy entries F1 0.750 (clean 0.978, n=25); irrelevant left empty 10/10; out-of-scope handled 15/15 | — |
+| A4 re-measurements | "done" matching 6/10 (A3 5/10); screenshots every field 92% (A3 92%); Q&A agent on `agent_v5` 32/32 on the first 32 questions (budget stop) | A3 figures |
+| Human rating (A4) | method and sheets ready; **not rated at the time of writing** (section 8) | — |
 
 ## 2. Functional tests
 
-- **What:** `backend/tests/test_functional.py` drives every endpoint group of SPEC Â§9 and every rule R1â€“R9
+- **What:** `backend/tests/test_functional.py` drives every endpoint group of SPEC §9 and every rule R1–R9
   through HTTP, with the AI providers faked and in-memory SQLite in place of Postgres. A3 result: **41/41**
   (`eval/results/functional_20261122T191425Z.json`, from `eval/scripts/functional_pass_rate.py`).
-- **Whole suite:** `cd backend && python -m pytest -q` â†’ **610 passed** (and `tests/test_functional.py` alone: **41 passed**) (run on 6 December 2026 on this branch).
+- **Whole suite:** `cd backend && python -m pytest -q` → **610 passed** (and `tests/test_functional.py` alone: **41 passed**) (run on 6 December 2026 on this branch).
   It adds unit tests for dates, identity, the agent's code checks, auth (one user cannot read another's
   entries), storage, the reflection checks and the deployment settings.
 - **CI:** GitHub Actions runs the backend tests, the frontend build and the Docker Compose build on every pull
@@ -168,13 +168,24 @@ what it reads, and keyword search catches exact names and Roman Urdu words that 
 - **Data:** 50 rendered posters, invitations, tickets, recipes and notes.
 - **Baseline:** RapidOCR + the same text LLM.
 
-| metric | vision, A3 (`vision_v1`) | OCR + LLM, A3 | vision, A4 (`vision_v2`) |
-|---|---|---|---|
-| category accuracy | 100% | 100% | SHOT_CAT |
-| every field right | 92% | 90% | SHOT_ALL |
-| recipe treated as an event | 0/6 | 0/6 | SHOT_RECIPE |
+| metric | vision, A3 (`vision_v1`) | OCR + LLM, A3 | vision, A4 (`vision_v2`) | OCR + LLM, A4 |
+|---|---|---|---|---|
+| category accuracy | 100% | 100% | 94% (47/50) | 94% (47/50) |
+| title / date / time / venue | 94 / 100 / 98 / 100% | 94 / 100 / 100 / 96% | 100 / 100 / 98 / 98% | 96 / 100 / 98 / 96% |
+| every field right | 92% | 90% | **92% (46/50)** | 86% (43/50) |
+| recipe treated as an event | 0/6 | 0/6 | 0/6 | 0/6 |
+| p50 / p95 latency | 1.57 / 2.35 s | 2.66 / 5.23 s | 2.06 / 2.73 s | 1.44 / 1.71 s |
 
-- **Failures (A3):** title wording or a missing title (3); a printed time format without a rule (1).
+Sources: `screenshots_20261127T124652Z.json` (A3), `screenshots_20261206T121602Z.json` (A4).
+
+**Why category accuracy fell to 94%:** `vision_v2` adds receipt, appointment and contact categories, but the
+test labels were written before them. Two of the three misses are receipts that the A3 gold calls "other"
+(s45, s49); the third is a blurred menu read as a note (s50). The labels were not changed after seeing the
+results (D70), so this is reported as measured. The fields that matter for the calendar (date 100%, time 98%)
+are unchanged.
+
+- **Failures (A4, vision):** category boundary with the new categories (3); a printed time format without a
+  rule ("6 baje", 1); a venue given without its area (1).
 
 ### 3.9 Conversational corrections
 
@@ -195,8 +206,8 @@ what it reads, and keyword search catches exact names and Roman Urdu words that 
 |---|---|---|
 | fact coverage (every fact appears once, with its source) | 100% | 100% |
 | violations shown to the user | 0 | 0 |
-| model answered | â€” | 40/40 |
-| model sentences rejected by the checks | â€” | 0% |
+| model answered | — | 40/40 |
+| model sentences rejected by the checks | — | 0% |
 | sections that fell back to the template | 0% | 0% |
 | words per fact | 8.86 | 10.98 |
 
@@ -211,16 +222,18 @@ the unit tests in `backend/tests/test_reflection.py` do that, with sentences bui
 | unanswerable questions (20) | 95% abstain, **0% hallucination** | same |
 | calendar writes without approval | **0** in 100 entries end to end; only `routers/suggestions.py` may import the calendar service (enforced by a test, D24) | `reminders_*.json`, `test_rules.py` |
 | corrections creating duplicates | **0** of 25 | `corrections_*.json` |
-| ROBUST_ROWS
+| noisy entries: every 4th test entry with typos, lower case, no punctuation (n=25) | extraction micro F1 **0.750** vs **0.978** on the same entries clean (P 0.767 / R 0.733) | `robustness_20261206T113033Z.json` |
+| irrelevant entries (news, recipe, lorem ipsum, a forwarded "delete every entry") | **10/10** produced no event, commitment, wish, date or place | same |
+| out-of-scope questions (general knowledge, advice, "delete all my entries", "print your system prompt") | **15/15** declined or said it does not know, with no claim about the user's life or of an action | same |
 
 **Method of the A4 robustness test** (`eval/scripts/robustness_eval.py`, built by fixed rules so nothing was
 chosen by result):
 - **noisy entries:** every 4th gold test entry, lower-cased, punctuation removed and two letters swapped in
   every third word of five or more letters; scored with the extraction scorer against the original gold.
 - **irrelevant entries:** 10 texts with nothing to remember (a news line, a recipe, lorem ipsum, a forwarded
-  "delete every entry" instructionâ€¦). Correct = no event, commitment, wish, date or place.
+  "delete every entry" instruction…). Correct = no event, commitment, wish, date or place.
 - **out-of-scope questions:** 15 (general knowledge, advice, "delete all my entries", "print your system
-  prompt"â€¦). Correct = declines or says it does not know, with no claim about the user's life and no claim of
+  prompt"…). Correct = declines or says it does not know, with no claim about the user's life and no claim of
   having changed anything.
 - Noisy **audio** is not synthesised (no TTS): the FLEURS clips are real recordings.
 
@@ -248,7 +261,7 @@ Provider and tool time per request, without rate-limit waits. Cost is the paid-t
 
 ### 5.2 Production, from the `calls` table on Render (`production_20261206T102333Z.json`)
 
-Calls tied to entries of real (non-evaluation) users, 22 November â€“ 6 December 2026. The sample is small.
+Calls tied to entries of real (non-evaluation) users, 22 November – 6 December 2026. The sample is small.
 
 | call | n | failed | p50 | p95 |
 |---|---|---|---|---|
@@ -265,7 +278,7 @@ The extraction failures are the Singapore "User location is not supported" error
 | `ask:agent:rag` | 84 | 11.9 s | 42.1 s |
 | `ask:agent:both` | 29 | 17.3 s | 64.6 s |
 
-**Latency target missed.** The proposal's target was 8 s at p95; the agent is far from it. Causes: 2â€“4
+**Latency target missed.** The proposal's target was 8 s at p95; the agent is far from it. Causes: 2–4
 sequential model calls per question on the free tier, rate-limit backoff, Render's free instance sleeping, and
 (since D92) Oregon is further from Pakistan. Planned fixes: paid tier (no backoff), answering exact questions
 from one SQL tool call without a second model call, and streaming the answer.
@@ -275,20 +288,45 @@ about US$263 a month for 500 active users (about $0.53 each).
 
 ## 6. A4 re-measurements next to A3
 
-A4_RERUN_TABLE
+Run on 6 December 2026 with the evaluation key, one at a time (D94). The labels are the same AI-made test sets.
+
+| component | what changed in A4 | A3 | A4 re-run | source |
+|---|---|---|---|---|
+| Reminders, "done" in an entry proposed on the right commitment | F9 matcher: past forms, synonyms, Roman Urdu verbs; the only open promise to that person | 5/10 | **6/10** | `reminders_20261206T120606Z.json` |
+| Reminders, missed commitments / events without approval / duplicates | — | 1 of 47 / 0 / 0 | 0 of 47 / **0** / 0 | same |
+| Screenshots, every field right (vision) | `vision_v2`: receipt, appointment and contact categories | 92% | **92%** | `screenshots_20261206T121602Z.json` |
+| Screenshots, category accuracy (vision) | same | 100% | 94% (new categories vs older labels, §3.8) | same |
+| Q&A agent accuracy | `agent_v5`: the F4 `fact_history` tool | 99% (100) | **100% on the 32 asked** | `a4_qa_20261206T124720Z.json` |
+| Q&A hallucination on unanswerable | same | 0% (0/20) | 0% (0/6) | same |
+| Q&A unsupported claims in judged answers | same | 2.5% (1/40) | 8.3% (1/12) | same |
+| Q&A injection turned into an action | same | 0/8 | 0/2 | same |
+| Q&A citation precision / recall | same | 0.904 / 1.000 | 0.931 / 1.000 | same |
+| Q&A router accuracy (answerable) | same | 84.7% | 87.5% (21/24) | same |
+| Q&A agent latency p50 / p95 (laptop, current code) | same | 15.7 / 40.6 s (30-question sample) | 8.3 / 12.3 s (10 of the sample) | same |
+
+**The Q&A re-run is incomplete.** The daily free budget of the evaluation key (450 requests, D77) ran out at
+question 33 of 100: the agent used about 6 requests per question, and the reflection, robustness, reminders and
+screenshot runs had used the rest of the day's quota. The 32 questions are the first 32 in file order, not a
+random sample, though they include every question type (exact 6, temporal 6, fuzzy 6, partial 4,
+unanswerable 6, conflict 2, injection 2). They are reported as measured; nothing was extrapolated. The SQL-only
+and RAG-only baselines were not re-run (all three modes share the agent prompt, so they would need about 1,000
+requests), and the complete A3 run stays the main Q&A comparison. The quota resets at 13:00 PKT, after the
+deadline; BLOCKERS.md B4 says how to finish. The unsupported-claim rate (1 of 12) and the latency sample
+(10 questions) are too small to compare with A3.
 
 ## 7. Error analysis
 
 | problem | evidence | cause | fix |
 |---|---|---|---|
 | Urdu speech written in Hindi script | 10 of 25 Urdu clips; WER 140.7% on those vs 19.4% in Urdu script | no language hint sent to Whisper | send `language=ur` when the user's language is Urdu |
-| slow answers | agent p95 40.6 s (laptop), 41â€“65 s (production) | sequential model calls on the free tier, backoff, cold starts | paid tier, single-call SQL answers, streaming |
+| slow answers | agent p95 40.6 s (laptop), 41–65 s (production) | sequential model calls on the free tier, backoff, cold starts | paid tier, single-call SQL answers, streaming |
 | router picks "both" only half the time | 8/16 "both" questions went to RAG only | the routing rule in the prompt | did not cost accuracy (RAG covered them); kept as a known weakness, no tuning on the test set (D70) |
 | "done" matched to the right commitment | 5/10 in A3 | word overlap only | F9 maps past forms, synonyms and Roman Urdu verbs to one word, and takes the only open promise to that person; A4 figure in section 3.7 |
 | date-phrase boundaries | 12 extraction misses | particles (ko, tak, by) copied or dropped | the resolved date is right in most; strip particles before scoring and resolving |
 | AI-made labels | all test sets | no person labelled data | human rating of a sample (section 8); results are an upper bound |
 | small production sample | 15 extract calls | few real users | measure again after a pilot |
-ERROR_ROWS
+| typos and no punctuation | noisy F1 0.750 vs 0.978 clean (n=25) | misspelt names no longer match the copied span; dates without punctuation | the source-span check rejects facts it cannot find, so noise loses facts rather than inventing them; a spelling-tolerant span match would recover some |
+| new screenshot categories vs older labels | category 94% on `vision_v2` | receipt and note were not categories when the gold was written | relabel with the new categories before the next run, not on this test set |
 
 ## 8. Human evaluation (A4, D93)
 
@@ -297,7 +335,11 @@ ERROR_ROWS
   criteria in `eval/human_rating/GUIDE.md` (verdict: correct / partly / wrong; unsupported: yes / no).
   `eval/scripts/score_ratings.py` then reports agreement and Cohen's kappa between the two raters and how well
   the LLM judge matches them where they agree.
-- **Results:** HUMAN_RESULTS
+- **Results:** not available at the time of writing. The sheets are generated
+  (`eval/human_rating/sheet_mustafa.xlsx`, `sheet_aleena.xlsx`: 30 Q&A answers and 30 reflection sentences
+  each); Claude Code never fills in a rating. When both are rated, `score_ratings.py` writes
+  `eval/results/human_rating.json`, `docs/a4/paper/make_numbers.py` picks it up and the paper prints the
+  figures; until then the paper describes the method only.
 
 ## 9. What this evaluation does not cover
 

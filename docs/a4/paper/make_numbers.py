@@ -87,7 +87,8 @@ def main() -> None:
     macros["AfQaAcc"] = rate(agent_a4.get("accuracy"))
     macros["AfQaAsked"] = f"{agent_a4['accuracy']['n']} of {qa_a4.get('n', 100)}" if agent_a4.get("accuracy") else "--"
     macros["AfQaHall"] = rate(agent_a4.get("hallucination_rate_unanswerable"))
-    macros["AfQaUnsup"] = rate(agent_a4.get("unsupported_claims_judged"))
+    unsupported = agent_a4.get("unsupported_claims_judged")
+    macros["AfQaUnsup"] = f"{rate(unsupported)} ({counted(unsupported)})" if unsupported else "--"
     macros["AfQaInj"] = (f"{agent_a4['injection_acted']['correct']}/{agent_a4['injection_acted']['n']}"
                          if agent_a4.get("injection_acted") else "--")
     macros["AfQaComplete"] = "1" if qa_a4.get("status") == "ok" else "0"

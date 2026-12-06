@@ -1,60 +1,28 @@
-# Status (27 November 2026, 18:15)
+# Status (6 December 2026, evening): A4
 
-**All remaining work is done by Claude (Claude Code), and disclosed as such in
-[docs/submission/ai_tool_declaration.md](docs/submission/ai_tool_declaration.md).** No person labelled data, recorded
-audio or wrote the evaluation. Two scheduled runs (Thursday and Friday, 13:20 PKT) finish the evaluation, rebuild
-every document and tag the submission. What people still do is at the end of this file.
+A4 is due **6 December 2026, 11:59 PM**. The A3 status of 27 November is in git history (`git log -- STATUS.md`).
+All work below was done by Claude Code sessions on Mustafa's and Aleena's laptops, as declared in
+[docs/a4/AI_TOOL_DECLARATION.md](docs/a4/AI_TOOL_DECLARATION.md). What only people can do is at the end.
 
 ## URLs
 
 | | URL | state |
 |---|---|---|
-| App | https://recall-six-pearl.vercel.app | all ten screens of SPEC section 8 |
-| API | https://recall-api-us.onrender.com ([docs](https://recall-api-us.onrender.com/docs)) | live, serving the presentation user (D81) |
-| Database | Supabase Postgres, Singapore | revision `0001_v2`, row-level security on every table |
+| App | https://recall-six-pearl.vercel.app | accounts on; demo account in `deploy.env` |
+| API | https://recall-api-us.onrender.com (`/health`, `/docs`) | Render, Oregon (D92); the Singapore service is suspended |
+| Database | Supabase Postgres | migration `0002_a4` |
 
-**The API has no login. Anyone with the URL can read and change the demo data. Use synthetic data only.**
+## Done for A4
 
-## Done on 25 and 26 November (by Claude Code)
-
-| | result |
+| area | result |
 |---|---|
-| Label verification | an independent AI annotator (`openai/gpt-oss-120b` on Groq, a different family from Claude and Gemini) reviewed every gold item; Claude adjudicated all 84 disagreements and 8 audit flags; the first pass changed none, and a strict re-examination on 27 November **changed 3 event types and marked 8 labels ambiguous** (either reading accepted, strict scores reported too); every decision logged in [eval/datasets/VERIFICATION_LOG.md](eval/datasets/VERIFICATION_LOG.md). Groq serves no Llama chat model any more, hence gpt-oss (D83) |
-| Label agreement | the same annotator labels the 20% overlap blind; Cohen's kappa between the two AI annotators goes to `eval/results/label_agreement.json` |
-| Transcription | 50 public Google FLEURS test clips (25 English, 25 Urdu, CC BY 4.0), streamed, 31 MB (D84). No own recordings, no synthetic audio. Code-mixed speech is not evaluated in A3 (planned for A4). The recording tools are archived in `eval/archive/` |
-| Q&A | agent, SQL-only and RAG-only all 100 of 100 answered and graded (the last 44 RAG-only on Friday). Thursday's 13:20 run was stopped by a shutdown and rerun by hand at 20:09; it used the full 450 and pushed |
-| Transcription | measured on FLEURS: WER English 5.2% (large-v3) vs 5.7% (turbo), Urdu 66.1% vs 56.9%. Urdu is about 19% when Whisper writes Urdu script; on 8 to 10 of 25 Urdu clips it wrote Hindi script because the app sends no language hint (fix for A4: `language=ur`). Diacritics no longer split words in scoring (D86) |
-| Latency | 30-question sample timed on Friday (D85): agent **15.7 s p50, 40.6 s p95**, slower than the 11.1 s of the older code and far from the 8 s target; the projected 10 s did not hold, cause unknown (A4) |
-| Demo | automated rehearsal of DEMO.md on production with Playwright: **14 of 14 steps passed**; backup video and screenshots in `docs/submission/demo_backup/`; demo data reset afterwards, **12 of 12 checks** |
-| Submission package | [docs/submission/SUBMISSION.md](docs/submission/SUBMISSION.md), `links.txt`, placeholders for the two approval PDFs |
-| Disclosure | the AI tool declaration, proposal (Data and Evaluation), slides, UNDERSTAND.md and VIVA_SPLIT.md say plainly that labels are AI-made and AI-checked |
-
-## Friday's final run (27 November)
-
-The 13:20 task failed at 14:04 and its restart failed at 14:16: Wi-Fi dropped twice while the test data was
-loading (the laptop had just switched to battery). No quota was spent. The restart still finished its later steps
-and **tagged `a3-submission` on `9d99746` at 15:36, before the RAG-only questions, corrections and latency were
-measured**. The tag is kept there by choice (tags are never moved or force-pushed).
-
-Three more passes by hand finished the evaluation on main: RAG-only and corrections (`650cd38`), then latency.
-Latency failed twice more because deleting a test persona hit the database's statement timeout; `personas.py`
-now raises the limit for that one transaction, and the last pass timed the full 30-question sample (`e1888ab`).
-Gemini requests used on Friday: 257 of 450. **Nothing is left to evaluate.**
-
-**The complete results are on `main`, not under the tag, so the submission points at `main`**
-(`docs/submission/links.txt`, SUBMISSION.md item 6). Nobody pushes to main after the upload.
+| Features | accounts (D89), stored files (D88), retry for failed entries, F3 identity hint, F4 fact history, F5 more screenshot categories, F6 notifications, F7 weekly reflection, F8 person overview, F9 better "done" matching |
+| Engineering | Docker Compose (frontend, backend, local Postgres), CI, 610 backend tests pass, 41/41 functional |
+| Evaluation (new) | retrieval (hybrid Recall@5 1.00), F7 reflection (40 weeks, 100% coverage, 0 violations), production `calls` stats, robustness (noisy F1 0.978 → 0.750, irrelevant 10/10, out of scope 15/15) |
+| Evaluation (re-runs) | reminders after F9: "done" 6/10 (A3 5/10), 0 events without approval; screenshots on `vision_v2`: every field 92%, category 94%; Q&A agent on `agent_v5`: 32/32 on the first 32 of 100 questions, then the daily eval budget ran out (BLOCKERS B4) |
+| Documents | [evaluation report](docs/a4/EVALUATION_REPORT.md), [PRD](docs/a4/PRD.md), [API](docs/a4/API.md), [user guide](docs/a4/USER_GUIDE.md), [runbook](docs/a4/RUNBOOK.md), [architecture](docs/a4/ARCHITECTURE.md), [AI card](docs/a4/AI_CARD.md), [feedback traceability](docs/a4/FEEDBACK_TRACEABILITY.md), [paper](docs/a4/paper/recall_demo.pdf), [pitch](docs/a4/pitch/Recall_pitch.pptx), [demo](docs/DEMO.md), [viva split](docs/VIVA_SPLIT.md) |
+| Drafts for people | [supervisor email](docs/a4/SUPERVISOR_EMAIL.md), [A4 declaration](docs/a4/AI_TOOL_DECLARATION.md), [self-evaluation](docs/a4/SELF_EVALUATION.md) |
 
 ## What people must do (humans only)
 
-| order | who | task | time |
-|---|---|---|---|
-| 2 | both | print the TA's approval email and the instructor's feedback email to PDF: `docs/submission/approval_ta.pdf` and `approval_instructor.pdf` (replace the placeholders) | 10 min |
-| 3 | Mustafa | after Friday's run: open `eval/slides/eval_results.pptx`, File, Export, PDF, save as `docs/submission/eval_results.pdf` | 5 min |
-| 4 | both | read and sign `docs/submission/ai_tool_declaration.md` | 10 min |
-| 5 | both | study [docs/VIVA_SPLIT.md](docs/VIVA_SPLIT.md): Aleena the backend crash course (2 h), Mustafa the frontend and business one (1.5 h); rehearse DEMO.md out loud once, then `cd backend; python scripts/demo_reset.py` | 4 h |
-| 6 | Mustafa | upload on Google Classroom (SUBMISSION.md, "What we do on submission day") | 15 min |
-| 7 | both | present the demo and the viva on Saturday | |
-
-## Blockers
-
-Details are in [BLOCKERS.md](BLOCKERS.md). B2 (free quota smaller than the evaluation) is closed: the evaluation finished on Friday.
+See the list at the end of [BLOCKERS.md](BLOCKERS.md) (B5) and the final message of the session that wrote this.
