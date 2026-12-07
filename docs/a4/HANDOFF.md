@@ -21,7 +21,7 @@ The plan and rubric are in [`docs/A4_PLAN.md`](../A4_PLAN.md). This file covers 
 - No accuracy tuning on the test set.
 - `GEMINI_EVAL_API_KEY` is for evaluation only and `GEMINI_API_KEY` for the app only. There is no failover between them.
 - Design decisions go in `SPEC.md` → Decisions. D1–D93 are used, so the next one is **D94**. Anything stuck goes in `BLOCKERS.md`.
-- Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (or whichever model Aleena's session runs). PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+- **No Claude co-author lines** (the instructor's rule, 7 December): never add `Co-Authored-By: Claude ...` to a commit or "Generated with Claude Code" to a PR. History was rewritten to remove them, so re-clone the repository first. Claude's use stays disclosed in `docs/a4/AI_TOOL_DECLARATION.md`.
 - Two eval scripts that use `goldload` must never run at once: they reset the same persona users.
 - Do not sign in with passwords on the live site through a browser.
 
