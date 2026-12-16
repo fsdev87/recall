@@ -16,13 +16,13 @@ import { Badge, Button, Card, Empty, EntryLink, ErrorState, InlineError, Loading
 
 function Side({ label, fact, type }: { label: string; fact: AnyFact; type: Conflict["fact_type"] }) {
   return (
-    <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
+    <div className="rounded-lg border border-ink-200 bg-ink-50 p-3">
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-semibold uppercase text-stone-500">{label}</span>
+        <span className="text-sm font-extrabold text-ink-700">{label}</span>
         <FactBadges type={type} fact={fact} />
       </div>
       <FactSummary type={type} fact={fact} />
-      <p className="mt-2 text-xs text-stone-500">
+      <p className="mt-2 text-xs text-ink-500">
         &ldquo;{fact.source_span}&rdquo; · <EntryLink id={fact.entry_id} />
       </p>
     </div>
@@ -58,13 +58,13 @@ function ConflictCard({ conflict, onResolved }: { conflict: Conflict; onResolved
         <Badge tone={conflict.status === "open" ? "red" : "green"}>
           {conflict.status === "open" ? "Open" : conflict.resolution ? RESOLUTION_LABELS[conflict.resolution] : "Resolved"}
         </Badge>
-        <span className="text-sm text-stone-700">
+        <span className="text-sm text-ink-700">
           Two {label}s disagree on the{" "}
           <span className="font-medium">
             {conflict.field === "month_day" ? "date" : humanise(conflict.field).toLowerCase()}
           </span>
         </span>
-        <span className="text-xs text-stone-400">found {formatDateTime(conflict.created_at)}</span>
+        <span className="text-xs text-ink-400">found {formatDateTime(conflict.created_at)}</span>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -100,8 +100,8 @@ function ConflictCard({ conflict, onResolved }: { conflict: Conflict; onResolved
       )}
 
       {editing && editedFact && (
-        <div className="mt-3 rounded-lg border border-indigo-200 p-3">
-          <p className="mb-2 text-sm text-stone-600">
+        <div className="mt-3 rounded-lg border border-brand-200 p-3">
+          <p className="mb-2 text-sm text-ink-600">
             Correct {editing.toUpperCase()}. The edited version is kept and the other is retired. Both stay in history.
           </p>
           <FactEditForm

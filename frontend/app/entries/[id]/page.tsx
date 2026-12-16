@@ -43,7 +43,7 @@ function History({ type, id }: { type: FactType; id: number }) {
   if (history.error) return <ErrorState error={history.error} onRetry={history.reload} />;
   const versions = [...(history.data ?? [])].sort((a, b) => b.version - a.version);
   return (
-    <ol className="mt-3 space-y-2 border-l-2 border-stone-200 pl-3">
+    <ol className="mt-3 space-y-2 border-l-2 border-ink-200 pl-3">
       {versions.map((version) => (
         <li key={version.id} className="text-sm">
           <div className="mb-1 flex flex-wrap items-center gap-1.5">
@@ -51,8 +51,8 @@ function History({ type, id }: { type: FactType; id: number }) {
             <Badge tone={version.status === "confirmed" ? "green" : "gray"}>
               {version.status === "superseded" ? "replaced" : version.status}
             </Badge>
-            {version.change_reason && <span className="text-xs text-stone-500">{REASONS[version.change_reason]}</span>}
-            <span className="text-xs text-stone-400">{formatDateTime(version.created_at)}</span>
+            {version.change_reason && <span className="text-xs text-ink-500">{REASONS[version.change_reason]}</span>}
+            <span className="text-xs text-ink-400">{formatDateTime(version.created_at)}</span>
           </div>
           <div className="opacity-80">
             <FactSummary type={type} fact={version as AnyFact} />
@@ -88,7 +88,7 @@ function FactRow({ type, fact, onChanged }: { type: FactType; fact: AnyFact; onC
       ) : (
         <FactSummary type={type} fact={fact} />
       )}
-      <p className="mt-2 text-xs text-stone-400">from &ldquo;{fact.source_span}&rdquo;</p>
+      <p className="mt-2 text-xs text-ink-400">from &ldquo;{fact.source_span}&rdquo;</p>
       {mode !== "edit" && (
         <div className="mt-2 flex gap-1">
           <Button size="sm" variant="ghost" onClick={() => setMode("edit")}>
@@ -100,7 +100,7 @@ function FactRow({ type, fact, onChanged }: { type: FactType; fact: AnyFact; onC
         </div>
       )}
       {mode === "edit" && (
-        <p className="mt-2 text-xs text-stone-500">Saving keeps the old version in history and may suggest a calendar update.</p>
+        <p className="mt-2 text-xs text-ink-500">Saving keeps the old version in history and may suggest a calendar update.</p>
       )}
       {mode === "history" && <History type={type} id={fact.id} />}
       <InlineError error={error} />
@@ -154,14 +154,14 @@ function EntryView({ entry, reload }: { entry: Entry; reload: () => Promise<void
 
   return (
     <div>
-      <Link href="/entries" className="text-sm text-stone-500 hover:text-stone-800">
+      <Link href="/entries" className="text-sm text-ink-500 hover:text-ink-800">
         ← Timeline
       </Link>
       <header className="mb-6 mt-2 flex flex-wrap items-center gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Entry #{entry.id}</h1>
         <Badge>{humanise(entry.kind)}</Badge>
         <Badge tone={STATUS_TONES[entry.status]}>{entry.status}</Badge>
-        <span className="text-sm text-stone-500">{formatDateTime(entry.recorded_at)}</span>
+        <span className="text-sm text-ink-500">{formatDateTime(entry.recorded_at)}</span>
       </header>
 
       {entry.status === "review" && (
@@ -183,7 +183,7 @@ function EntryView({ entry, reload }: { entry: Entry; reload: () => Promise<void
                 onChange={(event) => setText(event.target.value)}
                 aria-label="Entry text"
               />
-              <p className="mt-2 text-xs text-stone-500">
+              <p className="mt-2 text-xs text-ink-500">
                 Saving extracts again and shows you what changed before anything is replaced.
               </p>
               <div className="mt-3 flex gap-2">
@@ -237,12 +237,12 @@ function EntryView({ entry, reload }: { entry: Entry; reload: () => Promise<void
             )}
           </div>
           {entry.kind === "screenshot" && (
-            <p className="text-xs text-stone-500">Screenshot text cannot be edited. Edit the fields on the right instead.</p>
+            <p className="text-xs text-ink-500">Screenshot text cannot be edited. Edit the fields on the right instead.</p>
           )}
           <InlineError error={error} />
 
           {entry.model && (
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-ink-400">
               Extracted by {entry.model} with prompt {entry.prompt_version}
             </p>
           )}
@@ -256,7 +256,7 @@ function EntryView({ entry, reload }: { entry: Entry; reload: () => Promise<void
                   <Link
                     key={m.id}
                     href={`/people/${m.person_id}`}
-                    className="rounded-full border border-stone-200 bg-white px-3 py-1 text-sm hover:border-indigo-300"
+                    className="rounded-full border border-ink-200 bg-white px-3 py-1 text-sm hover:border-brand-300"
                   >
                     {m.surface_text}
                   </Link>

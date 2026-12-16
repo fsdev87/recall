@@ -43,3 +43,7 @@ eval/.cache/
 
 # Scheduled evaluation run logs (written while the run commits)
 eval/results/logs/
+
+# Impeccable runtime files
+.impeccable/hook.cache.json
+.impeccable/questions/

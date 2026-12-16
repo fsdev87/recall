@@ -8,10 +8,10 @@ import { ApiError } from "@/lib/api";
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-stone-500">{subtitle}</p>}
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-xl text-[15px] text-ink-500">{subtitle}</p>}
       </div>
       {action}
     </header>
@@ -19,15 +19,17 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-stone-200 bg-white p-4 shadow-sm ${className}`}>{children}</div>;
+  return <div className={`rounded-lg border border-ink-200 bg-white p-4 sm:p-5 ${className}`}>{children}</div>;
 }
 
 export function Section({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (
-    <section className="mb-8">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-500">
+    <section className="mb-10">
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold text-ink-900">
         {title}
-        {count !== undefined && <span className="ml-2 font-normal text-stone-400">{count}</span>}
+        {count !== undefined && (
+          <span className="tabular rounded-md bg-ink-200 px-1.5 text-sm font-bold text-ink-700">{count}</span>
+        )}
       </h2>
       {children}
     </section>
@@ -39,10 +41,10 @@ export function Section({ title, count, children }: { title: string; count?: num
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300",
-  secondary: "border border-stone-300 bg-white text-stone-800 hover:bg-stone-50 disabled:text-stone-400",
+  primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 disabled:bg-ink-200 disabled:text-ink-500",
+  secondary: "border border-ink-300 bg-white text-ink-800 hover:border-ink-400 hover:bg-ink-50 disabled:text-ink-400",
   danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300",
-  ghost: "text-stone-600 hover:bg-stone-100 disabled:text-stone-300",
+  ghost: "text-ink-600 hover:bg-ink-100 disabled:text-ink-300",
 };
 
 export function Button({
@@ -54,11 +56,11 @@ export function Button({
   disabled,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean; size?: "sm" | "md" }) {
-  const sizing = size === "sm" ? "px-2.5 py-1 text-xs" : "px-4 py-2 text-sm";
+  const sizing = size === "sm" ? "min-h-8 px-3 py-1 text-[13px]" : "min-h-11 px-5 py-2 text-[15px]";
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed ${sizing} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-bold transition-colors disabled:cursor-not-allowed ${sizing} ${VARIANTS[variant]} ${className}`}
       disabled={disabled || busy}
       {...rest}
     >
@@ -83,18 +85,24 @@ export function Spinner({ small = false }: { small?: boolean }) {
 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-3 py-10 text-sm text-stone-500">
-      <Spinner />
-      <span>{label}...</span>
+    <div className="py-6">
+      <div className="flex items-center gap-3 text-sm font-semibold text-ink-500">
+        <Spinner />
+        <span>{label}...</span>
+      </div>
+      <div className="mt-4 space-y-2" aria-hidden>
+        <div className="h-14 animate-pulse rounded-lg bg-ink-200/70" />
+        <div className="h-14 animate-pulse rounded-lg bg-ink-200/50" />
+      </div>
     </div>
   );
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-stone-300 px-4 py-10 text-center">
-      <p className="font-medium text-stone-700">{title}</p>
-      {children && <div className="mt-1 text-sm text-stone-500">{children}</div>}
+    <div className="rounded-lg bg-ink-100 px-4 py-10 text-center">
+      <p className="text-lg font-extrabold text-ink-800">{title}</p>
+      {children && <div className="mt-1 text-sm text-ink-500">{children}</div>}
     </div>
   );
 }
@@ -115,14 +123,14 @@ export function errorMessage(error: unknown): string {
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   if (error instanceof ApiError && error.notBuilt) {
     return (
-      <div className="rounded-xl border border-stone-200 bg-stone-50 px-4 py-8 text-center">
-        <p className="font-medium text-stone-700">Coming soon</p>
-        <p className="mt-1 text-sm text-stone-500">This part of Recall is not built yet.</p>
+      <div className="rounded-lg border border-ink-200 bg-ink-50 px-4 py-8 text-center">
+        <p className="font-medium text-ink-700">Coming soon</p>
+        <p className="mt-1 text-sm text-ink-500">This part of Recall is not built yet.</p>
       </div>
     );
   }
   return (
-    <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
       <p>{errorMessage(error)}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className="mt-2 font-medium underline underline-offset-2">
@@ -146,13 +154,13 @@ export function InlineError({ error }: { error: unknown }) {
 // ---------- Badges ----------
 
 const TONES = {
-  gray: "bg-stone-100 text-stone-700 ring-stone-200",
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  gray: "bg-ink-100 text-ink-700 ring-ink-200",
+  green: "bg-brand-50 text-brand-700 ring-brand-200",
   amber: "bg-amber-50 text-amber-800 ring-amber-200",
   violet: "bg-violet-50 text-violet-700 ring-violet-200",
   blue: "bg-sky-50 text-sky-700 ring-sky-200",
   red: "bg-red-50 text-red-700 ring-red-200",
-  indigo: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  indigo: "bg-brand-50 text-brand-700 ring-brand-200",
 } as const;
 
 export type Tone = keyof typeof TONES;
@@ -161,7 +169,7 @@ export function Badge({ tone = "gray", children, title }: { tone?: Tone; childre
   return (
     <span
       title={title}
-      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-bold ring-1 ring-inset ${TONES[tone]}`}
     >
       {children}
     </span>
@@ -199,7 +207,7 @@ export function DateUnclear({ phrase }: { phrase?: string | null }) {
 
 export function EntryLink({ id, children }: { id: number; children?: ReactNode }) {
   return (
-    <Link href={`/entries/${id}`} className="text-indigo-700 underline-offset-2 hover:underline">
+    <Link href={`/entries/${id}`} className="text-brand-700 underline-offset-2 hover:underline">
       {children ?? `Entry #${id}`}
     </Link>
   );
@@ -208,7 +216,7 @@ export function EntryLink({ id, children }: { id: number; children?: ReactNode }
 /** The exact words a fact came from. */
 export function SourceQuote({ text, entryId }: { text: string; entryId?: number }) {
   return (
-    <p className="mt-2 border-l-2 border-stone-200 pl-2 text-xs text-stone-500">
+    <p className="mt-2 rounded-md bg-ink-50 px-2.5 py-1.5 text-[13px] text-ink-600" dir="auto">
       &ldquo;{text}&rdquo;
       {entryId !== undefined && (
         <>
@@ -223,14 +231,14 @@ export function SourceQuote({ text, entryId }: { text: string; entryId?: number 
 // ---------- Form fields ----------
 
 export const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded-lg border border-ink-300 bg-white px-3 py-2.5 text-[15px] text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200";
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block text-sm">
-      <span className="mb-1 block font-medium text-stone-700">{label}</span>
+      <span className="mb-1 block font-medium text-ink-700">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-ink-500">{hint}</span>}
     </label>
   );
 }
@@ -246,8 +254,8 @@ export function Tabs<T extends string>({
   onChange: (id: T) => void;
 }) {
   return (
-    <div className="-mx-4 mb-5 overflow-x-auto px-4" role="tablist">
-      <div className="flex min-w-max gap-1 border-b border-stone-200">
+    <div className="-mx-1 mb-6 overflow-x-auto px-1 py-0.5" role="tablist">
+      <div className="flex w-max min-w-full gap-1 rounded-lg bg-ink-100 p-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -255,17 +263,51 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={tab.id === value}
             onClick={() => onChange(tab.id)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
-              tab.id === value
-                ? "border-indigo-600 text-indigo-700"
-                : "border-transparent text-stone-500 hover:text-stone-800"
+            className={`flex-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-bold transition-colors ${
+              tab.id === value ? "bg-white text-brand-700 ring-1 ring-ink-200" : "text-ink-500 hover:text-ink-900"
             }`}
           >
             {tab.label}
-            {tab.count !== undefined && <span className="ml-1.5 text-xs text-stone-400">{tab.count}</span>}
+            {tab.count !== undefined && <span className="tabular ml-1.5 text-xs text-ink-400">{tab.count}</span>}
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+// ---------- Route line ----------
+
+/** Time-ordered things as stops on a line, like a route sign. */
+export function Route({ children }: { children: ReactNode }) {
+  return <ol className="relative">{children}</ol>;
+}
+
+export function Stop({ tone = "brand", children }: { tone?: "brand" | "signal" | "muted"; children: ReactNode }) {
+  const dot = { brand: "border-brand-600 bg-white", signal: "border-ink-900 bg-signal", muted: "border-ink-300 bg-ink-200" };
+  return (
+    <li className="group relative pb-3 pl-9 last:pb-0">
+      <span className="absolute bottom-[-1.25rem] left-[0.6875rem] top-5 w-0.5 bg-brand-300 group-last:hidden" aria-hidden />
+      <span className={`absolute left-1 top-4 h-4 w-4 rounded-full border-[3px] ${dot[tone]}`} aria-hidden />
+      {children}
+    </li>
+  );
+}
+
+/** A date set like a timetable entry: big day, small month. */
+export function DateBlock({ date, tone = "plain" }: { date: string | null; tone?: "plain" | "late" | "soon" }) {
+  const tones = { plain: "bg-ink-100 text-ink-900", late: "bg-red-700 text-white", soon: "bg-signal text-ink-900" };
+  const value = date ? new Date(`${date.slice(0, 10)}T00:00:00`) : null;
+  return (
+    <div className={`tabular flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg leading-none ${tones[tone]}`} aria-hidden>
+      {value ? (
+        <>
+          <span className="text-2xl font-extrabold">{value.getDate()}</span>
+          <span className="mt-0.5 text-xs font-bold">{value.toLocaleDateString("en-GB", { month: "short" })}</span>
+        </>
+      ) : (
+        <span className="text-2xl font-extrabold">?</span>
+      )}
     </div>
   );
 }

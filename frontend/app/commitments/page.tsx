@@ -5,7 +5,7 @@ import { type Commitment, getDashboard, markCommitmentDone, type MemoryEvent } f
 import { daysFromToday, formatDate, formatDateTime, formatTime, personName } from "@/lib/format";
 import { useAction, useLoad } from "@/lib/hooks";
 import { FactBadges } from "@/components/facts";
-import { Badge, Button, Card, DateUnclear, Empty, EntryLink, ErrorState, InlineError, Loading, PageHeader, SourceQuote, Tabs } from "@/components/ui";
+import { Badge, Button, Card, DateBlock, DateUnclear, Empty, EntryLink, ErrorState, InlineError, Loading, PageHeader, SourceQuote, Tabs } from "@/components/ui";
 import Link from "next/link";
 import { Notifications } from "@/components/Notifications";
 
@@ -25,18 +25,19 @@ function CommitmentCard({ commitment, onDone }: { commitment: Commitment; onDone
 
   return (
     <Card>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start gap-4">
+        <DateBlock date={commitment.due_date} tone={due?.tone === "red" ? "late" : due?.tone === "amber" ? "soon" : "plain"} />
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap gap-1.5">
             <FactBadges type="commitment" fact={commitment} />
             {due && <Badge tone={due.tone}>{due.text}</Badge>}
           </div>
-          <p className="font-medium text-stone-900">{commitment.description}</p>
-          <p className="text-sm text-stone-600">
+          <p className="text-lg font-bold leading-snug text-ink-900">{commitment.description}</p>
+          <p className="text-sm text-ink-600">
             {commitment.counterpart && (
               <>
                 {commitment.direction === "i_owe" ? "To " : "From "}
-                <Link href={`/people/${commitment.counterpart.id}`} className="text-indigo-700 hover:underline">
+                <Link href={`/people/${commitment.counterpart.id}`} className="text-brand-700 hover:underline">
                   {personName(commitment.counterpart)}
                 </Link>
                 {" · "}
@@ -51,7 +52,7 @@ function CommitmentCard({ commitment, onDone }: { commitment: Commitment; onDone
             )}
           </p>
           {commitment.state === "done" && commitment.completed_at && (
-            <p className="mt-1 text-xs text-emerald-700">
+            <p className="mt-1 text-xs text-brand-700">
               Done {formatDateTime(commitment.completed_at)}
               {commitment.completed_by_entry_id && (
                 <>
@@ -84,13 +85,15 @@ function CommitmentCard({ commitment, onDone }: { commitment: Commitment; onDone
 function EventCard({ event }: { event: MemoryEvent }) {
   const days = event.event_date ? daysFromToday(event.event_date) : null;
   return (
-    <Card>
+    <Card className="flex items-start gap-4">
+      <DateBlock date={event.event_date} tone={days !== null && days <= 1 ? "soon" : "plain"} />
+      <div className="min-w-0 flex-1">
       <div className="mb-1 flex flex-wrap gap-1.5">
         <FactBadges type="event" fact={event} />
         {days !== null && <Badge>{days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}</Badge>}
       </div>
-      <p className="font-medium text-stone-900">{event.description}</p>
-      <p className="text-sm text-stone-600">
+      <p className="text-lg font-bold leading-snug text-ink-900">{event.description}</p>
+      <p className="text-sm text-ink-600">
         {formatDate(event.event_date)}
         {event.event_time && `, ${formatTime(event.event_time)}`}
         {event.place && ` · ${event.place.name}`}
@@ -100,6 +103,7 @@ function EventCard({ event }: { event: MemoryEvent }) {
         <p className="mt-1 text-xs text-amber-700">Tentative: shown here, but never sent to your calendar.</p>
       )}
       <SourceQuote text={event.source_span} entryId={event.entry_id} />
+      </div>
     </Card>
   );
 }

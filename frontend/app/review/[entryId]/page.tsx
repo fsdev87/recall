@@ -55,7 +55,7 @@ export default function ReviewPage() {
 
 function EntryLinkButton({ id }: { id: number }) {
   return (
-    <Link href={`/entries/${id}`} className="mt-2 inline-block font-medium text-indigo-700 hover:underline">
+    <Link href={`/entries/${id}`} className="mt-2 inline-block font-medium text-brand-700 hover:underline">
       Open the entry
     </Link>
   );
@@ -163,22 +163,22 @@ function ReviewForm({ review }: { review: Review }) {
     return (
       <div className="mx-auto max-w-xl">
         <Card className="text-center">
-          <p className="text-lg font-semibold text-emerald-700">Saved to your memory</p>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="text-lg font-semibold text-brand-700">Saved to your memory</p>
+          <p className="mt-2 text-sm text-ink-600">
             {suggestions > 0
               ? `${plural(suggestions, "calendar reminder")} ${suggestions === 1 ? "is" : "are"} waiting for your approval. Nothing is added to your calendar until you approve it.`
               : "No calendar reminders were needed for this entry."}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {suggestions > 0 && (
-              <Link href="/reminders" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+              <Link href="/reminders" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
                 Review reminders
               </Link>
             )}
-            <Link href={`/entries/${saved.id}`} className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:bg-stone-50">
+            <Link href={`/entries/${saved.id}`} className="rounded-lg border border-ink-300 bg-white px-4 py-2 text-sm font-medium hover:bg-ink-50">
               View entry
             </Link>
-            <Link href="/" className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:bg-stone-50">
+            <Link href="/" className="rounded-lg border border-ink-300 bg-white px-4 py-2 text-sm font-medium hover:bg-ink-50">
               Capture another
             </Link>
           </div>
@@ -223,7 +223,7 @@ function ReviewForm({ review }: { review: Review }) {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="lg:sticky lg:top-20 lg:self-start">
+        <div className="lg:sticky lg:top-6 lg:self-start">
           <OriginalEntry
             text={entry.raw_text}
             audioUrl={review.audio_url ? fileUrl(review.audio_url) : null}
@@ -284,7 +284,7 @@ function ReviewForm({ review }: { review: Review }) {
                       key={key}
                       onMouseEnter={() => setHighlight(original.source_span)}
                       onMouseLeave={() => setHighlight(null)}
-                      className={`rounded-lg border bg-white p-3 ${isRejected || (isRemoved && !isKept) ? "border-stone-200 opacity-60" : "border-stone-200"}`}
+                      className={`rounded-lg border bg-white p-3 ${isRejected || (isRemoved && !isKept) ? "border-ink-200 opacity-60" : "border-ink-200"}`}
                     >
                       <div className="mb-2 flex flex-wrap items-center gap-1.5">
                         <FactBadges type={group.type} fact={fact} />
@@ -316,7 +316,7 @@ function ReviewForm({ review }: { review: Review }) {
                         </div>
                       )}
 
-                      <p className="mt-2 text-xs text-stone-400">from &ldquo;{original.source_span}&rdquo;</p>
+                      <p className="mt-2 text-[13px] text-ink-500" dir="auto">from &ldquo;{original.source_span}&rdquo;</p>
 
                       {editing !== key && (
                         <div className="mt-2 flex gap-1">
@@ -356,7 +356,7 @@ function ReviewForm({ review }: { review: Review }) {
             </Section>
           ))}
 
-          <div className="sticky bottom-0 -mx-4 border-t border-stone-200 bg-stone-50/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0">
+          <div className="sticky bottom-16 -mx-4 border-t border-ink-200 bg-ink-50 px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0">
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 variant="primary"
@@ -369,7 +369,7 @@ function ReviewForm({ review }: { review: Review }) {
                   ? `Confirm ${plural(activeCount, "item")}`
                   : "Confirm all"}
               </Button>
-              <span className="text-xs text-stone-500">Rejected items are dropped. Everything else becomes memory.</span>
+              <span className="text-xs text-ink-500">Rejected items are dropped. Everything else becomes memory.</span>
             </div>
             <InlineError error={error} />
           </div>

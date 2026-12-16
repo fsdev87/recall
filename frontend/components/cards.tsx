@@ -68,12 +68,12 @@ export function SuggestionCard({ suggestion, onChange }: { suggestion: Suggestio
             </Badge>
             {suggestion.recurrence && <Badge>repeats yearly</Badge>}
           </div>
-          <p className="font-medium text-stone-900">{suggestion.title}</p>
-          <p className="text-sm text-stone-600">
+          <p className="font-medium text-ink-900">{suggestion.title}</p>
+          <p className="text-sm text-ink-600">
             {formatDate(suggestion.start_date)}
             {suggestion.all_day ? ", all day" : suggestion.start_time ? `, ${formatTime(suggestion.start_time)}` : ""}
           </p>
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs text-ink-500">
             From {/^[aeiou]/i.test(FACT_LABELS[suggestion.source_fact_type]) ? "an" : "a"}{" "}
             {FACT_LABELS[suggestion.source_fact_type].toLowerCase()}
             {suggestion.entry_id !== null && (
@@ -129,10 +129,10 @@ export function CorrectionCard({ correction, onChange }: { correction: Correctio
         <Badge>{FACT_LABELS[correction.fact_type]}</Badge>
         {correction.status !== "proposed" && <Badge tone={correction.status === "applied" ? "green" : "gray"}>{correction.status}</Badge>}
       </div>
-      <p className="text-sm text-stone-500">&ldquo;{correction.input_text}&rdquo;</p>
-      <p className="mt-2 text-sm text-stone-800">
+      <p className="text-sm text-ink-500">&ldquo;{correction.input_text}&rdquo;</p>
+      <p className="mt-2 text-sm text-ink-800">
         Change the {field} from <span className="font-medium line-through decoration-red-400">{formatValue(correction.old_value)}</span>{" "}
-        to <span className="font-medium text-emerald-700">{formatValue(correction.new_value)}</span>
+        to <span className="font-medium text-brand-700">{formatValue(correction.new_value)}</span>
       </p>
       {correction.status === "proposed" && !done && (
         <div className="mt-3 flex gap-2">
@@ -144,7 +144,7 @@ export function CorrectionCard({ correction, onChange }: { correction: Correctio
           </Button>
         </div>
       )}
-      {done && <p className="mt-2 text-sm text-emerald-700">{done}</p>}
+      {done && <p className="mt-2 text-sm text-brand-700">{done}</p>}
       <InlineError error={error} />
     </Card>
   );

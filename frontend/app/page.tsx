@@ -7,7 +7,8 @@ import { ApiError, createScreenshotEntry, createTextEntry, createVoiceEntry, typ
 import { formatDateTime } from "@/lib/format";
 import { notifyInboxChanged, useAction } from "@/lib/hooks";
 import { type Recording, VoiceRecorder } from "@/components/VoiceRecorder";
-import { Button, Card, Field, InlineError, PageHeader, Tabs, inputClass } from "@/components/ui";
+import { Button, Card, Field, InlineError, PageHeader, Route, Stop, inputClass } from "@/components/ui";
+import { ImageIcon, MicIcon, TypeIcon } from "@/components/icons";
 
 type Mode = "voice" | "text" | "screenshot";
 
@@ -115,25 +116,42 @@ export default function CapturePage() {
       />
 
       <Card>
-        <Tabs<Mode>
-          tabs={[
-            { id: "voice", label: "Voice note" },
-            { id: "text", label: "Type" },
-            { id: "screenshot", label: "Screenshot" },
-          ]}
-          value={mode}
-          onChange={(next) => {
-            setMode(next);
-            clearError();
-            setFailed(null);
-          }}
-        />
+        <div className="mb-5 grid grid-cols-3 gap-2" role="tablist" aria-label="How to capture">
+          {(
+            [
+              { id: "voice", label: "Voice note", icon: MicIcon },
+              { id: "text", label: "Type", icon: TypeIcon },
+              { id: "screenshot", label: "Screenshot", icon: ImageIcon },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === tab.id}
+              onClick={() => {
+                setMode(tab.id);
+                clearError();
+                setFailed(null);
+              }}
+              className={`flex flex-col items-center gap-1.5 rounded-lg border-2 px-2 py-3 text-sm font-bold transition-colors sm:flex-row sm:justify-center ${
+                mode === tab.id
+                  ? "border-brand-600 bg-brand-50 text-brand-800"
+                  : "border-ink-200 text-ink-500 hover:border-ink-300 hover:text-ink-900"
+              }`}
+            >
+              <tab.icon className="h-5 w-5" />
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
         {mode === "voice" && <VoiceRecorder onChange={setRecording} />}
 
         {mode === "text" && (
           <textarea
-            className={`${inputClass} min-h-40`}
+            className={`${inputClass} min-h-40 text-lg`}
+            dir="auto"
             placeholder="I met Ali bhai at the library today. I promised to send him the ML notes by Friday."
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -146,9 +164,9 @@ export default function CapturePage() {
 
         {mode === "screenshot" && (
           <div className="space-y-3">
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-stone-300 px-4 py-8 text-center hover:border-indigo-400">
-              <span className="text-sm font-medium text-stone-700">Choose a poster, invitation, ticket or note</span>
-              <span className="mt-1 text-xs text-stone-500">PNG, JPEG or WebP, up to 10 MB</span>
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-ink-300 px-4 py-8 text-center hover:border-brand-400">
+              <span className="text-sm font-medium text-ink-700">Choose a poster, invitation, ticket or note</span>
+              <span className="mt-1 text-xs text-ink-500">PNG, JPEG or WebP, up to 10 MB</span>
               <input
                 type="file"
                 accept={IMAGE_TYPES.join(",")}
@@ -159,13 +177,13 @@ export default function CapturePage() {
             {imageProblem && <p className="text-sm text-amber-800">{imageProblem}</p>}
             {imagePreview && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imagePreview} alt="Selected screenshot" className="max-h-80 rounded-lg border border-stone-200" />
+              <img src={imagePreview} alt="Selected screenshot" className="max-h-80 rounded-lg border border-ink-200" />
             )}
           </div>
         )}
 
         <details className="mt-4 text-sm">
-          <summary className="cursor-pointer text-stone-500">When did this happen? (optional)</summary>
+          <summary className="cursor-pointer text-ink-500">When did this happen? (optional)</summary>
           <div className="mt-3 max-w-xs">
             <Field
               label="Recorded at"
@@ -186,7 +204,7 @@ export default function CapturePage() {
             {busy === "submit" ? `${busyLabel}...` : "Save and review"}
           </Button>
           {busy === "submit" && (
-            <span className="text-xs text-stone-500">This takes a few seconds, or about a minute if the server was asleep.</span>
+            <span className="text-xs text-ink-500">This takes a few seconds, or about a minute if the server was asleep.</span>
           )}
         </div>
         <InlineError error={error} />
@@ -214,21 +232,23 @@ export default function CapturePage() {
       </Card>
 
       {waiting.length > 0 && (
-        <div className="mt-6">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">Waiting for your review</h2>
-          <ul className="space-y-2">
+        <div className="mt-10">
+          <h2 className="mb-3 text-lg font-extrabold text-ink-900">Waiting for your review</h2>
+          <Route>
             {waiting.slice(0, 5).map((entry) => (
-              <li key={entry.id}>
+              <Stop key={entry.id} tone="signal">
                 <Link
                   href={`/review/${entry.id}`}
-                  className="block rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm hover:border-indigo-300"
+                  className="block rounded-lg border border-ink-200 bg-white px-4 py-3 transition-colors hover:border-brand-500"
                 >
-                  <span className="line-clamp-1 text-stone-800">{entry.raw_text || `${entry.kind} entry`}</span>
-                  <span className="text-xs text-stone-500">{formatDateTime(entry.recorded_at)}</span>
+                  <span className="line-clamp-1 text-ink-900" dir="auto">
+                    {entry.raw_text || `${entry.kind} entry`}
+                  </span>
+                  <span className="tabular text-[13px] text-ink-500">{formatDateTime(entry.recorded_at)}</span>
                 </Link>
-              </li>
+              </Stop>
             ))}
-          </ul>
+          </Route>
         </div>
       )}
     </div>

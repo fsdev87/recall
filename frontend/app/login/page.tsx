@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useState } from "react";
 import { signIn, signUp } from "@/lib/api";
 import { useAuth } from "@/components/AuthGate";
-import { Button, Card, Field, InlineError, inputClass } from "@/components/ui";
+import { Button, Card, Field, InlineError, Route, Stop, inputClass } from "@/components/ui";
 
 function LoginForm() {
   const router = useRouter();
@@ -35,12 +35,28 @@ function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-sm py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{mode === "signin" ? "Sign in to Recall" : "Create your account"}</h1>
-      <p className="mt-1 text-sm text-stone-500">
+    <div className="mx-auto grid max-w-4xl items-start gap-10 py-4 md:grid-cols-2 md:py-10">
+      <div>
+      <h1 className="text-4xl font-extrabold tracking-tight">{mode === "signin" ? "Sign in to Recall" : "Create your account"}</h1>
+      <p className="mt-3 text-lg text-ink-600">
         Your memory is private to your account. Nothing is saved until you review it.
       </p>
-      <Card className="mt-6 p-5">
+      <div className="mt-8">
+        <Route>
+          <Stop>
+            <p className="py-2.5 font-bold">Say it, type it or snap it</p>
+          </Stop>
+          <Stop tone="signal">
+            <p className="py-2.5 font-bold">Check it against your own words</p>
+          </Stop>
+          <Stop>
+            <p className="py-2.5 font-bold">Ask later, with sources</p>
+          </Stop>
+        </Route>
+      </div>
+      </div>
+      <div>
+      <Card className="p-5">
         <form onSubmit={submit} className="space-y-4">
           {mode === "signup" && (
             <Field label="Your name">
@@ -67,11 +83,11 @@ function LoginForm() {
           </Button>
         </form>
       </Card>
-      <p className="mt-4 text-center text-sm text-stone-600">
+      <p className="mt-4 text-center text-sm text-ink-600">
         {mode === "signin" ? "New to Recall?" : "Already have an account?"}{" "}
         <button
           type="button"
-          className="font-medium text-indigo-700 hover:underline"
+          className="font-medium text-brand-700 hover:underline"
           onClick={() => {
             setMode(mode === "signin" ? "signup" : "signin");
             setError(undefined);
@@ -80,6 +96,7 @@ function LoginForm() {
           {mode === "signin" ? "Create an account" : "Sign in"}
         </button>
       </p>
+      </div>
     </div>
   );
 }

@@ -45,9 +45,16 @@ export default function PeoplePage() {
             {shown.map((person) => (
               <li key={person.id}>
                 <Link href={`/people/${person.id}`} className="block h-full">
-                  <Card className="h-full hover:border-indigo-300">
-                    <p className="font-medium text-stone-900">{personName(person)}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-stone-500">
+                  <Card className="flex h-full items-start gap-3 hover:border-brand-500">
+                    <span
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-800 text-lg font-extrabold text-white"
+                      aria-hidden
+                    >
+                      {person.display_name.slice(0, 1).toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                    <p className="text-lg font-bold leading-tight text-ink-900">{personName(person)}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-ink-500">
                       {person.relation && (
                         <>
                           <span>relation</span>
@@ -65,6 +72,7 @@ export default function PeoplePage() {
                           </>
                         ) : null;
                       })()}
+                    </div>
                     </div>
                   </Card>
                 </Link>

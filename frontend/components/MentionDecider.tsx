@@ -76,17 +76,17 @@ export function MentionDecider({
 
   return (
     <div
-      className={`rounded-lg border p-3 ${unresolved && choice.action === null ? "border-amber-300 bg-amber-50/40" : "border-stone-200 bg-white"}`}
+      className={`rounded-lg border p-3 ${unresolved && choice.action === null ? "border-amber-300 bg-amber-50/40" : "border-ink-200 bg-white"}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-stone-900">&ldquo;{mention.surface_text}&rdquo;</span>
+          <span className="font-medium text-ink-900">&ldquo;{mention.surface_text}&rdquo;</span>
           {status}
         </div>
         {!unresolved && (
           <button
             type="button"
-            className="text-xs font-medium text-indigo-700 hover:underline"
+            className="text-xs font-medium text-brand-700 hover:underline"
             onClick={() => set({ action: open ? "keep" : (mention.person_id ? "link" : "new"), personId: mention.person_id ?? undefined })}
           >
             {open ? "Undo change" : "Change"}
@@ -95,7 +95,7 @@ export function MentionDecider({
       </div>
 
       {usedBy.length > 0 && (
-        <p className="mt-1 text-xs text-stone-500">Used in: {usedBy.map(describeFact).join("; ")}</p>
+        <p className="mt-1 text-xs text-ink-500">Used in: {usedBy.map(describeFact).join("; ")}</p>
       )}
 
       {open && unresolved && candidates.length > 0 && (
@@ -113,16 +113,16 @@ export function MentionDecider({
               Ask AI for a hint
             </Button>
           ) : (
-            <p className="rounded-md bg-indigo-50 px-3 py-2 text-indigo-900">
+            <p className="rounded-md bg-brand-50 px-3 py-2 text-brand-900">
               {hint.status === "suggested" ? (
                 <>
                   Hint: maybe <strong>{hint.display_name}</strong>. {hint.reason}{" "}
-                  <span className="text-indigo-700">Clue: &ldquo;{hint.evidence}&rdquo;</span>
+                  <span className="text-brand-700">Clue: &ldquo;{hint.evidence}&rdquo;</span>
                 </>
               ) : (
                 hint.reason
               )}{" "}
-              <span className="text-xs text-indigo-700">You decide; nothing is linked until you choose.</span>
+              <span className="text-xs text-brand-700">You decide; nothing is linked until you choose.</span>
             </p>
           )}
           <InlineError error={hinting.error} />
@@ -138,14 +138,14 @@ export function MentionDecider({
                 key={candidate.person_id}
                 type="button"
                 onClick={() => set({ action: "link", personId: candidate.person_id })}
-                className={`block w-full rounded-lg border px-3 py-2 text-left text-sm ${selected ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-100" : "border-stone-200 bg-white hover:border-indigo-300"}`}
+                className={`block w-full rounded-lg border px-3 py-2 text-left text-sm ${selected ? "border-brand-500 bg-brand-50 ring-2 ring-brand-100" : "border-ink-200 bg-white hover:border-brand-300"}`}
               >
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{personName(candidate)}</span>
                   {candidate.relation && <Badge>{candidate.relation}</Badge>}
                   {candidate.match === "fuzzy" && <Badge tone="amber">similar spelling</Badge>}
                 </span>
-                <span className="mt-0.5 block text-xs text-stone-500">
+                <span className="mt-0.5 block text-xs text-ink-500">
                   {candidate.last_seen ? `Last seen ${formatDate(candidate.last_seen)}` : "Not seen yet"}
                   {candidate.snippet && <> · &ldquo;{candidate.snippet}&rdquo;</>}
                 </span>
@@ -154,7 +154,7 @@ export function MentionDecider({
           })}
 
           <div
-            className={`rounded-lg border px-3 py-2 text-sm ${choice.action === "new" ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-100" : "border-stone-200 bg-white"}`}
+            className={`rounded-lg border px-3 py-2 text-sm ${choice.action === "new" ? "border-brand-500 bg-brand-50 ring-2 ring-brand-100" : "border-ink-200 bg-white"}`}
           >
             <button type="button" className="w-full text-left font-medium" onClick={() => set({ action: "new" })}>
               New person
@@ -191,7 +191,7 @@ export function MentionDecider({
           <button
             type="button"
             onClick={() => set({ action: "ignore" })}
-            className={`block w-full rounded-lg border px-3 py-2 text-left text-sm ${choice.action === "ignore" ? "border-stone-500 bg-stone-100" : "border-stone-200 bg-white hover:border-stone-400"}`}
+            className={`block w-full rounded-lg border px-3 py-2 text-left text-sm ${choice.action === "ignore" ? "border-ink-500 bg-ink-100" : "border-ink-200 bg-white hover:border-ink-400"}`}
           >
             Not a person to remember
           </button>
@@ -199,8 +199,8 @@ export function MentionDecider({
       )}
 
       {shared.length > 0 && choice.action !== "ignore" && (
-        <div className="mt-3 rounded-md bg-stone-50 p-2 text-sm">
-          <p className="mb-1 text-xs font-medium text-stone-600">
+        <div className="mt-3 rounded-md bg-ink-50 p-2 text-sm">
+          <p className="mb-1 text-xs font-medium text-ink-600">
             Two people with this name are in the entry. Which facts are about this one?
           </p>
           {shared.map((link) => {

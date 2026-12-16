@@ -25,11 +25,11 @@ const EXAMPLES = [
 ];
 
 const STYLES: Record<AnswerType, { label: string; tone: Tone; border: string }> = {
-  full: { label: "Answer", tone: "green", border: "border-stone-200" },
+  full: { label: "Answer", tone: "green", border: "border-ink-200" },
   partial: { label: "Partial answer", tone: "amber", border: "border-amber-300" },
-  unknown: { label: "Not in your entries", tone: "gray", border: "border-stone-300 border-dashed" },
+  unknown: { label: "Not in your entries", tone: "gray", border: "border-ink-300 border-dashed" },
   conflict: { label: "Your entries disagree", tone: "red", border: "border-red-300" },
-  clarify: { label: "Which one?", tone: "indigo", border: "border-indigo-300" },
+  clarify: { label: "Which one?", tone: "indigo", border: "border-brand-300" },
   correction_proposed: { label: "Correction proposed", tone: "blue", border: "border-sky-300" },
 };
 
@@ -43,7 +43,7 @@ function withCitationLinks(text: string): ReactNode {
       <Link
         key={index}
         href={`/entries/${match[1]}`}
-        className="mx-0.5 inline-block rounded bg-indigo-50 px-1 align-baseline text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+        className="mx-0.5 inline-block rounded bg-brand-50 px-1 align-baseline text-xs font-medium text-brand-700 hover:bg-brand-100"
       >
         #{match[1]}
       </Link>
@@ -72,7 +72,7 @@ function Waiting() {
   }, []);
   return (
     <div
-      className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm ${slow ? "border-amber-200 bg-amber-50 text-amber-900" : "border-stone-200 bg-white text-stone-500"}`}
+      className={`flex items-center gap-3 rounded-lg border px-4 py-3 text-sm ${slow ? "border-amber-200 bg-amber-50 text-amber-900" : "border-ink-200 bg-white text-ink-500"}`}
       role="status"
     >
       <Spinner />
@@ -102,13 +102,13 @@ function AnswerCard({
   const style = decided ? { ...base, label: decided, tone: (answer.correction?.status === "applied" ? "green" : "gray") as Tone } : base;
 
   return (
-    <div className={`rounded-xl border bg-white p-4 shadow-sm ${style.border}`}>
+    <div className={`rounded-lg border-2 bg-white p-4 sm:p-5 ${style.border}`}>
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         <Badge tone={style.tone}>{style.label}</Badge>
         {answer.intent !== "question" && <Badge>{answer.intent.replace("_", " ")}</Badge>}
       </div>
 
-      <p className="whitespace-pre-wrap text-stone-900">{withCitationLinks(answer.answer)}</p>
+      <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink-900" dir="auto">{withCitationLinks(answer.answer)}</p>
 
       {answer.answer_type === "clarify" && answer.options.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -128,15 +128,15 @@ function AnswerCard({
 
       {answer.citations.length > 0 && (
         <div className="mt-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">Sources</p>
+          <p className="mb-2 text-sm font-extrabold text-ink-900">Sources</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {answer.citations.map((citation) => (
               <Link key={citation.entry_id} href={`/entries/${citation.entry_id}`} className="block">
-                <Card className="h-full p-3 hover:border-indigo-300">
-                  <p className="text-xs text-stone-500">
+                <Card className="h-full p-3 hover:border-brand-300">
+                  <p className="text-xs text-ink-500">
                     Entry #{citation.entry_id} · {formatDateTime(citation.recorded_at)}
                   </p>
-                  <p className="mt-1 line-clamp-3 text-sm text-stone-700">&ldquo;{citation.snippet}&rdquo;</p>
+                  <p className="mt-1 line-clamp-3 text-sm text-ink-700">&ldquo;{citation.snippet}&rdquo;</p>
                 </Card>
               </Link>
             ))}
@@ -144,7 +144,7 @@ function AnswerCard({
         </div>
       )}
 
-      <p className="mt-3 text-xs text-stone-400">
+      <p className="mt-3 text-xs text-ink-400">
         {turn.mode !== "agent" && `${turn.mode} · `}route {answer.route}
         {answer.tools_used.length > 0 && ` · ${answer.tools_used.join(", ")}`} · {(answer.latency_ms / 1000).toFixed(1)} s
       </p>
@@ -186,13 +186,13 @@ export default function AskPage() {
       />
 
       {turns.length === 0 && (
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="mb-6 grid gap-2 sm:grid-cols-2">
           {EXAMPLES.map((example) => (
             <button
               key={example}
               type="button"
               onClick={() => setText(example)}
-              className="rounded-full border border-stone-300 bg-white px-3 py-1 text-sm text-stone-700 hover:border-indigo-400"
+              className="rounded-lg border border-ink-200 bg-white px-4 py-3 text-left text-[15px] font-semibold text-ink-800 transition-colors hover:border-brand-500 hover:bg-brand-50"
             >
               {example}
             </button>
@@ -204,7 +204,7 @@ export default function AskPage() {
         {turns.map((turn) => (
           <div key={turn.id} className="space-y-2">
             <div className="flex justify-end">
-              <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 px-4 py-2 text-sm text-white">
+              <p className="max-w-[85%] rounded-lg rounded-br-sm bg-brand-800 px-4 py-2.5 text-[15px] font-semibold text-white" dir="auto">
                 {turn.question}
               </p>
             </div>
@@ -223,7 +223,7 @@ export default function AskPage() {
       </div>
 
       <form
-        className="sticky bottom-0 -mx-4 mt-6 border-t border-stone-200 bg-stone-50/95 px-4 py-3 backdrop-blur"
+        className="sticky bottom-16 -mx-4 mt-6 border-t border-ink-200 bg-ink-50 px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0"
         onSubmit={(event) => {
           event.preventDefault();
           void send(text);
@@ -241,7 +241,7 @@ export default function AskPage() {
             Ask
           </Button>
         </div>
-        <details className="mt-2 text-xs text-stone-500">
+        <details className="mt-2 text-xs text-ink-500">
           <summary className="cursor-pointer">Answer mode</summary>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <select
