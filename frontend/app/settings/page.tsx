@@ -22,21 +22,21 @@ function EmailSettings() {
     <Section title="Email">
       <Card>
         {!me.auth_enabled || !me.email ? (
-          <p className="text-sm text-stone-600">Email needs an account with an email address.</p>
+          <p className="text-sm text-ink-600">Email needs an account with an email address.</p>
         ) : (
           <>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-ink-600">
               Sent to {me.email}. Reflections go out on Monday mornings for the week before; reminders once a day.
               {!me.mail_enabled && " Email is not set up on this server yet, so both stay in the app for now."}
             </p>
             {(["reflection_email", "reminder_email"] as const).map((key) => (
-              <label key={key} className="mt-3 flex items-center gap-3 text-sm text-stone-800">
+              <label key={key} className="mt-3 flex items-center gap-3 text-sm text-ink-800">
                 <input
                   type="checkbox"
                   checked={me.settings[key]}
                   disabled={busy !== null}
                   onChange={() => toggle(key)}
-                  className="h-4 w-4 rounded border-stone-300"
+                  className="h-4 w-4 rounded border-ink-300"
                 />
                 {key === "reflection_email" ? "Email me my weekly reflection" : "Email me reminders for promises and birthdays"}
               </label>
@@ -66,8 +66,8 @@ function AnchorRow({ anchor, onSaved }: { anchor: Anchor; onSaved: (a: Anchor) =
     <li className="py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-medium capitalize text-stone-900">{anchor.name}</p>
-          <p className="text-xs text-stone-500">
+          <p className="font-medium capitalize text-ink-900">{anchor.name}</p>
+          <p className="text-xs text-ink-500">
             {anchor.date ? formatDate(anchor.date) : "No date set"}
             {anchor.aliases.length > 0 && ` · also "${anchor.aliases.join('", "')}"`}
           </p>
@@ -136,7 +136,7 @@ export default function SettingsPage() {
 
       <Section title="Important dates">
         <Card>
-          <p className="mb-2 text-sm text-stone-600">
+          <p className="mb-2 text-sm text-ink-600">
             Phrases like &ldquo;after Eid&rdquo; or &ldquo;before mids&rdquo; can only become real dates when these are set.
             Until then they stay marked as date unclear. Setting one updates entries still waiting for review.
           </p>
@@ -145,7 +145,7 @@ export default function SettingsPage() {
           ) : anchors.error ? (
             <ErrorState error={anchors.error} onRetry={anchors.reload} />
           ) : (
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-ink-100">
               {(anchors.data ?? []).map((anchor) => (
                 <AnchorRow
                   key={anchor.id}
@@ -160,14 +160,14 @@ export default function SettingsPage() {
 
       <Section title="Processing mode">
         <Card>
-          <p className="font-medium text-stone-900">Cloud mode</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-600">
+          <p className="font-medium text-ink-900">Cloud mode</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-600">
             <li>Voice notes are sent to Groq (Whisper) to be transcribed.</li>
             <li>Text and screenshots are sent to Google Gemini to extract facts and answer questions.</li>
             <li>Your memory is stored in a Supabase Postgres database, encrypted at rest.</li>
             <li>Only approved reminders are written to Google Calendar.</li>
           </ul>
-          <p className="mt-3 text-sm text-stone-600">
+          <p className="mt-3 text-sm text-ink-600">
             This build uses free API tiers, which may use submitted data to improve their models. Use synthetic data only.
             A fully local mode, where audio and text never leave your device, is a planned extension (not in this version).
           </p>
@@ -176,7 +176,7 @@ export default function SettingsPage() {
 
       <Section title="Your data">
         <Card>
-          <p className="text-sm text-stone-600">Download everything Recall stores about you as one JSON file.</p>
+          <p className="text-sm text-ink-600">Download everything Recall stores about you as one JSON file.</p>
           <Button className="mt-3" busy={busy === "export"} onClick={download}>
             Export my data
           </Button>
@@ -184,18 +184,18 @@ export default function SettingsPage() {
 
         <Card className="mt-3 border-red-200">
           <p className="font-medium text-red-800">Delete all my data</p>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-1 text-sm text-ink-600">
             Removes every entry, fact, person, conflict and reminder. Calendar events created by Recall are offered for
             removal in Reminders. This cannot be undone.
           </p>
-          {deleted && <p className="mt-2 text-sm text-emerald-700">All your data was deleted.</p>}
+          {deleted && <p className="mt-2 text-sm text-brand-700">All your data was deleted.</p>}
           {!deleting ? (
             <Button variant="danger" className="mt-3" onClick={() => setDeleting(true)}>
               Delete everything
             </Button>
           ) : (
             <div className="mt-3 space-y-2">
-              <label className="block text-sm text-stone-700">
+              <label className="block text-sm text-ink-700">
                 Type <span className="font-mono font-semibold">DELETE</span> to confirm
                 <input
                   className={`${inputClass} mt-1 max-w-xs`}

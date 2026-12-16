@@ -60,7 +60,7 @@ function PersonLinks({ people }: { people: { id: number; display_name: string; d
       {people.map((person, index) => (
         <span key={person.id}>
           {index > 0 && ", "}
-          <Link href={`/people/${person.id}`} className="text-indigo-700 hover:underline">
+          <Link href={`/people/${person.id}`} className="text-brand-700 hover:underline">
             {personName(person)}
           </Link>
         </span>
@@ -72,8 +72,8 @@ function PersonLinks({ people }: { people: { id: number; display_name: string; d
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex gap-2 text-sm">
-      <span className="w-20 shrink-0 text-stone-500">{label}</span>
-      <span className="text-stone-800">{children}</span>
+      <span className="w-20 shrink-0 text-ink-500">{label}</span>
+      <span className="text-ink-800">{children}</span>
     </div>
   );
 }
@@ -121,7 +121,7 @@ export function FactSummary({ type, fact }: { type: FactType; fact: AnyFact }) {
       const event = fact as MemoryEvent;
       return (
         <div className="space-y-1">
-          <p className="font-medium text-stone-900">{event.description}</p>
+          <p className="font-medium text-ink-900">{event.description}</p>
           <Detail label="When">
             {event.date_resolved && event.event_date ? (
               <>
@@ -145,7 +145,7 @@ export function FactSummary({ type, fact }: { type: FactType; fact: AnyFact }) {
       const commitment = fact as Commitment;
       return (
         <div className="space-y-1">
-          <p className="font-medium text-stone-900">{commitment.description}</p>
+          <p className="font-medium text-ink-900">{commitment.description}</p>
           {commitment.counterpart && (
             <Detail label={commitment.direction === "i_owe" ? "To" : "From"}>
               <PersonLinks people={[commitment.counterpart]} />
@@ -157,7 +157,7 @@ export function FactSummary({ type, fact }: { type: FactType; fact: AnyFact }) {
             ) : commitment.date_phrase ? (
               <DateUnclear phrase={commitment.date_phrase} />
             ) : (
-              <span className="text-stone-400">no date given</span>
+              <span className="text-ink-400">no date given</span>
             )}
           </Detail>
         </div>
@@ -167,7 +167,7 @@ export function FactSummary({ type, fact }: { type: FactType; fact: AnyFact }) {
       const wish = fact as Wish;
       return (
         <div className="space-y-1">
-          <p className="font-medium text-stone-900">{wish.item}</p>
+          <p className="font-medium text-ink-900">{wish.item}</p>
           <Detail label="Who">
             {wish.person ? <PersonLinks people={[wish.person]} /> : <span className="text-amber-700">choose who</span>}
           </Detail>
@@ -179,7 +179,7 @@ export function FactSummary({ type, fact }: { type: FactType; fact: AnyFact }) {
       const date = fact as ImportantDate;
       return (
         <div className="space-y-1">
-          <p className="font-medium text-stone-900">
+          <p className="font-medium text-ink-900">
             {humanise(date.kind)}
             {date.person && (
               <>
@@ -198,7 +198,7 @@ export function FactSummary({ type, fact }: { type: FactType; fact: AnyFact }) {
       const place = fact as Place;
       return (
         <div className="space-y-1">
-          <p className="font-medium text-stone-900">{place.name}</p>
+          <p className="font-medium text-ink-900">{place.name}</p>
           {place.place_type && <Detail label="Type">{place.place_type}</Detail>}
           {place.recommended_by && (
             <Detail label="Tip from">
@@ -214,7 +214,7 @@ export function FactSummary({ type, fact }: { type: FactType; fact: AnyFact }) {
       const printed = typeof item.fields?.date_text === "string" ? (item.fields.date_text as string) : null;
       return (
         <div className="space-y-1">
-          <p className="font-medium text-stone-900">{item.title || "Untitled"}</p>
+          <p className="font-medium text-ink-900">{item.title || "Untitled"}</p>
           <Detail label="Date">
             {item.event_date ? (
               <>

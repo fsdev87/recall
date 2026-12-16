@@ -6,7 +6,7 @@ import { formatDateTime, humanise } from "@/lib/format";
 import { useLoad } from "@/lib/hooks";
 import { CorrectionCard, SuggestionCard } from "@/components/cards";
 import { FACT_LABELS } from "@/components/facts";
-import { Badge, Card, Empty, ErrorState, Loading, PageHeader, Section } from "@/components/ui";
+import { Badge, Card, Empty, ErrorState, Loading, PageHeader, Route, Section, Stop } from "@/components/ui";
 
 export default function InboxPage() {
   const inbox = useLoad(getInbox);
@@ -26,22 +26,22 @@ export default function InboxPage() {
 
       {data.entries.length > 0 && (
         <Section title="Entries to review" count={data.entries.length}>
-          <ul className="space-y-2">
+          <Route>
             {data.entries.map((entry) => (
-              <li key={entry.id}>
+              <Stop key={entry.id} tone="signal">
                 <Link href={`/review/${entry.id}`} className="block">
-                  <Card className="hover:border-indigo-300">
+                  <Card className="hover:border-brand-300">
                     <div className="mb-1 flex items-center gap-2">
                       <Badge>{humanise(entry.kind)}</Badge>
-                      <span className="text-xs text-stone-500">{formatDateTime(entry.recorded_at)}</span>
+                      <span className="text-xs text-ink-500">{formatDateTime(entry.recorded_at)}</span>
                     </div>
-                    <p className="line-clamp-2 text-sm text-stone-800">{entry.raw_text || "No text yet"}</p>
-                    <p className="mt-2 text-sm font-medium text-indigo-700">Review now</p>
+                    <p className="line-clamp-2 text-[15px] text-ink-900" dir="auto">{entry.raw_text || "No text yet"}</p>
+                    <p className="mt-2 text-sm font-extrabold text-brand-700">Review now</p>
                   </Card>
                 </Link>
-              </li>
+              </Stop>
             ))}
-          </ul>
+          </Route>
         </Section>
       )}
 
@@ -61,13 +61,13 @@ export default function InboxPage() {
             {data.conflicts.map((conflict) => (
               <li key={conflict.id}>
                 <Link href={`/conflicts#conflict-${conflict.id}`} className="block">
-                  <Card className="hover:border-indigo-300">
+                  <Card className="hover:border-brand-300">
                     <Badge tone="red">Conflict</Badge>
-                    <p className="mt-1 text-sm text-stone-800">
+                    <p className="mt-1 text-sm text-ink-800">
                       Two {FACT_LABELS[conflict.fact_type].toLowerCase()}s disagree on the{" "}
                       {conflict.field === "month_day" ? "date" : humanise(conflict.field).toLowerCase()}.
                     </p>
-                    <p className="mt-2 text-sm font-medium text-indigo-700">Resolve</p>
+                    <p className="mt-2 text-sm font-medium text-brand-700">Resolve</p>
                   </Card>
                 </Link>
               </li>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { MicIcon } from "./icons";
 import { Button } from "./ui";
 
 /** Picks a format the browser can record: webm/opus on Chrome and Firefox, mp4 on Safari. */
@@ -106,13 +107,14 @@ export function VoiceRecorder({ onChange }: { onChange: (recording: Recording | 
           <button
             type="button"
             onClick={start}
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-600 text-white shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200"
+            className="flex h-28 w-28 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-900/25 ring-8 ring-brand-100 transition-transform hover:scale-105 hover:bg-brand-700 active:scale-95"
             aria-label="Start recording"
           >
-            <MicIcon />
+            <MicIcon className="h-11 w-11" />
           </button>
-          <p className="text-sm text-stone-500">Tap to record a voice note</p>
-          <label className="cursor-pointer text-xs text-indigo-700 hover:underline">
+          <p className="mt-2 text-lg font-extrabold text-ink-900">Tap and tell me what happened</p>
+          <p className="text-sm text-ink-500">English, Urdu or both</p>
+          <label className="cursor-pointer text-xs text-brand-700 hover:underline">
             or upload an audio file
             <input
               type="file"
@@ -126,15 +128,18 @@ export function VoiceRecorder({ onChange }: { onChange: (recording: Recording | 
 
       {state === "recording" && (
         <div className="flex flex-col items-center gap-3 py-6">
-          <button
-            type="button"
-            onClick={stop}
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-red-600 text-white shadow-md hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-200"
-            aria-label="Stop recording"
-          >
-            <span className="h-6 w-6 rounded-sm bg-white" />
-          </button>
-          <p className="flex items-center gap-2 text-sm font-medium text-red-700">
+          <span className="relative flex h-28 w-28">
+            <span className="absolute inset-0 rounded-full bg-red-600 [animation:record-ring_1.4s_cubic-bezier(0.16,1,0.3,1)_infinite]" aria-hidden />
+            <button
+              type="button"
+              onClick={stop}
+              className="relative flex h-28 w-28 items-center justify-center rounded-full bg-red-600 text-white shadow-lg hover:bg-red-700"
+              aria-label="Stop recording"
+            >
+              <span className="h-8 w-8 rounded-md bg-white" />
+            </button>
+          </span>
+          <p className="tabular mt-3 flex items-center gap-2 text-lg font-extrabold text-red-700">
             <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" /> Recording {clock}
           </p>
         </div>
@@ -151,14 +156,5 @@ export function VoiceRecorder({ onChange }: { onChange: (recording: Recording | 
 
       {problem && <p className="text-sm text-amber-800">{problem}</p>}
     </div>
-  );
-}
-
-function MicIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" strokeLinecap="round" />
-    </svg>
   );
 }

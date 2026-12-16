@@ -21,7 +21,7 @@ function ReflectionView({ reflection, onEmailed }: { reflection: Reflection; onE
           <h2 className="text-lg font-semibold">
             {formatDate(content.week_start)} to {formatDate(content.week_end)}
           </h2>
-          <p className="mt-1 text-sm text-stone-600">{content.summary}</p>
+          <p className="mt-1 text-sm text-ink-600">{content.summary}</p>
         </div>
         <div className="flex items-center gap-2">
           <Badge tone={content.generator === "llm" ? "indigo" : "gray"} title="How the sentences were written">
@@ -42,25 +42,25 @@ function ReflectionView({ reflection, onEmailed }: { reflection: Reflection; onE
         </div>
       </div>
       <InlineError error={error} />
-      {reflection.emailed_at && <p className="mt-1 text-xs text-stone-500">Emailed {formatDateTime(reflection.emailed_at)}</p>}
+      {reflection.emailed_at && <p className="mt-1 text-xs text-ink-500">Emailed {formatDateTime(reflection.emailed_at)}</p>}
 
       {content.sections.length === 0 ? (
-        <p className="mt-4 text-sm text-stone-500">Nothing was recorded and confirmed this week.</p>
+        <p className="mt-4 text-sm text-ink-500">Nothing was recorded and confirmed this week.</p>
       ) : (
         <div className="mt-4 space-y-4">
           {content.sections.map((section) => (
             <section key={section.key}>
-              <h3 className="text-sm font-semibold text-stone-800">{section.title}</h3>
+              <h3 className="text-sm font-semibold text-ink-800">{section.title}</h3>
               <ul className="mt-1 space-y-1">
                 {section.sentences.map((sentence, i) => (
-                  <li key={i} className="text-sm text-stone-700">
+                  <li key={i} className="text-sm text-ink-700">
                     {sentence.text}{" "}
                     {sentence.refs.map((ref) =>
                       facts[ref] ? (
                         <Link
                           key={ref}
                           href={`/entries/${facts[ref].entry_id}`}
-                          className="ml-1 text-xs text-indigo-700 hover:underline"
+                          className="ml-1 text-xs text-brand-700 hover:underline"
                           title="Open the entry this comes from"
                         >
                           [source]
@@ -74,7 +74,7 @@ function ReflectionView({ reflection, onEmailed }: { reflection: Reflection; onE
           ))}
         </div>
       )}
-      <p className="mt-5 border-t border-stone-100 pt-3 text-xs text-stone-500">
+      <p className="mt-5 border-t border-ink-100 pt-3 text-xs text-ink-500">
         Built only from facts you confirmed. Counts and dates come from code. Recall never guesses how you or anyone else
         feels.
       </p>

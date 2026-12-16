@@ -1,19 +1,102 @@
 @import "tailwindcss";
 
+/* "Transit wayfinding": signal green for the way, cool green-grey ground, amber only for what waits on you. */
+@theme {
+  --font-sans: var(--font-overpass), var(--font-urdu), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink-50: #f0f4f2;
+  --color-ink-100: #e5ece8;
+  --color-ink-200: #d3ded8;
+  --color-ink-300: #b6c5bd;
+  --color-ink-400: #667a70;
+  --color-ink-500: #52655c;
+  --color-ink-600: #42544b;
+  --color-ink-700: #324239;
+  --color-ink-800: #213027;
+  --color-ink-900: #11201a;
+
+  --color-brand-50: #e7f4ed;
+  --color-brand-100: #cfe9db;
+  --color-brand-200: #a5d7bd;
+  --color-brand-300: #74bd99;
+  --color-brand-400: #3c9b72;
+  --color-brand-500: #188058;
+  --color-brand-600: #0d6a47;
+  --color-brand-700: #095539;
+  --color-brand-800: #08442f;
+  --color-brand-900: #0a3a2b;
+
+  --color-signal: #f4b400;
+}
+
 :root {
   color-scheme: light;
+  accent-color: var(--color-brand-600);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
 }
 
-/* Thin scrollbars for the horizontal nav and tab rows. */
-nav,
+body {
+  font-feature-settings: "kern";
+  caret-color: var(--color-brand-600);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+time,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-ink-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.on-rail :focus-visible {
+  outline-color: var(--color-signal);
+}
+
+a {
+  text-underline-offset: 0.18em;
+}
+
+/* Thin scrollbars for tab rows. */
 [role="tablist"] {
   scrollbar-width: none;
 }
-nav::-webkit-scrollbar,
 [role="tablist"]::-webkit-scrollbar {
   display: none;
+}
+
+@keyframes record-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

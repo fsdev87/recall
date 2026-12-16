@@ -48,7 +48,7 @@ export default function PersonPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/people" className="text-sm text-stone-500 hover:text-stone-800">
+      <Link href="/people" className="text-sm text-ink-500 hover:text-ink-800">
         ← People
       </Link>
 
@@ -83,11 +83,11 @@ export default function PersonPage() {
             </Button>
           </div>
         </div>
-        <p className="mt-3 text-sm text-stone-600">
+        <p className="mt-3 text-sm text-ink-600">
           {p.last_seen ? (
             <>
               Last seen {formatDate(p.last_seen.date)}
-              {p.last_seen.date_is_recording_day && <span className="text-stone-400"> (day the entry was recorded)</span>} ·{" "}
+              {p.last_seen.date_is_recording_day && <span className="text-ink-400"> (day the entry was recorded)</span>} ·{" "}
               <EntryLink id={p.last_seen.entry_id}>source</EntryLink>
             </>
           ) : (
@@ -96,7 +96,7 @@ export default function PersonPage() {
           {" · "}
           {p.meetings_last_30_days.length} meeting{p.meetings_last_30_days.length === 1 ? "" : "s"} in the last 30 days
         </p>
-        {p.notes && <p className="mt-2 text-sm text-stone-700">{p.notes}</p>}
+        {p.notes && <p className="mt-2 text-sm text-ink-700">{p.notes}</p>}
       </header>
 
       {panel === "edit" && <EditPanel person={p} onDone={done} onCancel={() => setPanel(null)} />}
@@ -107,7 +107,7 @@ export default function PersonPage() {
 
       <Section title="Important dates" count={p.important_dates.length}>
         {p.important_dates.length === 0 ? (
-          <p className="text-sm text-stone-400">None recorded.</p>
+          <p className="text-sm text-ink-400">None recorded.</p>
         ) : (
           <div className="space-y-2">
             {p.important_dates.map((d) => (
@@ -124,7 +124,7 @@ export default function PersonPage() {
 
       <Section title="Open commitments" count={p.open_commitments.length}>
         {p.open_commitments.length === 0 ? (
-          <p className="text-sm text-stone-400">None open.</p>
+          <p className="text-sm text-ink-400">None open.</p>
         ) : (
           <div className="space-y-2">
             {p.open_commitments.map((c) => (
@@ -133,7 +133,7 @@ export default function PersonPage() {
                   <FactBadges type="commitment" fact={c} />
                 </div>
                 <p className="font-medium">{c.description}</p>
-                <p className="text-sm text-stone-600">{c.due_date ? `due ${formatDate(c.due_date)}` : "no due date"}</p>
+                <p className="text-sm text-ink-600">{c.due_date ? `due ${formatDate(c.due_date)}` : "no due date"}</p>
                 <SourceQuote text={c.source_span} entryId={c.entry_id} />
               </Card>
             ))}
@@ -143,7 +143,7 @@ export default function PersonPage() {
 
       <Section title="Wishes" count={p.wishes.length}>
         {p.wishes.length === 0 ? (
-          <p className="text-sm text-stone-400">None recorded.</p>
+          <p className="text-sm text-ink-400">None recorded.</p>
         ) : (
           <div className="space-y-2">
             {p.wishes.map((w) => (
@@ -152,7 +152,7 @@ export default function PersonPage() {
                   <FactBadges type="wish" fact={w} />
                 </div>
                 <p className="font-medium">{w.item}</p>
-                {w.note && <p className="text-sm text-stone-600">{w.note}</p>}
+                {w.note && <p className="text-sm text-ink-600">{w.note}</p>}
                 <SourceQuote text={w.source_span} entryId={w.entry_id} />
               </Card>
             ))}
@@ -162,7 +162,7 @@ export default function PersonPage() {
 
       <Section title="Recent interactions" count={p.recent_interactions.length}>
         {p.recent_interactions.length === 0 ? (
-          <p className="text-sm text-stone-400">No events with this person yet.</p>
+          <p className="text-sm text-ink-400">No events with this person yet.</p>
         ) : (
           <div className="space-y-2">
             {p.recent_interactions.map((e) => (
@@ -171,7 +171,7 @@ export default function PersonPage() {
                   <FactBadges type="event" fact={e} />
                 </div>
                 <p className="font-medium">{e.description}</p>
-                <p className="text-sm text-stone-600">
+                <p className="text-sm text-ink-600">
                   {e.event_date ? formatDate(e.event_date) : "date unclear"}
                   {e.event_time && `, ${formatTime(e.event_time)}`}
                   {e.place && ` · ${e.place.name}`}
@@ -189,7 +189,7 @@ export default function PersonPage() {
             {p.recommended_places.map((place) => (
               <Card key={place.id}>
                 <p className="font-medium">{place.name}</p>
-                {place.note && <p className="text-sm text-stone-600">{place.note}</p>}
+                {place.note && <p className="text-sm text-ink-600">{place.note}</p>}
                 <SourceQuote text={place.source_span} entryId={place.entry_id} />
               </Card>
             ))}
@@ -198,11 +198,11 @@ export default function PersonPage() {
       )}
 
       <Section title="Mentioned in" count={p.mentions.length}>
-        <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white">
+        <ul className="divide-y divide-ink-100 rounded-lg border border-ink-200 bg-white">
           {p.mentions.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
               <span>
-                &ldquo;{m.surface_text}&rdquo; <span className="text-stone-400">· {formatDateTime(m.recorded_at)}</span>
+                &ldquo;{m.surface_text}&rdquo; <span className="text-ink-400">· {formatDateTime(m.recorded_at)}</span>
               </span>
               <EntryLink id={m.entry_id} />
             </li>
@@ -292,7 +292,7 @@ function MergePanel({ person, onDone, onCancel }: { person: PersonDetail; onDone
 
   return (
     <Card className="mb-6">
-      <p className="mb-3 text-sm text-stone-600">
+      <p className="mb-3 text-sm text-ink-600">
         Merge another person into <span className="font-medium">{personName(person)}</span>. Their mentions, facts and
         nicknames move here. Use this only when both are the same real person.
       </p>
@@ -357,7 +357,7 @@ function SplitPanel({ person, onCancel }: { person: PersonDetail; onCancel: () =
 
   return (
     <Card className="mb-6">
-      <p className="mb-3 text-sm text-stone-600">
+      <p className="mb-3 text-sm text-ink-600">
         Two different people were treated as one. Pick the mentions that belong to the other person.
       </p>
       <ul className="mb-3 space-y-1">
@@ -376,7 +376,7 @@ function SplitPanel({ person, onCancel }: { person: PersonDetail; onCancel: () =
                   })
                 }
               />
-              &ldquo;{m.surface_text}&rdquo; <span className="text-stone-400">{formatDateTime(m.recorded_at)}</span>
+              &ldquo;{m.surface_text}&rdquo; <span className="text-ink-400">{formatDateTime(m.recorded_at)}</span>
               <EntryLink id={m.entry_id} />
             </label>
           </li>
@@ -419,22 +419,22 @@ function Overview({ overview: o }: { overview: PersonOverview }) {
     <Card className="mb-6">
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <p className="text-xs uppercase tracking-wide text-stone-500">Met</p>
+          <p className="text-sm font-bold text-ink-500">Met</p>
           <p className="text-lg font-semibold">
             {o.times_met} time{o.times_met === 1 ? "" : "s"}
           </p>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-ink-500">
             {o.first_seen ? `First recorded ${formatDate(o.first_seen)}` : "No meeting recorded yet"} · named in{" "}
             {o.entries_mentioning} entr{o.entries_mentioning === 1 ? "y" : "ies"}
           </p>
         </div>
         <div className="sm:col-span-2">
-          <p className="text-xs uppercase tracking-wide text-stone-500">Meetings, last 6 months</p>
+          <p className="text-sm font-bold text-ink-500">Meetings, last 6 months</p>
           <div className="mt-1 flex h-14 items-end gap-2" role="img" aria-label="Meetings per month">
             {o.meetings_by_month.map((m) => (
               <div key={m.month} className="flex flex-1 flex-col items-center gap-1" title={`${m.count} in ${month(m.month)}`}>
-                <div className="w-full rounded-t bg-indigo-400" style={{ height: `${(m.count / most) * 36}px` }} />
-                <span className="text-[10px] text-stone-500">{month(m.month)}</span>
+                <div className="w-full rounded-t bg-brand-400" style={{ height: `${(m.count / most) * 36}px` }} />
+                <span className="text-[10px] text-ink-500">{month(m.month)}</span>
               </div>
             ))}
           </div>
@@ -443,7 +443,7 @@ function Overview({ overview: o }: { overview: PersonOverview }) {
       <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         {o.next_important_date && (
           <p>
-            <span className="text-stone-500">Next date: </span>
+            <span className="text-ink-500">Next date: </span>
             {humanise(o.next_important_date.kind)} on {formatDate(o.next_important_date.date)} (in{" "}
             {o.next_important_date.days_until} day{o.next_important_date.days_until === 1 ? "" : "s"}) ·{" "}
             <EntryLink id={o.next_important_date.entry_id}>source</EntryLink>
@@ -451,17 +451,17 @@ function Overview({ overview: o }: { overview: PersonOverview }) {
         )}
         {o.places_together.length > 0 && (
           <p>
-            <span className="text-stone-500">Places together: </span>
+            <span className="text-ink-500">Places together: </span>
             {o.places_together.map((pl) => `${pl.name} (${pl.count})`).join(", ")}
           </p>
         )}
         {o.seen_with.length > 0 && (
           <p>
-            <span className="text-stone-500">Often with: </span>
+            <span className="text-ink-500">Often with: </span>
             {o.seen_with.map((w, i) => (
               <span key={w.id}>
                 {i > 0 && ", "}
-                <Link className="text-indigo-700 hover:underline" href={`/people/${w.id}`}>
+                <Link className="text-brand-700 hover:underline" href={`/people/${w.id}`}>
                   {personName(w)}
                 </Link>{" "}
                 ({w.count})
@@ -471,7 +471,7 @@ function Overview({ overview: o }: { overview: PersonOverview }) {
         )}
         {o.upcoming_plans.length > 0 && (
           <p>
-            <span className="text-stone-500">Coming up: </span>
+            <span className="text-ink-500">Coming up: </span>
             {o.upcoming_plans
               .map((e) => `${e.description}${e.modality === "tentative" ? " (maybe)" : ""}, ${e.event_date ? formatDate(e.event_date) : "date unclear"}`)
               .join("; ")}
@@ -479,7 +479,7 @@ function Overview({ overview: o }: { overview: PersonOverview }) {
         )}
         {o.kept_commitments.length > 0 && (
           <p>
-            <span className="text-stone-500">Promises kept: </span>
+            <span className="text-ink-500">Promises kept: </span>
             {o.kept_commitments.map((c) => c.description).join("; ")}
           </p>
         )}

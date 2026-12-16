@@ -27,7 +27,7 @@ export function Notifications() {
   return (
     <Card className="mb-5 border-amber-200 bg-amber-50/40">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-stone-800">Reminders for today ({items.length})</h2>
+        <h2 className="text-sm font-semibold text-ink-800">Reminders for today ({items.length})</h2>
         <Button size="sm" variant="ghost" busy={busy === "all"} onClick={() => dismiss()}>
           Dismiss all
         </Button>
@@ -37,7 +37,7 @@ export function Notifications() {
           <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
             <span className="flex items-center gap-2">
               <Badge tone={KIND[n.kind].tone}>{KIND[n.kind].label}</Badge>
-              <span className="text-stone-800">{n.title.replace(/\d{4}-\d{2}-\d{2}/, (d) => formatDate(d))}</span>
+              <span className="text-ink-800">{n.title.replace(/\d{4}-\d{2}-\d{2}/, (d) => formatDate(d))}</span>
             </span>
             <Button size="sm" variant="ghost" busy={busy === `read-${n.id}`} onClick={() => dismiss(n.id)}>
               Dismiss

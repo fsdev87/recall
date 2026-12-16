@@ -6,7 +6,7 @@ import { type Entry, type EntryStatus, listEntries } from "@/lib/api";
 import { formatDateTime, humanise, plural } from "@/lib/format";
 import { DELETED_KEY, useAction, useLoad } from "@/lib/hooks";
 import { STATUS_TONES } from "@/components/facts";
-import { Badge, Button, Card, Empty, ErrorState, InlineError, Loading, PageHeader } from "@/components/ui";
+import { Badge, Button, Card, Empty, ErrorState, InlineError, Loading, PageHeader, Route, Stop } from "@/components/ui";
 
 const PAGE = 20;
 
@@ -75,14 +75,14 @@ export default function TimelinePage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Timeline" subtitle="Every entry, newest first. Open one to see what was remembered from it." />
       {deleted && (
-        <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">
+        <p className="mb-4 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-900" role="status">
           Entry #{deleted} was deleted with everything that came only from it. Any calendar event it created is
           offered for removal in <Link href="/reminders" className="font-medium underline">Reminders</Link>.
         </p>
       )}
       {entries.length === 0 ? (
         <Empty title="No entries yet">
-          <Link href="/" className="text-indigo-700 hover:underline">
+          <Link href="/" className="text-brand-700 hover:underline">
             Capture your first moment
           </Link>
         </Empty>
@@ -90,31 +90,31 @@ export default function TimelinePage() {
         <div className="space-y-6">
           {days.map(({ day, entries: list }) => (
             <section key={day}>
-              <h2 className="mb-2 text-sm font-semibold text-stone-500">{day}</h2>
-              <ul className="space-y-2">
+              <h2 className="mb-3 text-lg font-extrabold text-ink-900">{day}</h2>
+              <Route>
                 {list.map((entry) => {
                   const facts = factCount(entry);
                   return (
-                    <li key={entry.id}>
+                    <Stop key={entry.id} tone={entry.status === "review" ? "signal" : entry.status === "failed" ? "muted" : "brand"}>
                       <Link href={entry.status === "review" ? `/review/${entry.id}` : `/entries/${entry.id}`} className="block">
-                        <Card className="hover:border-indigo-300">
+                        <Card className="hover:border-brand-300">
                           <div className="mb-1 flex flex-wrap items-center gap-1.5">
                             <Badge>{humanise(entry.kind)}</Badge>
                             <Badge tone={STATUS_TONES[entry.status]}>{STATUS_LABELS[entry.status]}</Badge>
-                            <span className="text-xs text-stone-400">
+                            <span className="text-xs text-ink-400">
                               {formatDateTime(entry.recorded_at)} · #{entry.id}
                             </span>
                           </div>
-                          <p className="line-clamp-2 text-sm text-stone-800">{entry.raw_text || "No text"}</p>
+                          <p className="line-clamp-2 text-[15px] text-ink-900" dir="auto">{entry.raw_text || "No text"}</p>
                           {entry.status === "committed" && (
-                            <p className="mt-1 text-xs text-stone-500">{facts ? plural(facts, "fact") : "nothing extracted"}</p>
+                            <p className="mt-1 text-xs text-ink-500">{facts ? plural(facts, "fact") : "nothing extracted"}</p>
                           )}
                         </Card>
                       </Link>
-                    </li>
+                    </Stop>
                   );
                 })}
-              </ul>
+              </Route>
             </section>
           ))}
           {!done && (
