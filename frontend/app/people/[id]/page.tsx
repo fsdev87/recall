@@ -410,7 +410,7 @@ function SplitPanel({ person, onCancel }: { person: PersonDetail; onCancel: () =
   );
 }
 
-/** F8 (A4): a summary of the relationship as recorded. Counts come from the API, never from a model. */
+/** A summary of the relationship as recorded. Counts come from the API, never from a model. */
 function Overview({ overview: o }: { overview: PersonOverview }) {
   const most = Math.max(1, ...o.meetings_by_month.map((m) => m.count));
   const month = (key: string) =>

@@ -1,4 +1,4 @@
-"""Conflict detection (SPEC 6.6). Code finds them. It never picks a side (R6)."""
+"""Conflict detection. Code finds them. It never picks a side."""
 
 import datetime as dt
 import logging

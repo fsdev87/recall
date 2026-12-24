@@ -1,4 +1,4 @@
-"""Guards for SPEC section 9 and rule R3."""
+"""Guards for the route list and the calendar rule."""
 
 import ast
 import re
@@ -10,20 +10,66 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 BACKEND = Path(__file__).resolve().parents[1]
-def spec_endpoints() -> set[tuple[str, str]]:
-    spec = (BACKEND.parent / "SPEC.md").read_text(encoding="utf-8")
-    section = spec.split("## 9. API", 1)[1].split("## 10.", 1)[0]
-    found = re.findall(r"`(GET|POST|PATCH|PUT|DELETE) (/[^\s`?]*)", section)
-    return {(method, re.sub(r"\{[^}]+\}", "{}", path)) for method, path in found}
+EXPECTED_ROUTES = {
+    ("GET", "/anchors"),
+    ("PUT", "/anchors/{}"),
+    ("POST", "/ask"),
+    ("POST", "/auth/login"),
+    ("GET", "/auth/me"),
+    ("PUT", "/auth/me/settings"),
+    ("POST", "/auth/signup"),
+    ("GET", "/commitments"),
+    ("POST", "/commitments/{}/done"),
+    ("GET", "/conflicts"),
+    ("POST", "/conflicts/{}/resolve"),
+    ("POST", "/corrections/{}/apply"),
+    ("POST", "/corrections/{}/dismiss"),
+    ("GET", "/dashboard"),
+    ("GET", "/entries"),
+    ("POST", "/entries/screenshot"),
+    ("POST", "/entries/text"),
+    ("POST", "/entries/voice"),
+    ("DELETE", "/entries/{}"),
+    ("GET", "/entries/{}"),
+    ("PATCH", "/entries/{}"),
+    ("GET", "/entries/{}/audio"),
+    ("POST", "/entries/{}/commit"),
+    ("GET", "/entries/{}/image"),
+    ("POST", "/entries/{}/mentions/{}/hint"),
+    ("POST", "/entries/{}/retry"),
+    ("GET", "/entries/{}/review"),
+    ("GET", "/export"),
+    ("PATCH", "/facts/{}/{}"),
+    ("GET", "/facts/{}/{}/history"),
+    ("GET", "/health"),
+    ("GET", "/inbox"),
+    ("POST", "/jobs/reminders"),
+    ("POST", "/jobs/weekly-reflections"),
+    ("DELETE", "/me/data"),
+    ("GET", "/notifications"),
+    ("POST", "/notifications/read-all"),
+    ("POST", "/notifications/{}/read"),
+    ("GET", "/people"),
+    ("GET", "/people/{}"),
+    ("PATCH", "/people/{}"),
+    ("POST", "/people/{}/merge"),
+    ("POST", "/people/{}/split"),
+    ("GET", "/reflections"),
+    ("POST", "/reflections"),
+    ("POST", "/reflections/{}/email"),
+    ("GET", "/suggestions"),
+    ("POST", "/suggestions/{}/approve"),
+    ("POST", "/suggestions/{}/dismiss"),
+}
 
 
-def test_routes_are_exactly_spec_section_9():
+def test_routes_are_exactly_the_expected_ones():
     actual = {
         (method.upper(), re.sub(r"\{[^}]+\}", "{}", path))
         for path, operations in app.openapi()["paths"].items()
         for method in operations
     }
-    assert actual == spec_endpoints()
+    assert actual == EXPECTED_ROUTES
 
 
 def test_no_endpoint_is_a_stub():

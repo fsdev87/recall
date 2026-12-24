@@ -379,7 +379,7 @@ function ReviewForm({ review }: { review: Review }) {
   );
 }
 
-/** B4 (A4): send a failed entry through its pipeline again, then reload the page. */
+/** Send a failed entry through its pipeline again, then reload the page. */
 function RetryButton({ id }: { id: number }) {
   const { busy, error, run } = useAction();
   return (

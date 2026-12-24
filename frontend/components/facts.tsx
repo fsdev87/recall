@@ -78,7 +78,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The badges that say what kind of fact this is (SPEC section 8). */
+/** The badges that say what kind of fact this is. */
 export function FactBadges({ type, fact }: { type: FactType; fact: AnyFact }) {
   switch (type) {
     case "event": {

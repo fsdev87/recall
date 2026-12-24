@@ -1,4 +1,4 @@
-"""Facts and their versions (R4).
+"""Facts and their versions.
 
 A change is always a new row that supersedes the old one. This is the only module that changes a fact's
 values after extraction, so the history stays complete.
@@ -23,7 +23,7 @@ _PERSON_FIELDS = ("person_id", "counterpart_person_id", "recommended_by_person_i
 
 
 def current(model) -> ColumnElement[bool]:
-    """SPEC 5: current = confirmed and not superseded. Everything that answers or displays uses this.
+    """Current = confirmed and not superseded. Everything that answers or displays uses this.
 
     A pending or rejected successor does not hide the confirmed fact it would replace.
     """

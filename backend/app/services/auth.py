@@ -1,4 +1,4 @@
-"""Sign-in (D89): scrypt password hashes and signed bearer tokens (HS256 JWT, standard library only)."""
+"""Sign-in: scrypt password hashes and signed bearer tokens (HS256 JWT, standard library only)."""
 
 import base64
 import hashlib

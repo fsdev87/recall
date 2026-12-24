@@ -1,4 +1,4 @@
-"""Accounts (D89): sign up, sign in, the current user and their notification settings."""
+"""Accounts: sign up, sign in, the current user and their notification settings."""
 
 import threading
 import time

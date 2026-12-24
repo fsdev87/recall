@@ -17,12 +17,12 @@ def _token(request: Request) -> str | None:
     header = request.headers.get("authorization", "")
     if header.lower().startswith("bearer "):
         return header[7:].strip()
-    # <audio> and <img> cannot send headers, so file routes also accept ?token= (D89).
+    # <audio> and <img> cannot send headers, so file routes also accept ?token=.
     return request.query_params.get("token")
 
 
 def current_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> uuid.UUID:
-    """The signed-in user. With no AUTH_SECRET (tests, evaluation, local runs) it is the demo user."""
+    """The signed-in user. With no AUTH_SECRET (tests, local runs) it is the demo user."""
     settings = get_settings()
     if not settings.auth_enabled:
         return settings.demo_user_id

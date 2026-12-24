@@ -1,4 +1,4 @@
-"""Upload storage backends (D88)."""
+"""Upload storage backends."""
 
 import pytest
 

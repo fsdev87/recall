@@ -14,7 +14,7 @@ FactStatus = Literal["pending", "confirmed", "rejected", "superseded"]
 ChangeReason = Literal["extraction", "user_edit", "correction", "entry_edit"]
 
 
-# ---------- SPEC 6.2: what the LLM may propose. Phrases only, never dates. ----------
+# ---------- What the LLM may propose. Phrases only, never dates. ----------
 
 
 class Proposed(BaseModel):
@@ -210,7 +210,7 @@ class FactLink(BaseModel):
     type: Literal["event", "place", "commitment", "wish", "important_date"]
     id: int
     role: Literal["person", "recommended_by", "counterpart"]
-    # Two same-name people in one entry and code cannot tell whose fact this is: the user says (R5).
+    # Two same-name people in one entry and code cannot tell whose fact this is: the user says.
     shared: bool = False
 
 
@@ -304,7 +304,7 @@ class NextDate(BaseModel):
 
 
 class PersonOverview(BaseModel):
-    """F8 (A4): counted by code from current facts."""
+    """F8: counted by code from current facts."""
 
     first_seen: dt.date | None
     times_met: int
@@ -370,7 +370,7 @@ class AskIn(BaseModel):
     mode: Literal["agent", "sql_only", "rag_only"] = "agent"
 
 
-# ---------- Review (SPEC 6.5) and edits ----------
+# ---------- Review and edits ----------
 
 FactType = Literal["event", "place", "commitment", "wish", "important_date", "screenshot_item"]
 Category = Literal[

@@ -1,4 +1,4 @@
-"""R3: the one place that can write to the calendar, and only when the user approves."""
+"""The one place that can write to the calendar, and only when the user approves."""
 
 import datetime as dt
 import logging
@@ -71,7 +71,7 @@ def approve_suggestion(db: DB, user_id: UserId, suggestion_id: int):
 
     row.status, row.calendar_event_id = "created", event_id
     if row.action == "delete" and row.entry_id is None:
-        row.title = "Deleted event"  # its entry is gone, so its content goes too (R9)
+        row.title = "Deleted event"  # its entry is gone, so its content goes too
     audit.record(db, user_id, "user", "suggestion.approved", "suggestion", row.id, after={"action": row.action})
     db.commit()
     return row

@@ -29,7 +29,7 @@ def reciprocal_rank_fusion(rankings: list[list[int]], k: int = 60) -> list[int]:
 
 
 def _filters(user_id: uuid.UUID, start: dt.date | None, end: dt.date | None, person_id: int | None) -> list:
-    # Only reviewed entries are searchable (R2).
+    # Only reviewed entries are searchable.
     conditions = [Entry.user_id == user_id, Entry.status == "committed"]
     if start or end:
         tz = get_settings().tz

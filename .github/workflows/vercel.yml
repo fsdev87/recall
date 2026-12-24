@@ -1,7 +1,7 @@
 name: vercel
 
 # Production deploy on push to main, preview deploy (with a PR comment) on pull requests from this repo.
-# Vercel's own git integration is switched off for this project (DEPLOYMENT.md), so this is the only path.
+# Vercel's own git integration is switched off for this project, so this is the only path.
 on:
   push:
     branches: [main]

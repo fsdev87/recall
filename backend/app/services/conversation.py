@@ -1,4 +1,4 @@
-"""The input box: a question goes to the read-only agent, a correction becomes a proposal (SPEC 6.7)."""
+"""The input box: a question goes to the read-only agent, a correction becomes a proposal."""
 
 import datetime as dt
 import time

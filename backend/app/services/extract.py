@@ -13,11 +13,11 @@ from app.services.calls import record_call
 log = logging.getLogger("recall.extract")
 
 PROMPT_VERSION = "extract_v3"  # the rules plus few-shot examples
-ZERO_SHOT_VERSION = "extract_v3_zero"  # the rules alone, the baseline in SPEC 11
+ZERO_SHOT_VERSION = "extract_v3_zero"  # the rules alone, kept as a baseline
 
 
 class InvalidExtraction(Exception):
-    """Both attempts failed validation. SPEC 6.2: fail the entry and keep the raw output."""
+    """Both attempts failed validation. Fail the entry and keep the raw output."""
 
     def __init__(self, raw_outputs: list[str]):
         super().__init__("the extraction was invalid twice")

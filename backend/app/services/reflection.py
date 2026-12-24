@@ -1,4 +1,4 @@
-"""F7 weekly reflection (D90).
+"""F7 weekly reflection.
 
 Code chooses every fact, date and count; the model only words them. Each sentence must cite the
 facts it uses, may not add numbers or dates that are not in those facts, and may not say anything
@@ -34,7 +34,7 @@ SECTIONS = {
     "wishes": "Wishes you noted",
     "places": "Places you noted",
 }
-# Words about inner states, health, personality or relationship quality (SPEC 10, "No inferences").
+# Words about inner states, health, personality or relationship quality.
 INFERENCE_WORDS = re.compile(
     r"\b(happy|happier|happiest|sad|sadly|upset|angry|anger|lonely|loneliness|stress(ed|ful)?|anxious|anxiety|"
     r"depress\w*|worried|worry|mood|emotion\w*|feel(s|ing|ings)?|felt|love[sd]?|hate[sd]?|close(r|st)? (friend|bond)|"

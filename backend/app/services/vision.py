@@ -1,4 +1,4 @@
-"""Reading a screenshot (SPEC 6.8): Gemini vision, or the OCR + text LLM baseline behind SCREENSHOT_ENGINE."""
+"""Reading a screenshot: Gemini vision, or the OCR + text LLM baseline behind SCREENSHOT_ENGINE."""
 
 import json
 from dataclasses import dataclass
@@ -14,7 +14,7 @@ from app.services import llm, ocr
 from app.services.calls import record_call
 
 Engine = Literal["vlm", "ocr"]
-VLM_PROMPT, OCR_PROMPT = "vision_v2", "ocr_v2"  # v2 (A4): appointment, receipt, contact
+VLM_PROMPT, OCR_PROMPT = "vision_v2", "ocr_v2"  # v2: appointment, receipt, contact
 
 # Only the bytes decide the type. A filename or content type from the client proves nothing.
 _SIGNATURES = (

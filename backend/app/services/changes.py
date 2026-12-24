@@ -12,7 +12,7 @@ from app.services.review import Committed
 
 
 def after_commit(db: Session, done: Committed) -> None:
-    """SPEC 6.5: runs in the commit's transaction."""
+    """Runs in the commit's transaction."""
     for item in [fact for fact in done.confirmed if isinstance(fact, ScreenshotItem)]:
         done.confirmed += screenshots.confirm_event(db, item)
     touched = {facts.key(fact): fact for fact in [*done.confirmed, *done.retired]}

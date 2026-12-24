@@ -1,4 +1,4 @@
-"""Review and commit (SPEC 6.5). The only place pending facts become confirmed (R2)."""
+"""Review and commit. The only place pending facts become confirmed."""
 
 import datetime as dt
 import uuid

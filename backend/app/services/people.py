@@ -1,4 +1,4 @@
-"""Person edits, merge and split (SPEC 6.4 step 5). Only the user does these (R5), and none loses a fact."""
+"""Person edits, merge and split. Only the user does these, and none loses a fact."""
 
 import uuid
 
@@ -134,7 +134,7 @@ def merge(db: Session, user_id: uuid.UUID, person_id: int, other_id: int) -> Per
     now_theirs = facts_of_person(db, person_id, only_current=True)
     for fact in now_theirs:
         suggestions.sync(db, fact)
-    conflicts.detect(db, user_id, now_theirs)  # two birthdays may now be one person's (R6)
+    conflicts.detect(db, user_id, now_theirs)  # two birthdays may now be one person's
     return person
 
 

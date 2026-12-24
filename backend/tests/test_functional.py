@@ -1,7 +1,6 @@
-"""Functional API tests (SPEC 11): every endpoint group in section 9 and every rule R1 to R9.
+"""Functional API tests : every endpoint group and every rule.
 
 They go through HTTP only. The providers are faked, and in-memory SQLite stands in for Postgres.
-`eval/scripts/functional_pass_rate.py` reports the pass rate.
 """
 
 import datetime as dt
@@ -297,7 +296,7 @@ def test_delete_everything(client, meeting):
     assert client.get("/entries").json() == [] and client.get("/people").json() == []
 
 
-# ---------- Rules R1 to R9 (SPEC 2) ----------
+# ---------- Rules ----------
 
 
 def test_r1_code_resolves_dates_and_the_model_cannot_supply_them(client, capture, scripted_extraction):

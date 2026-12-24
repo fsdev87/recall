@@ -1,4 +1,4 @@
-"""D96: Urdu or Hindi script is transliterated to Roman Urdu, checked by code, before extraction."""
+"""Urdu or Hindi script is transliterated to Roman Urdu, checked by code, before extraction."""
 
 import json
 

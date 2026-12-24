@@ -1,4 +1,4 @@
-"""OCR for the screenshot baseline (SPEC 6.8). Evaluation only: not installed in the deployed image.
+"""OCR for the screenshot baseline. Optional: not installed in the deployed image.
 
 Uses the Tesseract program if there is one, otherwise RapidOCR (pip, requirements-dev.txt).
 """

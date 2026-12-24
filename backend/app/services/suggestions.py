@@ -1,4 +1,4 @@
-"""Calendar suggestions (SPEC 6.9). Decides what to offer. Never calls the calendar (R3)."""
+"""Calendar suggestions. Decides what to offer. Never calls the calendar."""
 
 import uuid
 

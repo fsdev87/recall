@@ -1,4 +1,4 @@
-"""SPEC section 5, table for table. See SPEC "Decisions" for nullability choices."""
+"""Database tables."""
 
 import datetime as dt
 import uuid
@@ -40,7 +40,7 @@ MODALITIES = ("happened", "planned", "tentative", "cancelled")
 DIRECTIONS = ("i_owe", "owed_to_me")
 COMMITMENT_STATES = ("open", "done", "cancelled")
 DATE_KINDS = ("birthday", "anniversary", "other")
-CATEGORIES = (  # A4 added appointment, receipt, contact
+CATEGORIES = (  # screenshot categories
     "event_poster", "invitation", "ticket", "appointment", "recipe", "note", "receipt", "contact", "other"
 )
 FACT_TYPES = ("event", "place", "commitment", "wish", "important_date", "screenshot_item")
@@ -67,7 +67,7 @@ class Created:
     )
 
 
-# sort_order keeps inherited columns first in the table, in SPEC order.
+# sort_order keeps inherited columns first in the table, in declaration order.
 class Owned:
     id: Mapped[int] = mapped_column(primary_key=True, sort_order=-30)
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -76,7 +76,7 @@ class Owned:
 
 
 class Fact(Owned, Created):
-    """The columns common to every fact. An edit is a new row that supersedes the old one (R4)."""
+    """The columns common to every fact. An edit is a new row that supersedes the old one."""
 
     entry_id: Mapped[int] = mapped_column(
         ForeignKey("entries.id", ondelete="CASCADE"), index=True, sort_order=-28
@@ -102,7 +102,7 @@ class User(Created, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(Text)
-    # A4 (D89): sign-in. Eval personas and the A3 demo user may have no email or password.
+    # Sign-in. Accounts made before sign-in may have no email or password.
     email: Mapped[str | None] = mapped_column(Text, unique=True)
     password_hash: Mapped[str | None] = mapped_column(Text)
     # {"reflection_email": bool, "reminder_email": bool, "email_to": str | None}
@@ -191,7 +191,7 @@ class Person(Owned, Created, Base):
 
 class PersonAlias(Base):
     __tablename__ = "person_aliases"
-    # Deliberately not unique: one alias may point to several people (R5).
+    # Deliberately not unique: one alias may point to several people.
     __table_args__ = (
         one_of("person_aliases", "source", ALIAS_SOURCES),
         Index("ix_person_aliases_user_alias", "user_id", "alias_normalised"),
@@ -372,7 +372,7 @@ class CalendarSuggestion(Owned, Created, Base):
         one_of("calendar_suggestions", "status", SUGGESTION_STATUSES),
     )
 
-    # Nullable: a delete suggestion has to outlive the entry it came from (R9).
+    # Nullable: a delete suggestion has to outlive the entry it came from.
     entry_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id", ondelete="SET NULL"), index=True)
     source_fact_type: Mapped[str] = mapped_column(Text)
     source_fact_id: Mapped[int]
@@ -433,12 +433,12 @@ class Call(Created, Base):
     tokens_out: Mapped[int | None]
     cost_usd: Mapped[float | None] = mapped_column(Numeric(12, 8, asdecimal=False))
     ok: Mapped[bool]
-    # A4: the exception type of a failed call (never its message, which can hold user text).
+    # The exception type of a failed call (never its message, which can hold user text).
     error: Mapped[str | None] = mapped_column(Text)
 
 
 class StoredFile(Created, Base):
-    """Upload bytes when STORAGE_BACKEND=database (D88). Owned through the entry that names the file."""
+    """Upload bytes when STORAGE_BACKEND=database. Owned through the entry that names the file."""
 
     __tablename__ = "stored_files"
 
@@ -449,7 +449,7 @@ class StoredFile(Created, Base):
 
 
 class Reflection(Owned, Created, Base):
-    """F7: one weekly reflection, built from confirmed facts only (D90)."""
+    """F7: one weekly reflection, built from confirmed facts only."""
 
     __tablename__ = "reflections"
     __table_args__ = (Index("ux_reflections_user_week", "user_id", "week_start", unique=True),)

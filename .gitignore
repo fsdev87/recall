@@ -10,7 +10,6 @@ secrets/
 !package.json
 !package-lock.json
 !frontend/tsconfig.json
-!eval/results/*.json
 
 # Python
 __pycache__/
@@ -38,12 +37,15 @@ uploads/
 *.flac
 
 .DS_Store
-eval/.cache/
-!eval/datasets/*.json
 
 # Scheduled evaluation run logs (written while the run commits)
-eval/results/logs/
 
 # Impeccable runtime files
 .impeccable/hook.cache.json
 .impeccable/questions/
+
+# Local assistant and tool files
+frontend/AGENTS.md
+CLAUDE.md
+AGENTS.md
+.impeccable/

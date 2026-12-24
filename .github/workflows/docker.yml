@@ -1,6 +1,6 @@
 name: docker
 
-# Builds both images and starts the whole system with Docker Compose (rubric C2/C4), then checks that
+# Builds both images and starts the whole system with Docker Compose, then checks that
 # the API answers, the database migrated, and the web app serves its pages. No secrets are needed:
 # Compose runs its own Postgres and the app runs without model keys.
 on:

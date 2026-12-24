@@ -1,4 +1,4 @@
-"""Deleting an entry (R9). Offers calendar deletions as suggestions and never calls the calendar (R3)."""
+"""Deleting an entry. Offers calendar deletions as suggestions and never calls the calendar."""
 
 from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.orm import Session

@@ -1,4 +1,4 @@
-"""SPEC v2 initial schema: every table in section 5, the demo user and the anchor names.
+"""Initial schema: every table, the demo user and the anchor names.
 
 Revision ID: 0001_v2
 """

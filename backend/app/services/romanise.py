@@ -1,4 +1,4 @@
-"""Urdu or Hindi script → Roman Urdu before extraction (A4, D96).
+"""Urdu or Hindi script → Roman Urdu before extraction.
 
 Whisper writes pure Urdu speech in Urdu script, sometimes in Hindi script. Everything after transcription
 (the extraction prompt and its examples, the rule that every source span appears in the entry text, the

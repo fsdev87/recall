@@ -1,4 +1,4 @@
-"""Screenshots (SPEC 6.8): pending fields for review, then one planned event once the user confirms."""
+"""Screenshots: pending fields for review, then one planned event once the user confirms."""
 
 import logging
 

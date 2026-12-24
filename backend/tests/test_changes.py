@@ -1,4 +1,4 @@
-"""P3: conflicts, corrections, calendar approvals, merge and split, deletion, export (SPEC 6.6 to 6.9)."""
+"""P3: conflicts, corrections, calendar approvals, merge and split, deletion, export."""
 
 import datetime as dt
 import json
@@ -148,7 +148,7 @@ def test_two_birthdays_of_one_person_conflict(client, two_birthdays):
 def test_only_the_user_resolves_a_conflict(client, db, two_birthdays, resolution, kept):
     from app.models import ImportantDate
 
-    assert sorted(d.day for d in current_rows(db, ImportantDate)) == [5, 6]  # R6: nothing was picked
+    assert sorted(d.day for d in current_rows(db, ImportantDate)) == [5, 6]  # Nothing was picked
     response = client.post(f"/conflicts/{two_birthdays[0].id}/resolve", json={"resolution": resolution})
     assert response.json()["status"] == "resolved"
     assert sorted(d.day for d in current_rows(db, ImportantDate)) == kept
@@ -221,7 +221,7 @@ def test_wednesday_not_tuesday(client, db, says, google, meeting):
     before, after = rows(db, CalendarSuggestion)
     assert (before.status, after.action, after.status) == ("stale", "update", "suggested")
     assert after.calendar_event_id == before.calendar_event_id
-    assert google.writes == ["insert"]  # R3: the update waits for approval
+    assert google.writes == ["insert"]  # The update waits for approval
 
     approve(client, after.id)
     assert len(google.events) == 1
@@ -380,7 +380,7 @@ def test_a_failed_classifier_falls_back_to_question(monkeypatch):
     assert intent.classify("I sent them").intent == "question"
 
 
-# ---------- Suggestions and approval (6.9, R3) ----------
+# ---------- Suggestions and approval ----------
 
 
 def test_approving_twice_creates_one_event(client, google, meeting):
@@ -567,7 +567,7 @@ def test_person_edit_can_register_an_initial(client, db, remember):
     assert edited["relation"] == "cousin" and "h" in edited["aliases"]
 
 
-# ---------- Deletion and privacy (R9) ----------
+# ---------- Deletion and privacy ----------
 
 
 def test_deleting_an_entry_offers_its_event_for_deletion(client, db, google, remember, meeting):

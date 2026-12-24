@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     database_url: str = ""
     groq_api_key: str = ""
     gemini_api_key: str = ""
-    # The evaluation harness's own key (D74). The app never reads it; eval swaps it in at startup.
+    # The second Gemini key for offline scripts. The app never reads it.
     gemini_eval_api_key: str = ""
     google_service_account_json: str = ""
     google_calendar_id: str = ""
@@ -41,26 +41,26 @@ class Settings(BaseSettings):
     # "today" and "last Tuesday" depend on the user's wall clock, not on UTC.
     app_timezone: str = "Asia/Karachi"
     upload_dir: Path = BACKEND_DIR / "uploads"
-    # "ocr" is the baseline in SPEC 6.8 and needs requirements-dev.txt.
+    # "ocr" is the baseline engine and needs requirements-dev.txt.
     screenshot_engine: Literal["vlm", "ocr"] = "vlm"
     # An API request cannot wait long. Evaluation runs raise both and switch the cache on.
     llm_max_attempts: int = 4
     llm_max_wait_s: float = 15
     llm_cache_dir: Path | None = None
 
-    # Sign-in (D89). With no AUTH_SECRET the API runs as the demo user: tests, evaluation, local development.
+    # Sign-in. With no AUTH_SECRET the API runs as the demo user: tests and local development.
     # Production sets it, and then every request needs a token.
     auth_secret: str = ""
     auth_token_days: int = 14
     allow_signup: bool = True
 
-    # Uploads (D88): local | database | supabase.
+    # Uploads: local | database | supabase.
     storage_backend: Literal["local", "database", "supabase"] = "local"
     supabase_url: str = ""
     supabase_service_key: str = ""
     storage_bucket: str = "recall-uploads"
 
-    # Email for F6 reminders and F7 reflections (D90). Unset: nothing is sent, the app shows them instead.
+    # Email for F6 reminders and F7 reflections. Unset: nothing is sent, the app shows them instead.
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""

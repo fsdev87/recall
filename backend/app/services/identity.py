@@ -1,4 +1,4 @@
-"""Identity resolution (SPEC 6.4). Proposes only: it never creates, merges or guesses a person (R5)."""
+"""Identity resolution. Proposes only: it never creates, merges or guesses a person."""
 
 import re
 import unicodedata
@@ -31,7 +31,7 @@ NOT_PEOPLE = frozenset(
     "main mein mujhe mujh mera meri hum humein woh wo".split()
 )
 FUZZY_THRESHOLD = 90
-# Context only ranks candidates. It never turns an ambiguous name into a link (R5).
+# Context only ranks candidates. It never turns an ambiguous name into a link.
 RELATION_BONUS, HONORIFIC_BONUS, CO_MENTION_BONUS, PLACE_BONUS = 0.5, 0.25, 0.2, 0.1
 
 _RELATION_FILLER = frozenset("a an the my mine his her their our of from at in with mera meri mere ka ki ke se".split())
@@ -106,7 +106,7 @@ def relation_words(text: str | None) -> set[str]:
 
 @dataclass(frozen=True)
 class Context:
-    """The rest of the entry a name appears in (SPEC 6.4 step 3)."""
+    """The rest of the entry a name appears in."""
 
     names: frozenset[str] = frozenset()  # normalised
     places: frozenset[str] = frozenset()  # casefolded
@@ -247,7 +247,7 @@ def delete_person(db: Session, person: Person) -> None:
 
 
 def delete_unreferenced_people(db: Session, person_ids: set[int]) -> None:
-    """After an entry is deleted (R9), drop people nothing refers to, unless the user wrote notes on them."""
+    """After an entry is deleted, drop people nothing refers to, unless the user wrote notes on them."""
     for person_id in person_ids:
         unreferenced = db.scalar(
             select(Person).where(

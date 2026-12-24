@@ -1,4 +1,4 @@
-"""Accounts (D89): sign-up, sign-in, tokens, and isolation between users."""
+"""Accounts: sign-up, sign-in, tokens, and isolation between users."""
 
 import pytest
 

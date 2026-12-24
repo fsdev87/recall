@@ -1,4 +1,4 @@
-"""Outgoing email for reflections (F7) and reminders (F6), over SMTP with TLS (D90).
+"""Outgoing email for reflections (F7) and reminders (F6), over SMTP with TLS.
 
 Off until SMTP_HOST and MAIL_FROM are set; the app then shows the same content on screen. Every send is
 logged in `calls` (kind "email"), without the address or the body.

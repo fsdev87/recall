@@ -191,7 +191,7 @@ def test_anchor_dates_come_from_user_anchors(db, user_id, make_entry):
     assert db.scalar(select(Event.event_date)) == dt.date(2026, 11, 26)
 
 
-# ---------- Deletion (R9) ----------
+# ---------- Deletion ----------
 
 
 def test_delete_entry_is_real_and_only_offers_calendar_deletes(db, user_id, make_entry, make_person):

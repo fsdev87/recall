@@ -385,7 +385,7 @@ def resolve(
     anchors: Iterable[Anchor] = (),
     time_phrase: str | None = None,
 ) -> Resolution:
-    """SPEC 6.3. If it cannot be pinned to a day, resolved is False and nothing is guessed."""
+    """If it cannot be pinned to a day, resolved is False and nothing is guessed."""
     day, method = _resolve_day(phrase, recorded_at, prefer, anchors)
     return Resolution(day, resolve_time(time_phrase) or resolve_time(phrase), day is not None, method)
 
@@ -414,7 +414,7 @@ def resolve_correction(
     return resolve_date(phrase, now, prefer, anchors)
 
 
-# ---------- Dates and times as printed on posters and tickets (SPEC 6.8) ----------
+# ---------- Dates and times as printed on posters and tickets ----------
 
 _TO = r"\s*(?:-|–|—|to|till|until|&|and)\s*"
 
@@ -528,7 +528,7 @@ def resolve_period(phrase: str, now: dt.datetime, prefer: Prefer = "past") -> tu
 def resolve_time_range(
     phrase: str, now: dt.datetime, prefer: Prefer = "past", anchors: Iterable[Anchor] = ()
 ) -> tuple[dt.date | None, dt.date | None] | None:
-    """SPEC 7.2: the time phrase of a question as inclusive bounds. None in a bound means open."""
+    """The time phrase of a question as inclusive bounds. None in a bound means open."""
 
     def span(text: str) -> tuple[dt.date, dt.date] | None:
         named, day = _anchor_day(text, anchors)

@@ -1,4 +1,4 @@
-"""Corrections and status updates (SPEC 6.7).
+"""Corrections and status updates.
 
 The LLM picks a target from facts that code read, and names a field. Code checks the choice, resolves
 dates and people, and stores a proposal. Only the user's confirmation applies it, as a new version.
@@ -134,7 +134,7 @@ def propose(db: Session, user_id: uuid.UUID, text: str, names: list[str], now: d
             found = identity.resolve_question_name(db, user_id, name, text)
         if len(found) == 1 and found[0].match == "exact":
             people.add(found[0].person_id)
-        elif found:  # R5
+        elif found:
             labels = [f"{c.display_name} ({c.disambiguator})" if c.disambiguator else c.display_name for c in found]
             options = [c.model_dump(include={"display_name", "disambiguator"}) | {"id": c.person_id} for c in found]
             question = (
@@ -210,7 +210,7 @@ def _old_value_mismatch(fact, target: Target) -> str | None:
 
 
 def patch(db: Session, fact, target: Target, text: str, now: dt.datetime, anchors) -> tuple:
-    """(fact, column, value). Dates, times and people are worked out here, never by the model (R1)."""
+    """(fact, column, value). Dates, times and people are worked out here, never by the model."""
     field, new = target.field, (target.new or "").strip()
     fact_type = facts.TYPE_OF[type(fact)]
     if not new:
@@ -365,7 +365,7 @@ _CHANGED = re.compile(r"\b(?:postpone\w*|moved|reschedul\w*|instead|changed|dela
 
 
 def propose_status_updates(db: Session, entry: Entry) -> list[PendingCorrection]:
-    """SPEC 6.5: an entry's "I already sent those notes" becomes a proposal on the matching commitment."""
+    """An entry's "I already sent those notes" becomes a proposal on the matching commitment."""
     extracted = audit.latest(db, entry.user_id, "entry", entry.id, "entry.extracted")
     updates = ((extracted.after or {}) if extracted else {}).get("status_updates") or []
     named = set(
@@ -402,7 +402,7 @@ def propose_status_updates(db: Session, entry: Entry) -> list[PendingCorrection]
         if isinstance(target, Event):
             field = "modality"
         row = store(db, target, field, value, update["source_span"])
-        # There is no column for the entry it came from. Deletion (R9) and completed_by_entry_id need it.
+        # There is no column for the entry it came from. Deletion and completed_by_entry_id need it.
         audit.record(db, entry.user_id, "system", "correction.proposed", "correction", row.id, after={"entry_id": entry.id})
         proposed.append(row)
     return proposed
@@ -411,7 +411,7 @@ def propose_status_updates(db: Session, entry: Entry) -> list[PendingCorrection]
 _STOP = frozenset("a an the to of my his her their those that this it i he she they him them already just ko ne".split())
 
 
-# F9 (A4): past forms, synonyms and Roman Urdu verbs map to one word, so "returned the book", "gave back
+# Past forms, synonyms and Roman Urdu verbs map to one word, so "returned the book", "gave back
 # the book" and "kitaab wapas kar di" all meet "return the book".
 _SAME = {
     "sent": "send", "bheji": "send", "bheja": "send", "bhej": "send", "emailed": "send", "mailed": "send",
@@ -457,7 +457,7 @@ def best_match(update: dict, targets: list, named: set[int]):
             scored.append((score + (NAMED_BONUS if named & ids else 0), target))
     scored.sort(key=lambda row: -row[0])
     if not scored:
-        # F9 (A4): "Gave Ali his thing back" with only one open promise to Ali is that promise. Only when the
+        # F9: "Gave Ali his thing back" with only one open promise to Ali is that promise. Only when the
         # update names the person and they have exactly one candidate, so nothing is guessed between two.
         theirs = [t for t in targets if named and {p.id for p in people_of(t)} & named]
         return theirs[0] if len(theirs) == 1 and len(named) == 1 else None

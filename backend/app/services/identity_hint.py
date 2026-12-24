@@ -1,4 +1,4 @@
-"""F3 (A4): an optional model hint for an ambiguous name. The user still decides (R5).
+"""F3: an optional model hint for an ambiguous name. The user still decides.
 
 The rule-based resolver (identity.py) never links an ambiguous name. When the user asks, the model sees
 the entry and a few earlier lines about each candidate and may point at one, with a clue copied word for

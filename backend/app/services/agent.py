@@ -1,7 +1,7 @@
-"""Question agent (SPEC 7).
+"""Question agent.
 
 The model picks read-only tools and words the answer. The tools do all the counting and date work on
-current facts only (R1, R2). The model can only use dates and person ids that a tool gave it in the
+current facts only. The model can only use dates and person ids that a tool gave it in the
 same question, so it cannot compute a date or guess which Hamza is meant.
 """
 
@@ -137,7 +137,7 @@ def _within(day: dt.date | None, start: dt.date | None, end: dt.date | None) -> 
     return bool(day) and (not start or day >= start) and (not end or day <= end)
 
 
-# ---------- Tools (SPEC 7.3) ----------
+# ---------- Tools ----------
 
 
 def resolve_person(db: Session, user_id: uuid.UUID, name: str, question: str = "") -> dict:
@@ -379,9 +379,9 @@ def fact_history(
     *,
     today: dt.date | None = None,
 ) -> dict:
-    """F4 (A4): what the user originally said, and every later change, oldest first.
+    """F4: what the user originally said, and every later change, oldest first.
 
-    Facts are versioned (R4): a correction is a new row that supersedes the old one, so the first version
+    Facts are versioned: a correction is a new row that supersedes the old one, so the first version
     is what was first recorded. An edited entry keeps its earlier texts in entry_revisions.
     """
     today = today or dates.today()
@@ -696,7 +696,7 @@ _NEGATED = re.compile(r"\bnot\b|n't\b|\bno\b|\bnahi\b", re.IGNORECASE)
 
 
 def fix_weekdays(answer: str) -> str:
-    """R1: a weekday beside a full date is the calendar's, whatever the model wrote."""
+    """A weekday beside a full date is the calendar's, whatever the model wrote."""
 
     def right(match: re.Match) -> str:
         try:
@@ -709,12 +709,12 @@ def fix_weekdays(answer: str) -> str:
 
 
 def admits_a_gap(answer: str) -> bool:
-    """An answer that says part of it is missing is a partial answer, marker or not (R7)."""
+    """An answer that says part of it is missing is a partial answer, marker or not."""
     return any(_MISSING.search(s) and _NEGATED.search(s) for s in re.split(r"(?<=[.!?])\s+|\n", answer))
 
 
 def keep_valid_citations(answer: str, evidence: set[int]) -> tuple[str, list[int]]:
-    """SPEC 7.4: citations that did not come from a tool result are dropped."""
+    """Citations that did not come from a tool result are dropped."""
     kept: list[int] = []
 
     def rewrite(match: re.Match) -> str:
@@ -737,7 +737,7 @@ def route_of(used: list[str], mode: str) -> str:
 
 
 def log_route(mode: str, route: str, used: list[str], latency_ms: int, version: str) -> None:
-    """One row per answer: route, tools in order and total latency (SPEC 7.4)."""
+    """One row per answer: route, tools in order and total latency."""
     log.info("ask mode=%s route=%s tools=%s latency_ms=%s", mode, route, ",".join(used), latency_ms)
     with record_call(f"ask:{mode}:{route}:{','.join(used)}", prompt_version=version) as stats:
         stats.latency_ms = latency_ms
@@ -841,7 +841,7 @@ def answer_question(
             for index, (call, result) in enumerate(zip(calls, results, strict=True)):
                 if result.get("status") == "ambiguous":
                     del used[before + index + 1 :]  # as if the later calls of this turn never ran
-                    # R5: ask, whatever the model would have picked.
+                    # Ask, whatever the model would have picked.
                     options = result["options"]
                     labels = [_label(option) for option in options]
                     if len(labels) == 1:
@@ -881,7 +881,7 @@ def answer_question(
                 and {c["a"]["entry_id"], c["b"]["entry_id"]} & set(cited)
             ]
             for conflict in touched:
-                # R6: code shows both values, whichever one the model chose to mention.
+                # Code shows both values, whichever one the model chose to mention.
                 a, b = conflict["a"], conflict["b"]
                 answer += (
                     f"\nYour entries disagree on the {_DISAGREE.get(conflict['field'], conflict['field'])}: "

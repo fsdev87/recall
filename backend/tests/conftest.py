@@ -113,7 +113,7 @@ def logged_calls(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
-    """Gemini fails at once unless a test fakes it: the agent's speculative first call (D78) must never
+    """Gemini fails at once unless a test fakes it: the agent's speculative first call must never
     reach Google from a test. Not a transient error, so nothing waits on backoff."""
 
     class Offline:

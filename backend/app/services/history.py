@@ -51,7 +51,7 @@ def mentions(db: Session, user_id: uuid.UUID, person_id: int) -> list[dict]:
 
 
 def overview(db: Session, user_id: uuid.UUID, person_id: int, today: dt.date, past: list) -> dict:
-    """F8 (A4): the richer profile. Every number is counted here from current facts, never by a model."""
+    """F8: the richer profile. Every number is counted here from current facts, never by a model."""
     meetings = [(event, day) for event, day, _ in past if day]
     by_month = Counter(day.strftime("%Y-%m") for _, day in meetings)
     months = []

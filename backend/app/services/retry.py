@@ -18,7 +18,7 @@ _waited_lock = threading.Lock()
 
 
 def waited_s() -> float:
-    """Seconds slept in backoff so far, in every thread. Evaluation subtracts it from wall time (D78)."""
+    """Seconds slept in backoff so far, in every thread. Lets timings exclude it."""
     return _waited
 
 

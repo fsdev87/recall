@@ -56,7 +56,7 @@ def apply_suggestion(suggestion: CalendarSuggestion, key: str | None = None) -> 
     `key` identifies the fact across its versions, so one fact can never get two events.
     """
     if suggestion.status != "approved":
-        raise PermissionError("only an approved suggestion may write to the calendar (R3)")
+        raise PermissionError("only an approved suggestion may write to the calendar")
     if not is_configured():
         raise RuntimeError("Google Calendar is not configured")
     event_id = suggestion.calendar_event_id

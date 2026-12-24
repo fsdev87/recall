@@ -1,4 +1,4 @@
-"""A4: accounts (D89), stored uploads (D88), weekly reflections (D90), reminder notifications, call errors.
+"""Accounts, stored uploads, weekly reflections, reminder notifications, call errors.
 
 Revision ID: 0002_a4
 Revises: 0001_v2
@@ -22,7 +22,7 @@ CATEGORIES = ("event_poster", "invitation", "ticket", "appointment", "recipe", "
 
 
 def upgrade() -> None:
-    # F5 (A4): more screenshot categories.
+    # More screenshot categories.
     op.drop_constraint("ck_screenshot_items_category", "screenshot_items", type_="check")
     allowed = ", ".join(f"'{c}'" for c in CATEGORIES)
     op.create_check_constraint("ck_screenshot_items_category", "screenshot_items", f"category IN ({allowed})")

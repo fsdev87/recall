@@ -19,7 +19,7 @@ export function useAuth(): AuthState {
   return useContext(AuthContext);
 }
 
-/** Sends signed-out visitors to /login (D89). On servers without accounts it lets everyone through. */
+/** Sends signed-out visitors to /login. On servers without accounts it lets everyone through. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();

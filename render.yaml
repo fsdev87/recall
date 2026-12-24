@@ -1,4 +1,4 @@
-# Render Blueprint for the API (SPEC P6). Secrets are entered in Render, never here.
+# Render Blueprint for the API. Secrets are entered in Render, never here.
 services:
   - type: web
     name: recall-api-us

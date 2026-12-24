@@ -339,7 +339,7 @@ def test_at_most_five_tool_calls(db, user_id, memory, scripted):
     assert len(result["tools_used"]) == agent.MAX_TOOL_CALLS
 
 
-# ---------- Every tool in SPEC 7.3 ----------
+# ---------- Every tool ----------
 
 
 def test_resolve_time_range_tool(db, user_id):
@@ -457,7 +457,7 @@ def test_calls_are_logged_without_waiting(monkeypatch, logged_calls):
     assert [r.kind for r in logged_calls] == ["probe"]
 
 
-# ---------- Latency work (D78): same answers, less waiting ----------
+# ---------- Latency work: same answers, less waiting ----------
 
 
 def test_the_gate_stops_before_any_tool(db, user_id, memory, scripted, seen_ali, monkeypatch):

@@ -1,4 +1,4 @@
-"""P2 through the API: capture -> review -> commit, and entry editing (SPEC 6.5, 6.7)."""
+"""P2 through the API: capture -> review -> commit, and entry editing."""
 
 import pytest
 from sqlalchemy import func, select
@@ -200,7 +200,7 @@ def test_a_failed_commit_changes_nothing(db, capture, commit):
 def test_capture_and_commit_never_reach_the_calendar(db, capture, commit, monkeypatch):
     from app.services import calendar
 
-    monkeypatch.setattr(calendar, "_service", lambda: pytest.fail("R3: no calendar write"))
+    monkeypatch.setattr(calendar, "_service", lambda: pytest.fail("no calendar write"))
     commit(capture("Lunch on Friday", events=[met("Lunch on Friday", modality="planned", date_phrase="Friday")]))
     assert db.scalar(select(func.count(CalendarSuggestion.id)).where(CalendarSuggestion.status == "created")) == 0
 
@@ -239,7 +239,7 @@ def test_edit_shows_added_changed_and_removed(client, db, scripted_extraction, c
     assert [f["type"] for f in diff["changed"]] == ["event"]
     assert [f["type"] for f in diff["added"]] == ["wish"]
     assert diff["removed"] == [{"type": "wish", "id": two_facts["wishes"][0]["id"]}]
-    assert confirmed_events(db)[0].event_date.isoformat() == "2026-11-17"  # old values until commit (R2)
+    assert confirmed_events(db)[0].event_date.isoformat() == "2026-11-17"  # old values until commit
 
     commit(page["entry"])
     events = confirmed_events(db)

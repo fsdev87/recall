@@ -1,4 +1,4 @@
-"""F7 weekly reflections (D90) and F6 reminder notifications."""
+"""F7 weekly reflections and F6 reminder notifications."""
 
 import datetime as dt
 import hmac

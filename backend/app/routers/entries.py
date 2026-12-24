@@ -170,7 +170,7 @@ def get_image(db: DB, user_id: UserId, entry_id: int):
 
 @router.post("/{entry_id}/retry", response_model=EntryOut)
 def retry_entry(db: DB, user_id: UserId, entry_id: int):
-    """B4 (A4): run a failed entry through its pipeline again, e.g. after a model or network error."""
+    """B4: run a failed entry through its pipeline again, e.g. after a model or network error."""
     entry = _load(db, user_id, entry_id)
     if entry.status != "failed":
         raise HTTPException(409, "Only a failed entry can be retried")
@@ -193,7 +193,7 @@ def get_review(db: DB, user_id: UserId, entry_id: int):
 
 @router.post("/{entry_id}/mentions/{mention_id}/hint", response_model=identity_hint.HintOut)
 def mention_hint(db: DB, user_id: UserId, entry_id: int, mention_id: int):
-    """F3 (A4): a model hint for an ambiguous name, checked by code. Shown only; never linked (R5)."""
+    """F3: a model hint for an ambiguous name, checked by code. Shown only; never linked."""
     return identity_hint.hint(db, user_id, entry_id, mention_id)
 
 

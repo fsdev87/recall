@@ -176,7 +176,7 @@ export function Badge({ tone = "gray", children, title }: { tone?: Tone; childre
   );
 }
 
-/** Certainty and type badges used on Review, profiles and answers (SPEC section 8). */
+/** Certainty and type badges used on Review, profiles and answers. */
 export function CertaintyBadge({ kind }: { kind: "confirmed" | "tentative" | "wish" | "commitment" | "planned" | "cancelled" }) {
   const map = {
     // Certainty, not review status: "Confirmed" read as "already saved" on the Review screen.

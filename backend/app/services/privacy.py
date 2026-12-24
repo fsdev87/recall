@@ -1,4 +1,4 @@
-"""Export and delete everything (SPEC 10)."""
+"""Export and delete everything."""
 
 import datetime as dt
 import logging
@@ -57,7 +57,7 @@ def export(db: Session, user_id: uuid.UUID) -> dict:
 
 
 def delete_everything(db: Session, user_id: uuid.UUID) -> list[str]:
-    """The caller commits, then deletes the files returned. Calendar events are offered for deletion (R3)."""
+    """The caller commits, then deletes the files returned. Calendar events are offered for deletion."""
     files = [
         name
         for row in db.execute(select(Entry.audio_path, Entry.image_path).where(Entry.user_id == user_id))

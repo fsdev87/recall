@@ -1,4 +1,4 @@
-// Typed client for every endpoint in SPEC section 9.
+// Typed client for every API endpoint.
 //
 // The types mirror backend/app/schemas.py.
 
@@ -304,7 +304,7 @@ export interface PersonDetail extends Person {
   recent_interactions: MemoryEvent[];
   /** Where the person is named. The split screen picks from these. */
   mentions: { id: number; entry_id: number; surface_text: string; source_span: string; recorded_at: IsoDateTime }[];
-  /** F8 (A4): counted by code from confirmed facts. */
+  /** Counted by code from confirmed facts. */
   overview: PersonOverview | null;
 }
 
@@ -405,7 +405,7 @@ export class ApiError extends Error {
   }
 }
 
-// ---------- Session (D89) ----------
+// ---------- Session ----------
 
 const TOKEN_KEY = "recall.token";
 
@@ -512,12 +512,12 @@ export function getReview(entryId: number): Promise<Review> {
   return request(`/entries/${entryId}/review`);
 }
 
-/** B4 (A4): run a failed entry through its pipeline again. */
+/** Run a failed entry through its pipeline again. */
 export function retryEntry(entryId: number): Promise<Entry> {
   return send("POST", `/entries/${entryId}/retry`, {});
 }
 
-/** F3 (A4): a model hint for an ambiguous name, checked by the API. It is shown, never applied. */
+/** A model hint for an ambiguous name, checked by the API. It is shown, never applied. */
 export interface IdentityHint {
   mention_id: number;
   person_id: number | null;
@@ -651,7 +651,7 @@ export function deleteMyData(): Promise<void> {
   return request("/me/data", { method: "DELETE" });
 }
 
-// ---------- Accounts (D89) ----------
+// ---------- Accounts ----------
 
 export interface UserSettings {
   reflection_email: boolean;
@@ -698,7 +698,7 @@ export function updateSettings(settings: UserSettings): Promise<Me> {
   return send("PUT", "/auth/me/settings", settings);
 }
 
-// ---------- Weekly reflection (F7, D90) ----------
+// ---------- Weekly reflection  ----------
 
 export interface ReflectionSentence {
   text: string;

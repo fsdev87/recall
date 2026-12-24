@@ -19,7 +19,7 @@ log = logging.getLogger("recall.llm")
 RECHECK_S = 15 * 60
 _exhausted_until: dict[str, float] = {}
 # Called with the model name before every real Gemini request, retries included. Empty in the app; the
-# evaluation installs its daily budget here (eval/scripts/evallib/budget.py).
+# offline scripts can install a daily budget here.
 request_hooks: list = []
 
 

@@ -216,7 +216,7 @@ def test_resolve_period_unknown():
     assert dates.resolve_period("before Eid", WED) is None
 
 
-# ---------- SPEC 6.3 and 7.2 ----------
+# ---------- Ranges and relative dates ----------
 
 ANCHORS = [
     SimpleNamespace(name="Eid", aliases=[], date=dt.date(2026, 11, 25)),

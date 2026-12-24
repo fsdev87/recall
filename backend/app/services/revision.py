@@ -1,4 +1,4 @@
-"""Editing an entry's text (SPEC 6.7): keep a revision, extract again and show what changed before commit."""
+"""Editing an entry's text: keep a revision, extract again and show what changed before commit."""
 
 import logging
 import uuid
@@ -31,7 +31,7 @@ def edit_entry(db: Session, user_id: uuid.UUID, entry_id: int, raw_text: str) ->
 
     db.rollback()  # no connection is held during the model call
     try:
-        raw_text = romanise.romanise(raw_text, entry_id)  # D96: an edit typed in Urdu script
+        raw_text = romanise.romanise(raw_text, entry_id)  # An edit typed in Urdu script
         proposed = extract.extract(raw_text, entry_id)
     except Exception as error:
         log.exception("re-extraction of entry %s failed", entry_id)

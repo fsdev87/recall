@@ -1,4 +1,4 @@
-"""Where uploaded audio and screenshots live (D88).
+"""Where uploaded audio and screenshots live.
 
 Three backends, chosen by STORAGE_BACKEND:
 

@@ -1,4 +1,4 @@
-"""Intent classifier for the input box (SPEC 6.7)."""
+"""Intent classifier for the input box."""
 
 import logging
 from typing import Literal

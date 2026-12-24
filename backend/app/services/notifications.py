@@ -1,4 +1,4 @@
-"""F6 reminder notifications (A4): due and overdue promises, upcoming plans, birthdays.
+"""F6 reminder notifications: due and overdue promises, upcoming plans, birthdays.
 
 Computed by code from confirmed, current facts. Each (fact, reason, day) is stored once in
 `notifications`, so a reminder is shown and emailed at most once. Nothing here touches the calendar.

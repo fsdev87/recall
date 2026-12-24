@@ -1,6 +1,6 @@
-"""Capture pipeline (SPEC 6.1 to 6.4): transcribe -> extract -> resolve in code -> pending facts -> review.
+"""Capture pipeline: transcribe -> extract -> resolve in code -> pending facts -> review.
 
-Nothing here confirms a fact, creates a person or goes near the calendar. That takes the user (R2, R3, R5).
+Nothing here confirms a fact, creates a person or goes near the calendar. That takes the user.
 Each stage commits before the next network call, so a failure never loses the audio or the text.
 """
 
@@ -18,7 +18,7 @@ from app.services import audit, dates, embed, extract, identity, romanise, stora
 
 log = logging.getLogger("recall.ingest")
 
-# SPEC 6.2 names the English hedges as tentative, so code enforces them, plus their Roman Urdu equivalent.
+# The rules name the English hedges as tentative, so code enforces them, plus their Roman Urdu equivalent.
 _HEDGE = re.compile(r"\b(?:might|maybe|probably|shayad|inshallah if)\b", re.IGNORECASE)
 
 
@@ -47,7 +47,7 @@ def process_entry(db: Session, entry: Entry) -> None:
             db.commit()
             return
 
-        romanised = romanise.romanise(raw_text, entry_id)  # D96: Urdu or Hindi script → Roman Urdu
+        romanised = romanise.romanise(raw_text, entry_id)  # Urdu or Hindi script → Roman Urdu
         if romanised != raw_text:
             audit.record(db, user_id, "system", "entry.romanised", "entry", entry_id,
                          before={"raw_text": raw_text}, after={"prompt_version": romanise.PROMPT_VERSION})
@@ -60,7 +60,7 @@ def process_entry(db: Session, entry: Entry) -> None:
 
         proposed = extract.extract(raw_text, entry_id)
         store_candidates(db, entry, proposed, raw_text, recorded_at)
-        # The only copy of time phrases and status_updates, which commit needs (SPEC 6.5).
+        # The only copy of time phrases and status_updates, which commit needs.
         audit.record(db, user_id, "system", "entry.extracted", "entry", entry_id, after=proposed.model_dump(mode="json"))
         entry.status = "review"
         db.commit()
@@ -225,7 +225,7 @@ def _store_mentions(db: Session, entry: Entry, proposed: Extraction, uses: list[
         for named in variants:
             decision = identity.decide(db, entry.user_id, named.surface, named.relation, context)
             if len(variants) > 1:
-                # Two people with one name in one entry: the user says who is who (R5).
+                # Two people with one name in one entry: the user says who is who.
                 decision.resolution, decision.person_id = "unresolved", None
             links = {}
             for use, about in using:

@@ -1,4 +1,4 @@
-"""P5: the screenshot pipeline (SPEC 6.8)."""
+"""P5: the screenshot pipeline."""
 
 import datetime as dt
 from types import SimpleNamespace
