@@ -2,6 +2,7 @@ name: ci
 
 # Backend tests on every push to main and every pull request that touches backend/.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["backend/**", ".github/workflows/ci.yml"]

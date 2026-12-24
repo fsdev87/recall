@@ -3,6 +3,7 @@ name: vercel
 # Production deploy on push to main, preview deploy (with a PR comment) on pull requests from this repo.
 # Vercel's own git integration is switched off for this project, so this is the only path.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["frontend/**", ".github/workflows/vercel.yml"]

@@ -2,6 +2,7 @@ name: frontend
 
 # Install, lint, typecheck and build frontend/ on every pull request that touches it.
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths: ["frontend/**", ".github/workflows/frontend.yml"]

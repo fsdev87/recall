@@ -4,6 +4,7 @@ name: docker
 # the API answers, the database migrated, and the web app serves its pages. No secrets are needed:
 # Compose runs its own Postgres and the app runs without model keys.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["backend/**", "frontend/**", "docker-compose.yml", ".github/workflows/docker.yml"]
