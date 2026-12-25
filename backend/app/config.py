@@ -68,7 +68,7 @@ class Settings(BaseSettings):
     mail_from: str = ""
     # Protects /jobs/* (called by the scheduler in GitHub Actions). Unset: the job endpoints are off.
     jobs_secret: str = ""
-    public_app_url: str = "https://recall-six-pearl.vercel.app"
+    public_app_url: str = ""
 
     @property
     def auth_enabled(self) -> bool:
@@ -95,6 +95,11 @@ class Settings(BaseSettings):
     def cors_origins(self) -> list[str]:
         configured = [o.strip().rstrip("/") for o in self.frontend_origin.split(",") if o.strip()]
         return list(dict.fromkeys(["http://localhost:3000", *configured]))
+
+    @property
+    def app_url(self) -> str:
+        """The web app's address for links: PUBLIC_APP_URL, else the first FRONTEND_ORIGIN, else localhost."""
+        return self.public_app_url.rstrip("/") or self.cors_origins[:2][-1]
 
     @property
     def service_account_path(self) -> Path | None:

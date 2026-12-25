@@ -3,10 +3,6 @@
 A personal memory assistant. Capture a moment by voice, text or screenshot, check what Recall
 understood, then ask questions and get answers that cite your own entries.
 
-**Live app:** https://recall-six-pearl.vercel.app · **API docs:** https://recall-api-us.onrender.com/docs
-
-The API sleeps when idle, so the first request can take about a minute.
-
 ## How it works
 
 ```

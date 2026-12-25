@@ -74,7 +74,7 @@ def email_reflection(db: DB, user_id: UserId, reflection_id: int):
 def _send_reflection(row: Reflection, user: User) -> None:
     try:
         mailer.send(user.email, f"Your week in Recall ({row.week_start.isoformat()})",
-                    reflection.as_text(row.content, get_settings().public_app_url))
+                    reflection.as_text(row.content, get_settings().app_url))
     except mailer.MailOff:
         raise HTTPException(503, "Email is not set up on this server; the reflection is shown in the app") from None
     row.emailed_at = dt.datetime.now(dt.timezone.utc)
@@ -142,7 +142,7 @@ def reminders_job(db: DB, x_jobs_secret: str | None = Header(default=None)):
         fresh = [n for n in unread if n.emailed_at is None]
         if not (fresh and user.email and (user.settings or {}).get("reminder_email")):
             continue
-        body = "\n".join(f"- {n.title}" for n in fresh) + f"\n\nOpen Recall: {get_settings().public_app_url}/commitments"
+        body = "\n".join(f"- {n.title}" for n in fresh) + f"\n\nOpen Recall: {get_settings().app_url}/commitments"
         try:
             mailer.send(user.email, f"Recall reminders ({len(fresh)})", body)
         except mailer.MailOff:
